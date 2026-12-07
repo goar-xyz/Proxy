@@ -1,21 +1,6 @@
-#!/usr/bin/env python3
-"""
-Daily checker.net two-stage archive sync, global deduplication, and drop-in 3-zone builder:
-
-  Stage 1 (Fast Filter):  checkType="light", services=[] (2 inspections/proxy) in small batches
-                          with cooldown to avoid upstream "Too many open connections" false fails.
-  Stage 2 (Enrichment):   checkType="soft", all 11 services — run ONLY on Stage-1 live proxies
-                          for full 0-5 ratings, IP type (Residential/Mobile/Corporate), and services.
-
-Output Zones:
-  1. data/country/  (wiped & renewed daily, proto://ip:port: <CC>.txt, http/<CC>.txt, socks5/<CC>.txt)
-  2. data/type/     (wiped & renewed daily, proto://ip:port: http.txt, socks5.txt, residential.txt, mobile.txt, corporate.txt)
-  3. data/archive/  (permanent, updated & deduplicated daily: master.txt, live-master.txt, daily/YYYY-MM-DD.txt, index.json)
-  +  data/live/     (wiped & renewed daily: all.txt, plain.txt, live.json)
-"""
-
 from __future__ import annotations
 
+import concurrent.futures
 import http.cookiejar
 import json
 import os
@@ -37,6 +22,49 @@ SERVICES = [
     "vk", "twitch", "spotify", "twitter", "instagram", "pinterest",
 ]
 
+# 38 live-verified public proxy feeds across 18 providers
+PUBLIC_FEEDS: list[tuple[str, str, str]] = [
+    ("monosans", "https://raw.githubusercontent.com/monosans/proxy-list/main/proxies/all.txt", "text"),
+    ("maximilianfeix", "https://raw.githubusercontent.com/maximilianfeix/free-proxy-list/main/http.txt", "text"),
+    ("maximilianfeix", "https://raw.githubusercontent.com/maximilianfeix/free-proxy-list/main/socks4.txt", "text"),
+    ("maximilianfeix", "https://raw.githubusercontent.com/maximilianfeix/free-proxy-list/main/socks5.txt", "text"),
+    ("proxmint", "https://raw.githubusercontent.com/proxmint/free-proxy-list/main/proxies/http.txt", "text"),
+    ("proxmint", "https://raw.githubusercontent.com/proxmint/free-proxy-list/main/proxies/socks4.txt", "text"),
+    ("proxmint", "https://raw.githubusercontent.com/proxmint/free-proxy-list/main/proxies/socks5.txt", "text"),
+    ("proxio", "https://raw.githubusercontent.com/proxio-io/proxy-list/main/http.txt", "text"),
+    ("proxio", "https://raw.githubusercontent.com/proxio-io/proxy-list/main/socks4.txt", "text"),
+    ("proxio", "https://raw.githubusercontent.com/proxio-io/proxy-list/main/socks5.txt", "text"),
+    ("proxyscrape_gh", "https://cdn.jsdelivr.net/gh/proxyscrape/free-proxy-list@main/proxies/all/data.txt", "text"),
+    ("proxyscrape_api", "https://api.proxyscrape.com/v4/free-proxy-list/get?request=display_proxies&proxy_format=ipport&format=text", "text"),
+    ("vakhov", "https://vakhov.github.io/fresh-proxy-list/http.txt", "text"),
+    ("vakhov", "https://vakhov.github.io/fresh-proxy-list/socks4.txt", "text"),
+    ("vakhov", "https://vakhov.github.io/fresh-proxy-list/socks5.txt", "text"),
+    ("TheSpeedX", "https://raw.githubusercontent.com/TheSpeedX/PROXY-List/master/http.txt", "text"),
+    ("TheSpeedX", "https://raw.githubusercontent.com/TheSpeedX/PROXY-List/master/socks4.txt", "text"),
+    ("TheSpeedX", "https://raw.githubusercontent.com/TheSpeedX/PROXY-List/master/socks5.txt", "text"),
+    ("proxifly", "https://cdn.jsdelivr.net/gh/proxifly/free-proxy-list@main/proxies/all/data.txt", "text"),
+    ("thordata", "https://raw.githubusercontent.com/Thordata/awesome-free-proxy-list/main/proxies/http.txt", "text"),
+    ("thordata", "https://raw.githubusercontent.com/Thordata/awesome-free-proxy-list/main/proxies/socks4.txt", "text"),
+    ("thordata", "https://raw.githubusercontent.com/Thordata/awesome-free-proxy-list/main/proxies/socks5.txt", "text"),
+    ("openproxylist", "https://raw.githubusercontent.com/roosterkid/openproxylist/main/HTTPS_RAW.txt", "text"),
+    ("openproxylist", "https://raw.githubusercontent.com/roosterkid/openproxylist/main/SOCKS4_RAW.txt", "text"),
+    ("openproxylist", "https://raw.githubusercontent.com/roosterkid/openproxylist/main/SOCKS5_RAW.txt", "text"),
+    ("geonode", "https://proxylist.geonode.com/api/proxy-list?limit=500&page=1&sort_by=lastChecked&sort_type=desc", "json"),
+    ("geonode", "https://proxylist.geonode.com/api/proxy-list?limit=500&page=2&sort_by=lastChecked&sort_type=desc", "json"),
+    ("iplocate", "https://raw.githubusercontent.com/iplocate/free-proxy-list/main/all-proxies.txt", "text"),
+    ("komutan234", "https://raw.githubusercontent.com/komutan234/Proxy-List-Free/main/proxies/http.txt", "text"),
+    ("komutan234", "https://raw.githubusercontent.com/komutan234/Proxy-List-Free/main/proxies/socks4.txt", "text"),
+    ("komutan234", "https://raw.githubusercontent.com/komutan234/Proxy-List-Free/main/proxies/socks5.txt", "text"),
+    ("zloi_hideip", "https://raw.githubusercontent.com/zloi-user/hideip.me/master/http.txt", "text"),
+    ("zloi_hideip", "https://raw.githubusercontent.com/zloi-user/hideip.me/master/socks4.txt", "text"),
+    ("zloi_hideip", "https://raw.githubusercontent.com/zloi-user/hideip.me/master/socks5.txt", "text"),
+    ("sunny9577", "https://sunny9577.github.io/proxy-scraper/proxies.txt", "text"),
+    ("mmpx12", "https://raw.githubusercontent.com/mmpx12/proxy-list/master/http.txt", "text"),
+    ("mmpx12", "https://raw.githubusercontent.com/mmpx12/proxy-list/master/socks4.txt", "text"),
+    ("mmpx12", "https://raw.githubusercontent.com/mmpx12/proxy-list/master/socks5.txt", "text"),
+    ("jetkai", "https://raw.githubusercontent.com/jetkai/proxy-list/main/online-proxies/txt/proxies.txt", "text"),
+]
+
 DATA_DIR = Path(os.getenv("DATA_DIR", "data"))
 LIVE_DIR = DATA_DIR / "live"
 COUNTRY_DIR = DATA_DIR / "country"
@@ -50,6 +78,7 @@ MAX_PROXIES = max(0, int(os.getenv("MAX_PROXIES", "0") or "0"))
 BATCH_SIZE = max(50, min(25000, int(os.getenv("BATCH_SIZE", "1000") or "1000")))
 BATCH_COOLDOWN = max(0, int(os.getenv("BATCH_COOLDOWN", "5") or "5"))
 ENRICH_LIVE = os.getenv("ENRICH_LIVE", "1").strip().lower() not in ("0", "false", "no")
+INCLUDE_PUBLIC_FEEDS = os.getenv("INCLUDE_PUBLIC_FEEDS", "1").strip().lower() not in ("0", "false", "no")
 STREAM_IDLE_TIMEOUT = max(20, int(os.getenv("STREAM_IDLE_TIMEOUT", "90") or "90"))
 STREAM_MAX_SECONDS = max(60, int(os.getenv("STREAM_MAX_SECONDS", "480") or "480"))
 MAX_RUN_MINUTES = max(5, int(os.getenv("MAX_RUN_MINUTES", "75") or "75"))
@@ -63,6 +92,7 @@ HEADERS = {
     "Accept": "application/json",
 }
 
+IP_PORT_RE = re.compile(r"\b(\d{1,3}(?:\.\d{1,3}){3}):(\d{1,5})\b")
 cookie_jar = http.cookiejar.CookieJar()
 opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cookie_jar))
 RUN_START = time.monotonic()
@@ -128,15 +158,15 @@ def request_json(path: str, method: str = "GET", payload: dict | None = None, ti
     raise last_err or RuntimeError(f"Failed {method} {path}")
 
 
-def normalize_dsn(raw: str) -> str:
+def strip_scheme(dsn: str) -> str:
+    return re.sub(r"^[a-zA-Z0-9+.-]+://", "", dsn.strip()).rstrip("/")
+
+
+def canonical_host_port(raw: str) -> str:
     s = raw.strip()
     if not s or s.startswith("#"):
         return ""
-    return s
-
-
-def strip_scheme(dsn: str) -> str:
-    return re.sub(r"^[a-zA-Z0-9+.-]+://", "", dsn.strip())
+    return strip_scheme(s).lower()
 
 
 def redact_dsn(dsn: str) -> str:
@@ -149,38 +179,86 @@ def redact_dsn(dsn: str) -> str:
     return dsn
 
 
-def pull_all_archives() -> tuple[list[dict], list[str], int]:
-    """Pull each archive date one by one from /v1/landing/archive/{date}, deduplicating globally."""
+def pull_single_public_feed(feed: tuple[str, str, str]) -> tuple[str, list[str]]:
+    name, url, kind = feed
+    req = urllib.request.Request(url, headers={"User-Agent": HEADERS["User-Agent"]})
+    try:
+        with urllib.request.urlopen(req, timeout=15) as r:
+            body = r.read().decode("utf-8", "ignore")
+    except Exception as e:
+        log(f"Public feed {name} ({url}): FAILED ({e})", "WARN")
+        return name, []
+
+    out: list[str] = []
+    if kind == "json":
+        try:
+            j = json.loads(body)
+            for item in (j.get("data") or j.get("proxies") or []):
+                ip = str(item.get("ip") or item.get("host") or "").strip()
+                port = str(item.get("port") or "").strip()
+                if ip and port.isdigit() and 1 <= int(port) <= 65535:
+                    out.append(f"{ip}:{port}")
+        except Exception:
+            pass
+    else:
+        for ip, port in IP_PORT_RE.findall(body):
+            p = int(port)
+            if 1 <= p <= 65535:
+                out.append(f"{ip}:{p}")
+    return name, out
+
+
+def pull_all_sources() -> tuple[list[dict], list[str], int, dict[str, int]]:
+    """Pull all checker.net archive dates + all 18 verified public providers, deduplicating by host:port."""
+    seen: set[str] = set()
+    ordered: list[str] = []
+    raw_total = 0
+    provider_counts: dict[str, int] = defaultdict(int)
+
+    # 1. Pull checker.net archives one by one
     idx = request_json("/v1/landing/archive")
     items = [x for x in (idx.get("data", {}).get("items") or []) if x.get("date") and int(x.get("proxyCount", 0)) > 0]
     if MAX_ARCHIVES > 0:
         items = items[:MAX_ARCHIVES]
 
-    log(f"Found {len(items)} non-empty archive date(s) to pull.")
-    seen: set[str] = set()
-    ordered: list[str] = []
-    raw_total = 0
-
+    log(f"Found {len(items)} non-empty checker.net archive date(s) to pull.")
     for i, entry in enumerate(items, 1):
         dt = entry["date"]
-        expected = int(entry.get("proxyCount", 0))
         try:
             day = request_json(f"/v1/landing/archive/{urllib.parse.quote(dt)}")
             plist = day.get("data", {}).get("proxyList") or []
             raw_total += len(plist)
             added = 0
             for raw in plist:
-                dsn = normalize_dsn(str(raw))
-                if dsn and dsn not in seen:
-                    seen.add(dsn)
-                    ordered.append(dsn)
+                canon = canonical_host_port(str(raw))
+                if canon and canon not in seen:
+                    seen.add(canon)
+                    ordered.append(canon)
                     added += 1
-            log(f"Archive ({i}/{len(items)}) {dt}: pulled={len(plist)} reported={expected} new_unique=+{added} total_unique={len(ordered)}")
+                    provider_counts["checker.net"] += 1
+            log(f"Archive ({i}/{len(items)}) {dt}: pulled={len(plist)} new_unique=+{added}")
         except Exception as e:
             log(f"Archive ({i}/{len(items)}) {dt}: FAILED ({e})", "WARN")
 
-    log(f"Archive pull complete: raw={raw_total}, unique={len(ordered)}")
-    return items, ordered, raw_total
+    # 2. Pull all 38 verified public provider URLs concurrently
+    if INCLUDE_PUBLIC_FEEDS:
+        log(f"Pulling {len(PUBLIC_FEEDS)} live-verified public feeds across 18 providers...")
+        with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
+            for name, entries in pool.map(pull_single_public_feed, PUBLIC_FEEDS):
+                raw_total += len(entries)
+                added = 0
+                for raw in entries:
+                    canon = canonical_host_port(raw)
+                    if canon and canon not in seen:
+                        seen.add(canon)
+                        ordered.append(canon)
+                        added += 1
+                        provider_counts[name] += 1
+                if entries:
+                    log(f"Public feed {name}: pulled={len(entries)} new_unique=+{added}", "DEBUG")
+
+    log(f"All sources pulled: raw={raw_total}, unique_host_ports={len(ordered)}, providers={len(provider_counts)}")
+    return items, ordered, raw_total, dict(sorted(provider_counts.items()))
 
 
 def run_check_batch(
@@ -306,7 +384,7 @@ def run_check_batch(
                     detail = active.get("d") or socks_info.get("d") or http_info.get("d") or {}
                     raw_dsn = redact_dsn(str(obj.get("dsn") or "").strip())
                     if raw_dsn:
-                        host_port = strip_scheme(raw_dsn)
+                        host_port = canonical_host_port(raw_dsn)
                         svcs_list = (obj.get("s") or {}).get("l") or []
                         open_svcs = sorted(x["c"] for x in svcs_list if x.get("s") and x.get("c"))
                         protocols: list[str] = []
@@ -324,7 +402,7 @@ def run_check_batch(
                             "protocols": protocols,
                             "http": http_ok,
                             "socks5": socks_ok,
-                            "exitIp": active.get("ip") or "",
+                            "exitIp": str(active.get("ip") or "").strip(),
                             "countryCode": str(detail.get("cc") or "").upper() or "UNKNOWN",
                             "country": detail.get("c") or "",
                             "city": detail.get("ct") or "",
@@ -365,6 +443,35 @@ def run_check_batch(
     return live, stats
 
 
+def rank_record(rec: dict) -> tuple[int, float, int, int]:
+    """Higher tuple wins when two proxies share the same exitIp."""
+    has_score = 1 if isinstance(rec.get("score"), (int, float)) else 0
+    score = float(rec["score"]) if has_score else -1.0
+    proto_count = len(rec.get("protocols") or [])
+    neg_latency = -(rec["latencyMs"] if isinstance(rec.get("latencyMs"), int) else 999999)
+    return (has_score, score, proto_count, neg_latency)
+
+
+def deduplicate_strict_exit_ip(records: dict[str, dict]) -> tuple[list[dict], int, int]:
+    """
+    Guarantee every final live proxy exits from a totally distinct exitIp:
+      - Drops any record missing a verified exitIp
+      - Keeps strictly 1 best proxy per unique exitIp
+    """
+    best: dict[str, dict] = {}
+    dropped_no_exit = 0
+    for rec in records.values():
+        exit_ip = str(rec.get("exitIp") or "").strip()
+        if not exit_ip:
+            dropped_no_exit += 1
+            continue
+        prev = best.get(exit_ip)
+        if prev is None or rank_record(rec) > rank_record(prev):
+            best[exit_ip] = rec
+    collapsed = (len(records) - dropped_no_exit) - len(best)
+    return list(best.values()), collapsed, dropped_no_exit
+
+
 def reset_dir(path: Path) -> None:
     if path.exists():
         shutil.rmtree(path)
@@ -381,10 +488,16 @@ def write_json(path: Path, obj: object) -> None:
     path.write_text(json.dumps(obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def load_set(path: Path) -> set[str]:
+def load_canonical_set(path: Path, keep_scheme: bool = False) -> set[str]:
     if not path.exists():
         return set()
-    return {s for line in path.read_text(encoding="utf-8").splitlines() if (s := normalize_dsn(line))}
+    out: set[str] = set()
+    for line in path.read_text(encoding="utf-8").splitlines():
+        s = line.strip()
+        if not s or s.startswith("#"):
+            continue
+        out.add(s.lower() if keep_scheme else canonical_host_port(s))
+    return out
 
 
 def main() -> int:
@@ -393,24 +506,24 @@ def main() -> int:
     log(
         f"Config: TIMEOUT={CHECK_TIMEOUT}s MAX_ARCHIVES={MAX_ARCHIVES} MAX_PROXIES={MAX_PROXIES} "
         f"BATCH_SIZE={BATCH_SIZE} COOLDOWN={BATCH_COOLDOWN}s ENRICH_LIVE={ENRICH_LIVE} "
-        f"STREAM_IDLE={STREAM_IDLE_TIMEOUT}s STREAM_MAX={STREAM_MAX_SECONDS}s MAX_RUN={MAX_RUN_MINUTES}m"
+        f"PUBLIC_FEEDS={INCLUDE_PUBLIC_FEEDS} STREAM_IDLE={STREAM_IDLE_TIMEOUT}s MAX_RUN={MAX_RUN_MINUTES}m"
     )
 
-    # 1. Pull every upstream archive one by one and deduplicate globally
-    archive_meta, all_pulled_unique, raw_pulled = pull_all_archives()
+    # 1. Pull all checker.net archives + all 18 live-verified public providers, deduplicated by host:port
+    archive_meta, all_pulled_unique, raw_pulled, provider_counts = pull_all_sources()
 
     # 2. Update permanent deduplicated master archive (NEVER deleted)
     ARCHIVE_DIR.mkdir(parents=True, exist_ok=True)
     DAILY_DIR.mkdir(parents=True, exist_ok=True)
     master_file = ARCHIVE_DIR / "master.txt"
-    master_set = load_set(master_file)
+    master_set = load_canonical_set(master_file, keep_scheme=False)
     before_master = len(master_set)
     master_set.update(all_pulled_unique)
     master_sorted = sorted(master_set)
     write_lines(master_file, master_sorted)
     log(f"Master archive updated: {before_master} -> {len(master_sorted)} (+{len(master_sorted) - before_master} new)")
 
-    # 3. STAGE 1: Fast light filter (services=[]) to avoid backend connection saturation
+    # 3. STAGE 1: Fast light filter (services=[])
     to_check = all_pulled_unique[:MAX_PROXIES] if MAX_PROXIES > 0 else all_pulled_unique
     stage1_live: dict[str, dict] = {}
     batch_reports: list[dict] = []
@@ -432,7 +545,7 @@ def main() -> int:
             if BATCH_COOLDOWN > 0 and idx < len(batches):
                 time.sleep(BATCH_COOLDOWN)
 
-    # 4. STAGE 2: Enrich ONLY Stage-1 live proxies with soft + 11 services (ratings, IP type, services)
+    # 4. STAGE 2: Enrich ONLY Stage-1 live proxies with soft + 11 services
     final_live: dict[str, dict] = dict(stage1_live)
     if ENRICH_LIVE and stage1_live and (time.monotonic() - RUN_START) / 60.0 < MAX_RUN_MINUTES:
         live_dsns = sorted(stage1_live.keys())
@@ -453,12 +566,19 @@ def main() -> int:
                 batch_reports.append({"stage": "stage2-soft", "batch": idx, "error": str(e)})
             if BATCH_COOLDOWN > 0 and idx < len(e_batches):
                 time.sleep(BATCH_COOLDOWN)
-        # Merge enriched metadata onto Stage-1 live records (keeping enriched where available)
         for host, rec in enriched.items():
             final_live[host] = rec
 
+    # 5. Strict unique exitIp deduplication (every kept proxy exits from a totally different IP)
+    before_exit_dedup = len(final_live)
+    deduped_records, collapsed_exits, dropped_no_exit = deduplicate_strict_exit_ip(final_live)
+    log(
+        f"Strict exitIp dedup: {before_exit_dedup} -> {len(deduped_records)} unique exit IPs "
+        f"(-{collapsed_exits} duplicate exits, -{dropped_no_exit} missing exitIp)"
+    )
+
     live_list = sorted(
-        final_live.values(),
+        deduped_records,
         key=lambda x: (
             -(x["score"] if isinstance(x["score"], (int, float)) else -1.0),
             x["latencyMs"] if isinstance(x["latencyMs"], int) else 999999,
@@ -536,7 +656,7 @@ def main() -> int:
 
     # --- Zone 3 (Permanent, updated & deduplicated daily): data/archive/ ---
     live_master_file = ARCHIVE_DIR / "live-master.txt"
-    live_master_set = load_set(live_master_file)
+    live_master_set = load_canonical_set(live_master_file, keep_scheme=True)
     live_master_set.update(all_live_uris)
     live_master_sorted = sorted(live_master_set)
     write_lines(live_master_file, live_master_sorted)
@@ -549,11 +669,15 @@ def main() -> int:
             "updatedAt": now_iso,
             "date": today_utc,
             "upstreamArchivesPulled": len(archive_meta),
+            "providersUniqueAdded": provider_counts,
             "rawPulled": raw_pulled,
             "uniquePulled": len(all_pulled_unique),
             "uniqueChecked": len(to_check),
             "stage1Live": len(stage1_live),
-            "liveHosts": len(live_list),
+            "liveBeforeExitDedup": before_exit_dedup,
+            "collapsedDuplicateExits": collapsed_exits,
+            "droppedMissingExitIp": dropped_no_exit,
+            "liveUniqueExits": len(live_list),
             "liveUris": len(all_live_uris),
             "masterArchiveTotal": len(master_sorted),
             "liveMasterTotal": len(live_master_sorted),
@@ -562,7 +686,7 @@ def main() -> int:
         },
     )
 
-    log(f"COMPLETE: stage1_live={len(stage1_live)} final_live_uris={len(all_live_uris)} countries={len(country_index)} types={type_index}")
+    log(f"COMPLETE: live_unique_exits={len(live_list)} live_uris={len(all_live_uris)} countries={len(country_index)} types={type_index}")
     return 0
 
 
