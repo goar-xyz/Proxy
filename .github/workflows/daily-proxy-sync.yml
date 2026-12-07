@@ -74,7 +74,7 @@ jobs:
           STREAM_MAX_SECONDS: "480"
           MAX_RUN_MINUTES: "75"
           DEBUG: ${{ inputs.debug || '1' }}
-        run: python3 -u scripts/sync_proxies.py
+        run: python3 -u sync_proxies.py
 
       - name: Commit and push updated zones and master archive
         run: |
