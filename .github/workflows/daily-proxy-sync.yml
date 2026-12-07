@@ -8,7 +8,7 @@ on:
       - master
     paths:
       - ".github/workflows/daily-proxy-sync.yml"
-      - "scripts/sync_proxies.py"
+      - "sync_proxies.py"
   # 2. Runs every 24 hours from deployment time (16:35 UTC; adjust M H if deployed at another UTC time)
   schedule:
     - cron: "35 16 * * *"
