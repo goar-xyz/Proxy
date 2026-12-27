@@ -1,100 +1,161 @@
+#!/usr/bin/env python3
+"""
+Self-hosted asyncio proxy aggregator, verifier, exitIp deduplicator, and GeoLite2 enricher.
+
+  Sources (19 live-verified public providers + AU country pulls + user submissions):
+    - checker.net rolling daily archives
+    - 18 live-verified public proxy providers (including dedicated AU pulls)
+    - data/submissions/*.txt and optional CUSTOM_PROXIES / --input file
+
+  Offline GeoIP & Network Enrichment (NO external rate-limited API fallback):
+    - Uses ALL 3 MaxMind GeoLite2 .mmdb databases from https://github.com/6Kmfi6HP/maxmind:
+        1. GeoLite2-City.mmdb    (country, city, region/subdivision, continent, lat/lon, timezone)
+        2. GeoLite2-Country.mmdb (country & continent verification / missing-field fill)
+        3. GeoLite2-ASN.mmdb     (ASN number + ISP / organization name)
+    - Official cloud CIDR lists (AWS, GCP, Cloudflare) + ASN/org classification
+      for accurate Residential / Mobile / Corporate tagging.
+
+  Modes:
+    - Default (full hourly sync): pulls all sources + submissions, checks async,
+      deduplicates strictly by unique exitIp, enriches with all 3 GeoLite2 DBs,
+      writes data/live/, data/country/, data/type/, data/asn/, and data/archive/.
+    - Merge-only (CHECK_MODE=merge_only with CUSTOM_PROXIES or --input): checks only
+      the submitted proxies (any amount), enriches them, and automatically merges any
+      live unique exits into the existing database and regenerates all output zones.
+"""
+
 from __future__ import annotations
 
-import concurrent.futures
-import http.cookiejar
+import argparse
+import asyncio
+import ipaddress
 import json
 import os
 import re
 import shutil
-import socket
 import time
-import urllib.error
-import urllib.parse
-import urllib.request
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
-BASE_URL = "https://checker.net"
-CHUNK_SIZE = 200
-SERVICES = [
-    "facebook", "google", "yandex", "tiktok", "youtube",
-    "vk", "twitch", "spotify", "twitter", "instagram", "pinterest",
-]
+import aiohttp
+import maxminddb
+from aiohttp_socks import ProxyConnector
 
-# 38 live-verified public proxy feeds across 18 providers
-PUBLIC_FEEDS: list[tuple[str, str, str]] = [
-    ("monosans", "https://raw.githubusercontent.com/monosans/proxy-list/main/proxies/all.txt", "text"),
-    ("maximilianfeix", "https://raw.githubusercontent.com/maximilianfeix/free-proxy-list/main/http.txt", "text"),
-    ("maximilianfeix", "https://raw.githubusercontent.com/maximilianfeix/free-proxy-list/main/socks4.txt", "text"),
-    ("maximilianfeix", "https://raw.githubusercontent.com/maximilianfeix/free-proxy-list/main/socks5.txt", "text"),
-    ("proxmint", "https://raw.githubusercontent.com/proxmint/free-proxy-list/main/proxies/http.txt", "text"),
-    ("proxmint", "https://raw.githubusercontent.com/proxmint/free-proxy-list/main/proxies/socks4.txt", "text"),
-    ("proxmint", "https://raw.githubusercontent.com/proxmint/free-proxy-list/main/proxies/socks5.txt", "text"),
-    ("proxio", "https://raw.githubusercontent.com/proxio-io/proxy-list/main/http.txt", "text"),
-    ("proxio", "https://raw.githubusercontent.com/proxio-io/proxy-list/main/socks4.txt", "text"),
-    ("proxio", "https://raw.githubusercontent.com/proxio-io/proxy-list/main/socks5.txt", "text"),
-    ("proxyscrape_gh", "https://cdn.jsdelivr.net/gh/proxyscrape/free-proxy-list@main/proxies/all/data.txt", "text"),
-    ("proxyscrape_api", "https://api.proxyscrape.com/v4/free-proxy-list/get?request=display_proxies&proxy_format=ipport&format=text", "text"),
-    ("vakhov", "https://vakhov.github.io/fresh-proxy-list/http.txt", "text"),
-    ("vakhov", "https://vakhov.github.io/fresh-proxy-list/socks4.txt", "text"),
-    ("vakhov", "https://vakhov.github.io/fresh-proxy-list/socks5.txt", "text"),
-    ("TheSpeedX", "https://raw.githubusercontent.com/TheSpeedX/PROXY-List/master/http.txt", "text"),
-    ("TheSpeedX", "https://raw.githubusercontent.com/TheSpeedX/PROXY-List/master/socks4.txt", "text"),
-    ("TheSpeedX", "https://raw.githubusercontent.com/TheSpeedX/PROXY-List/master/socks5.txt", "text"),
-    ("proxifly", "https://cdn.jsdelivr.net/gh/proxifly/free-proxy-list@main/proxies/all/data.txt", "text"),
-    ("thordata", "https://raw.githubusercontent.com/Thordata/awesome-free-proxy-list/main/proxies/http.txt", "text"),
-    ("thordata", "https://raw.githubusercontent.com/Thordata/awesome-free-proxy-list/main/proxies/socks4.txt", "text"),
-    ("thordata", "https://raw.githubusercontent.com/Thordata/awesome-free-proxy-list/main/proxies/socks5.txt", "text"),
-    ("openproxylist", "https://raw.githubusercontent.com/roosterkid/openproxylist/main/HTTPS_RAW.txt", "text"),
-    ("openproxylist", "https://raw.githubusercontent.com/roosterkid/openproxylist/main/SOCKS4_RAW.txt", "text"),
-    ("openproxylist", "https://raw.githubusercontent.com/roosterkid/openproxylist/main/SOCKS5_RAW.txt", "text"),
-    ("geonode", "https://proxylist.geonode.com/api/proxy-list?limit=500&page=1&sort_by=lastChecked&sort_type=desc", "json"),
-    ("geonode", "https://proxylist.geonode.com/api/proxy-list?limit=500&page=2&sort_by=lastChecked&sort_type=desc", "json"),
-    ("iplocate", "https://raw.githubusercontent.com/iplocate/free-proxy-list/main/all-proxies.txt", "text"),
-    ("komutan234", "https://raw.githubusercontent.com/komutan234/Proxy-List-Free/main/proxies/http.txt", "text"),
-    ("komutan234", "https://raw.githubusercontent.com/komutan234/Proxy-List-Free/main/proxies/socks4.txt", "text"),
-    ("komutan234", "https://raw.githubusercontent.com/komutan234/Proxy-List-Free/main/proxies/socks5.txt", "text"),
-    ("zloi_hideip", "https://raw.githubusercontent.com/zloi-user/hideip.me/master/http.txt", "text"),
-    ("zloi_hideip", "https://raw.githubusercontent.com/zloi-user/hideip.me/master/socks4.txt", "text"),
-    ("zloi_hideip", "https://raw.githubusercontent.com/zloi-user/hideip.me/master/socks5.txt", "text"),
-    ("sunny9577", "https://sunny9577.github.io/proxy-scraper/proxies.txt", "text"),
-    ("mmpx12", "https://raw.githubusercontent.com/mmpx12/proxy-list/master/http.txt", "text"),
-    ("mmpx12", "https://raw.githubusercontent.com/mmpx12/proxy-list/master/socks4.txt", "text"),
-    ("mmpx12", "https://raw.githubusercontent.com/mmpx12/proxy-list/master/socks5.txt", "text"),
-    ("jetkai", "https://raw.githubusercontent.com/jetkai/proxy-list/main/online-proxies/txt/proxies.txt", "text"),
+ARCHIVE_BASE = "https://checker.net"
+IP_PORT_RE = re.compile(r"\b(\d{1,3}(?:\.\d{1,3}){3}):(\d{1,5})\b")
+IPV4_RE = re.compile(r"\b\d{1,3}(?:\.\d{1,3}){3}\b")
+
+# All 3 MaxMind GeoLite2 databases (no external IP-API fallback)
+MAXMIND_BASE = os.getenv(
+    "MAXMIND_BASE",
+    "https://raw.githubusercontent.com/6Kmfi6HP/maxmind/main",
+)
+MMDB_FILES = {
+    "city": "GeoLite2-City.mmdb",
+    "country": "GeoLite2-Country.mmdb",
+    "asn": "GeoLite2-ASN.mmdb",
+}
+
+CLOUD_CIDR_SOURCES = {
+    "aws": ("https://ip-ranges.amazonaws.com/ip-ranges.json", "aws_json"),
+    "gcp": ("https://www.gstatic.com/ipranges/cloud.json", "gcp_json"),
+    "cloudflare": ("https://www.cloudflare.com/ips-v4", "lines"),
+}
+
+# Keyword heuristics paired with GeoLite2-ASN.mmdb org names + official cloud CIDRs
+MOBILE_KEYWORDS = (
+    "mobile", "cellular", "wireless", "telecom", "telekom", "vodafone", "t-mobile",
+    "verizon", "at&t", "sprint", "orange", "telefonica", "movistar", "claro", "vivo",
+    "telstra", "optus", "tpg", "singtel", "airtel", "jio", "reliance", "docomo",
+    "softbank", "kddi", "rogers", "telus", "bell mobility", "o2 ", "ee limited",
+    "three", "hutchison", "china mobile", "china unicom", "megafon", "mts", "beeline",
+    "turkcell", "lycamobile", "boost", "cricket", "mint mobile", "lte", "4g", "5g", "gsm",
+)
+
+HOSTING_KEYWORDS = (
+    "amazon", "aws", "google cloud", "google llc", "microsoft", "azure", "digitalocean",
+    "linode", "akamai", "vultr", "choopa", "hetzner", "ovh", "scaleway", "contabo",
+    "oracle", "alibaba", "tencent", "cloudflare", "fastly", "leaseweb", "psychz",
+    "colocrossing", "quadranet", "hostinger", "bluehost", "godaddy", "rackspace",
+    "softlayer", "ibm cloud", "upcloud", "kamatera", "ionos", "1&1", "strato",
+    "hosting", "server", "datacenter", "data center", "cloud", "vps", "dedicated",
+    "colocation", "colo ", "vpn", "proxy", "tor ", "mullvad", "nordvpn", "expressvpn",
+    "surfshark", "m247", "datapacket", "cdn77", "cogent", "hurricane electric",
+    "zenlayer", "frantech", "buyvm", "stark industries", "aeza", "pq hosting",
+    "selectel", "timeweb", "hostwinds", "ramnode", "interserver", "namecheap",
+    "shinjiru", "exoscale", "clever cloud", "fly.io", "render", "heroku", "netlify",
+    "vercel", "equinix", "digital realty", "telx", "zayo",
+)
+
+# (provider_name, url, format_kind, default_protocol_hint)
+PUBLIC_FEEDS: list[tuple[str, str, str, str]] = [
+    ("monosans", "https://raw.githubusercontent.com/monosans/proxy-list/main/proxies/all.txt", "text", "auto"),
+    ("maximilianfeix", "https://raw.githubusercontent.com/maximilianfeix/free-proxy-list/main/http.txt", "text", "http"),
+    ("maximilianfeix", "https://raw.githubusercontent.com/maximilianfeix/free-proxy-list/main/socks4.txt", "text", "socks4"),
+    ("maximilianfeix", "https://raw.githubusercontent.com/maximilianfeix/free-proxy-list/main/socks5.txt", "text", "socks5"),
+    ("proxmint", "https://raw.githubusercontent.com/proxmint/free-proxy-list/main/proxies/http.txt", "text", "http"),
+    ("proxmint", "https://raw.githubusercontent.com/proxmint/free-proxy-list/main/proxies/socks4.txt", "text", "socks4"),
+    ("proxmint", "https://raw.githubusercontent.com/proxmint/free-proxy-list/main/proxies/socks5.txt", "text", "socks5"),
+    ("proxio", "https://raw.githubusercontent.com/proxio-io/proxy-list/main/http.txt", "text", "http"),
+    ("proxio", "https://raw.githubusercontent.com/proxio-io/proxy-list/main/socks4.txt", "text", "socks4"),
+    ("proxio", "https://raw.githubusercontent.com/proxio-io/proxy-list/main/socks5.txt", "text", "socks5"),
+    ("proxyscrape_gh", "https://cdn.jsdelivr.net/gh/proxyscrape/free-proxy-list@main/proxies/all/data.txt", "text", "auto"),
+    ("proxyscrape_api", "https://api.proxyscrape.com/v4/free-proxy-list/get?request=display_proxies&proxy_format=ipport&format=text", "text", "auto"),
+    ("proxyscrape_au", "https://api.proxyscrape.com/v4/free-proxy-list/get?request=display_proxies&proxy_format=protocolipport&format=text&country=au", "text", "auto"),
+    ("vakhov", "https://vakhov.github.io/fresh-proxy-list/http.txt", "text", "http"),
+    ("vakhov", "https://vakhov.github.io/fresh-proxy-list/socks4.txt", "text", "socks4"),
+    ("vakhov", "https://vakhov.github.io/fresh-proxy-list/socks5.txt", "text", "socks5"),
+    ("TheSpeedX", "https://raw.githubusercontent.com/TheSpeedX/PROXY-List/master/http.txt", "text", "http"),
+    ("TheSpeedX", "https://raw.githubusercontent.com/TheSpeedX/PROXY-List/master/socks4.txt", "text", "socks4"),
+    ("TheSpeedX", "https://raw.githubusercontent.com/TheSpeedX/PROXY-List/master/socks5.txt", "text", "socks5"),
+    ("proxifly", "https://cdn.jsdelivr.net/gh/proxifly/free-proxy-list@main/proxies/all/data.txt", "text", "auto"),
+    ("thordata", "https://raw.githubusercontent.com/Thordata/awesome-free-proxy-list/main/proxies/http.txt", "text", "http"),
+    ("thordata", "https://raw.githubusercontent.com/Thordata/awesome-free-proxy-list/main/proxies/socks4.txt", "text", "socks4"),
+    ("thordata", "https://raw.githubusercontent.com/Thordata/awesome-free-proxy-list/main/proxies/socks5.txt", "text", "socks5"),
+    ("openproxylist", "https://raw.githubusercontent.com/roosterkid/openproxylist/main/HTTPS_RAW.txt", "text", "http"),
+    ("openproxylist", "https://raw.githubusercontent.com/roosterkid/openproxylist/main/SOCKS4_RAW.txt", "text", "socks4"),
+    ("openproxylist", "https://raw.githubusercontent.com/roosterkid/openproxylist/main/SOCKS5_RAW.txt", "text", "socks5"),
+    ("geonode", "https://proxylist.geonode.com/api/proxy-list?limit=500&page=1&sort_by=lastChecked&sort_type=desc", "json", "auto"),
+    ("geonode", "https://proxylist.geonode.com/api/proxy-list?limit=500&page=2&sort_by=lastChecked&sort_type=desc", "json", "auto"),
+    ("geonode_au", "https://proxylist.geonode.com/api/proxy-list?limit=200&page=1&country=AU&sort_by=lastChecked&sort_type=desc", "json", "auto"),
+    ("iplocate", "https://raw.githubusercontent.com/iplocate/free-proxy-list/main/all-proxies.txt", "text", "auto"),
+    ("komutan234", "https://raw.githubusercontent.com/komutan234/Proxy-List-Free/main/proxies/http.txt", "text", "http"),
+    ("komutan234", "https://raw.githubusercontent.com/komutan234/Proxy-List-Free/main/proxies/socks4.txt", "text", "socks4"),
+    ("komutan234", "https://raw.githubusercontent.com/komutan234/Proxy-List-Free/main/proxies/socks5.txt", "text", "socks5"),
+    ("zloi_hideip", "https://raw.githubusercontent.com/zloi-user/hideip.me/master/http.txt", "text", "http"),
+    ("zloi_hideip", "https://raw.githubusercontent.com/zloi-user/hideip.me/master/socks4.txt", "text", "socks4"),
+    ("zloi_hideip", "https://raw.githubusercontent.com/zloi-user/hideip.me/master/socks5.txt", "text", "socks5"),
+    ("sunny9577", "https://sunny9577.github.io/proxy-scraper/proxies.txt", "text", "auto"),
+    ("mmpx12", "https://raw.githubusercontent.com/mmpx12/proxy-list/master/http.txt", "text", "http"),
+    ("mmpx12", "https://raw.githubusercontent.com/mmpx12/proxy-list/master/socks4.txt", "text", "socks4"),
+    ("mmpx12", "https://raw.githubusercontent.com/mmpx12/proxy-list/master/socks5.txt", "text", "socks5"),
+    ("jetkai", "https://raw.githubusercontent.com/jetkai/proxy-list/main/online-proxies/txt/proxies.txt", "text", "auto"),
 ]
 
 DATA_DIR = Path(os.getenv("DATA_DIR", "data"))
+MMDB_DIR = Path(os.getenv("MMDB_DIR", ".mmdb"))
 LIVE_DIR = DATA_DIR / "live"
 COUNTRY_DIR = DATA_DIR / "country"
 TYPE_DIR = DATA_DIR / "type"
+ASN_DIR = DATA_DIR / "asn"
 ARCHIVE_DIR = DATA_DIR / "archive"
 DAILY_DIR = ARCHIVE_DIR / "daily"
+SUBMISSIONS_DIR = DATA_DIR / "submissions"
 
-CHECK_TIMEOUT = max(1, min(60, int(os.getenv("CHECK_TIMEOUT", "10") or "10")))
+CHECK_TIMEOUT = max(2.0, min(30.0, float(os.getenv("CHECK_TIMEOUT", "6") or "6")))
+CONCURRENCY = max(20, min(1000, int(os.getenv("CONCURRENCY", "400") or "400")))
 MAX_ARCHIVES = max(0, int(os.getenv("MAX_ARCHIVES", "0") or "0"))
 MAX_PROXIES = max(0, int(os.getenv("MAX_PROXIES", "0") or "0"))
-BATCH_SIZE = max(50, min(25000, int(os.getenv("BATCH_SIZE", "1000") or "1000")))
-BATCH_COOLDOWN = max(0, int(os.getenv("BATCH_COOLDOWN", "5") or "5"))
-ENRICH_LIVE = os.getenv("ENRICH_LIVE", "1").strip().lower() not in ("0", "false", "no")
-INCLUDE_PUBLIC_FEEDS = os.getenv("INCLUDE_PUBLIC_FEEDS", "1").strip().lower() not in ("0", "false", "no")
-STREAM_IDLE_TIMEOUT = max(20, int(os.getenv("STREAM_IDLE_TIMEOUT", "90") or "90"))
-STREAM_MAX_SECONDS = max(60, int(os.getenv("STREAM_MAX_SECONDS", "480") or "480"))
-MAX_RUN_MINUTES = max(5, int(os.getenv("MAX_RUN_MINUTES", "75") or "75"))
+CHECK_MODE = os.getenv("CHECK_MODE", "full").strip().lower()
 DEBUG = os.getenv("DEBUG", "1").strip().lower() not in ("0", "false", "no")
 
-HEADERS = {
-    "User-Agent": os.getenv(
-        "USER_AGENT",
-        "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)",
-    ),
-    "Accept": "application/json",
-}
-
-IP_PORT_RE = re.compile(r"\b(\d{1,3}(?:\.\d{1,3}){3}):(\d{1,5})\b")
-cookie_jar = http.cookiejar.CookieJar()
-opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cookie_jar))
+UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+PROBE_URLS = [
+    "http://httpbin.org/get",
+    "https://api.ipify.org?format=json",
+]
+LEAK_HEADERS = ("via", "x-forwarded-for", "forwarded", "x-real-ip", "proxy-connection", "x-proxy-id")
 RUN_START = time.monotonic()
 
 
@@ -106,370 +167,460 @@ def log(msg: str, level: str = "INFO") -> None:
     print(f"[{ts} +{elapsed:6.1f}s] [{level}] {msg}", flush=True)
 
 
-def uuidv7() -> str:
-    ts_ms = int(time.time() * 1000)
-    b = bytearray(os.urandom(16))
-    b[0] = (ts_ms >> 40) & 0xFF
-    b[1] = (ts_ms >> 32) & 0xFF
-    b[2] = (ts_ms >> 24) & 0xFF
-    b[3] = (ts_ms >> 16) & 0xFF
-    b[4] = (ts_ms >> 8) & 0xFF
-    b[5] = ts_ms & 0xFF
-    b[6] = (b[6] & 0x0F) | 0x70
-    b[8] = (b[8] & 0x3F) | 0x80
-    h = b.hex()
-    return f"{h[:8]}-{h[8:12]}-{h[12:16]}-{h[16:20]}-{h[20:]}"
+def norm_proto(raw: str | None) -> str | None:
+    if not raw:
+        return None
+    p = raw.lower().strip()
+    if p in ("http", "https"):
+        return "http"
+    if p in ("socks4", "socks4a"):
+        return "socks4"
+    if p in ("socks5", "socks5h"):
+        return "socks5"
+    return None
 
 
-def request_json(path: str, method: str = "GET", payload: dict | None = None, timeout: int = 25, retries: int = 4) -> dict:
-    url = BASE_URL + path
-    data = json.dumps(payload).encode("utf-8") if payload is not None else None
-    req_headers = dict(HEADERS)
-    if data is not None:
-        req_headers["Content-Type"] = "application/json"
-
-    last_err: Exception | None = None
-    for attempt in range(1, retries + 1):
-        t0 = time.monotonic()
-        req = urllib.request.Request(url, data=data, headers=req_headers, method=method)
-        try:
-            with opener.open(req, timeout=timeout) as resp:
-                raw = resp.read().decode("utf-8", "replace")
-                ms = round((time.monotonic() - t0) * 1000)
-                log(f"{method} {path} -> HTTP {resp.status} ({ms} ms, {len(raw)} bytes)", "DEBUG")
-                return json.loads(raw) if raw.strip() else {}
-        except urllib.error.HTTPError as e:
-            body = e.read().decode("utf-8", "replace")
-            ms = round((time.monotonic() - t0) * 1000)
-            last_err = RuntimeError(f"{method} {path} -> HTTP {e.code} ({ms} ms): {body[:240]}")
-            log(f"{last_err} (attempt {attempt}/{retries})", "WARN")
-            if e.code in (408, 429, 500, 502, 503, 504) and attempt < retries:
-                time.sleep(min(12, 2 * attempt))
-                continue
-            raise last_err
-        except Exception as e:
-            ms = round((time.monotonic() - t0) * 1000)
-            last_err = RuntimeError(f"{method} {path} -> {type(e).__name__}: {e} ({ms} ms)")
-            log(f"{last_err} (attempt {attempt}/{retries})", "WARN")
-            if attempt < retries:
-                time.sleep(min(12, 2 * attempt))
-                continue
-            raise last_err
-    raise last_err or RuntimeError(f"Failed {method} {path}")
-
-
-def strip_scheme(dsn: str) -> str:
-    return re.sub(r"^[a-zA-Z0-9+.-]+://", "", dsn.strip()).rstrip("/")
-
-
-def canonical_host_port(raw: str) -> str:
-    s = raw.strip()
+def parse_proxy_line(line: str, default_proto: str = "auto") -> tuple[str, str | None] | None:
+    s = line.strip()
     if not s or s.startswith("#"):
-        return ""
-    return strip_scheme(s).lower()
-
-
-def redact_dsn(dsn: str) -> str:
-    m = re.match(r"^([a-zA-Z0-9+.-]+://)([^/@\s]+)@(.+)$", dsn)
-    if m:
-        return f"{m.group(1)}***:***@{m.group(3)}"
-    m2 = re.match(r"^([^/@\s:]+:[^/@\s]+)@(.+)$", dsn)
-    if m2:
-        return f"***:***@{m2.group(2)}"
-    return dsn
-
-
-def pull_single_public_feed(feed: tuple[str, str, str]) -> tuple[str, list[str]]:
-    name, url, kind = feed
-    req = urllib.request.Request(url, headers={"User-Agent": HEADERS["User-Agent"]})
+        return None
+    proto = None
+    m_scheme = re.match(r"^(https?|socks4a?|socks5h?)://(.+)$", s, re.I)
+    if m_scheme:
+        proto = norm_proto(m_scheme.group(1))
+        s = m_scheme.group(2)
+    m = IP_PORT_RE.search(s)
+    if not m:
+        return None
+    ip, port_s = m.group(1), m.group(2)
     try:
-        with urllib.request.urlopen(req, timeout=15) as r:
-            body = r.read().decode("utf-8", "ignore")
-    except Exception as e:
-        log(f"Public feed {name} ({url}): FAILED ({e})", "WARN")
-        return name, []
+        ipaddress.IPv4Address(ip)
+    except ValueError:
+        return None
+    port = int(port_s)
+    if not (1 <= port <= 65535):
+        return None
+    if not proto and default_proto != "auto":
+        proto = norm_proto(default_proto)
+    return f"{ip}:{port}", proto
 
-    out: list[str] = []
-    if kind == "json":
+
+async def fetch_text(session: aiohttp.ClientSession, url: str, timeout: float = 15.0) -> str:
+    try:
+        async with session.get(url, timeout=aiohttp.ClientTimeout(total=timeout)) as r:
+            if r.status != 200:
+                return ""
+            return await r.text(errors="ignore")
+    except Exception as e:
+        log(f"Fetch failed {url}: {type(e).__name__}", "DEBUG")
+        return ""
+
+
+async def ensure_mmdb_files(session: aiohttp.ClientSession, max_age_hours: float = 24.0) -> dict[str, Path]:
+    """Download all 3 GeoLite2 .mmdb databases from 6Kmfi6HP/maxmind if missing or stale."""
+    MMDB_DIR.mkdir(parents=True, exist_ok=True)
+    paths: dict[str, Path] = {}
+    for key, fname in MMDB_FILES.items():
+        dst = MMDB_DIR / fname
+        need_dl = not dst.exists() or dst.stat().st_size < 100_000
+        if not need_dl:
+            age_h = (time.time() - dst.stat().st_mtime) / 3600.0
+            if age_h >= max_age_hours:
+                need_dl = True
+        if need_dl:
+            url = f"{MAXMIND_BASE.rstrip('/')}/{fname}"
+            log(f"Downloading {fname} from {url} ...")
+            tmp = dst.with_suffix(".mmdb.tmp")
+            try:
+                async with session.get(url, timeout=aiohttp.ClientTimeout(total=120)) as r:
+                    if r.status != 200:
+                        raise RuntimeError(f"HTTP {r.status} downloading {fname}")
+                    with tmp.open("wb") as fh:
+                        async for chunk in r.content.iter_chunked(1 << 16):
+                            fh.write(chunk)
+                tmp.replace(dst)
+                log(f"Saved {fname} ({dst.stat().st_size / (1024 * 1024):.1f} MB)")
+            except Exception as e:
+                if tmp.exists():
+                    tmp.unlink()
+                if not dst.exists():
+                    raise RuntimeError(f"Required GeoLite2 database {fname} unavailable: {e}") from e
+                log(f"Using cached {fname} (download error: {e})", "WARN")
+        paths[key] = dst
+    return paths
+
+
+async def load_cloud_cidrs(session: aiohttp.ClientSession) -> list[tuple[ipaddress.IPv4Network, str]]:
+    """Fetch official public cloud IPv4 CIDR lists (AWS, GCP, Cloudflare) for accurate Corporate tagging."""
+    networks: list[tuple[ipaddress.IPv4Network, str]] = []
+    for provider, (url, kind) in CLOUD_CIDR_SOURCES.items():
+        txt = await fetch_text(session, url, timeout=15.0)
+        if not txt:
+            continue
+        added = 0
         try:
-            j = json.loads(body)
-            for item in (j.get("data") or j.get("proxies") or []):
-                ip = str(item.get("ip") or item.get("host") or "").strip()
-                port = str(item.get("port") or "").strip()
-                if ip and port.isdigit() and 1 <= int(port) <= 65535:
-                    out.append(f"{ip}:{port}")
+            if kind == "aws_json":
+                for p in json.loads(txt).get("prefixes") or []:
+                    cidr = p.get("ip_prefix")
+                    if cidr:
+                        networks.append((ipaddress.IPv4Network(cidr, strict=False), "AWS"))
+                        added += 1
+            elif kind == "gcp_json":
+                for p in json.loads(txt).get("prefixes") or []:
+                    cidr = p.get("ipv4Prefix")
+                    if cidr:
+                        networks.append((ipaddress.IPv4Network(cidr, strict=False), "GCP"))
+                        added += 1
+            elif kind == "lines":
+                for line in txt.splitlines():
+                    line = line.strip()
+                    if line and not line.startswith("#") and ":" not in line:
+                        networks.append((ipaddress.IPv4Network(line, strict=False), "Cloudflare"))
+                        added += 1
+        except Exception as e:
+            log(f"Cloud CIDR parse error ({provider}): {e}", "DEBUG")
+        log(f"Loaded {added} cloud CIDRs from {provider}", "DEBUG")
+    return networks
+
+
+class GeoLite2Enricher:
+    """Offline enricher powered by all 3 MaxMind GeoLite2 .mmdb databases + official cloud CIDRs."""
+
+    def __init__(self, mmdb_paths: dict[str, Path], cloud_cidrs: list[tuple[ipaddress.IPv4Network, str]]):
+        self.city_reader = maxminddb.open_database(str(mmdb_paths["city"]))
+        self.country_reader = maxminddb.open_database(str(mmdb_paths["country"]))
+        self.asn_reader = maxminddb.open_database(str(mmdb_paths["asn"]))
+        self.cloud_cidrs = cloud_cidrs
+        # Bucket cloud CIDRs by /8 first octet for O(1)-ish fast lookup
+        self._cidr_buckets: dict[int, list[tuple[ipaddress.IPv4Network, str]]] = defaultdict(list)
+        for net, label in cloud_cidrs:
+            first_oct = int(net.network_address) >> 24
+            last_oct = int(net.broadcast_address) >> 24
+            for oct_val in range(first_oct, last_oct + 1):
+                self._cidr_buckets[oct_val].append((net, label))
+
+    def db_build_info(self) -> dict[str, str]:
+        out = {}
+        for name, reader in (("city", self.city_reader), ("country", self.country_reader), ("asn", self.asn_reader)):
+            epoch = reader.metadata().build_epoch
+            out[name] = datetime.fromtimestamp(epoch, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        return out
+
+    def close(self) -> None:
+        self.city_reader.close()
+        self.country_reader.close()
+        self.asn_reader.close()
+
+    def _cloud_match(self, ip: str) -> str:
+        try:
+            addr = ipaddress.IPv4Address(ip)
+        except ValueError:
+            return ""
+        first_oct = int(addr) >> 24
+        for net, label in self._cidr_buckets.get(first_oct, ()):
+            if addr in net:
+                return label
+        return ""
+
+    def _classify_ip_type(self, ip: str, org: str) -> tuple[str, str]:
+        cloud = self._cloud_match(ip)
+        if cloud:
+            return "Corporate", cloud
+        low = org.lower()
+        if any(k in low for k in MOBILE_KEYWORDS):
+            return "Mobile", ""
+        if any(k in low for k in HOSTING_KEYWORDS):
+            return "Corporate", ""
+        return "Residential", ""
+
+    def lookup(self, ip: str) -> dict:
+        city_rec = self.city_reader.get(ip) or {}
+        country_rec = self.country_reader.get(ip) or {}
+        asn_rec = self.asn_reader.get(ip) or {}
+
+        # Merge City + Country DBs (Country DB fills gaps cleanly)
+        c_node = city_rec.get("country") or country_rec.get("country") or {}
+        reg_node = city_rec.get("registered_country") or country_rec.get("registered_country") or {}
+        cont_node = city_rec.get("continent") or country_rec.get("continent") or {}
+        city_node = city_rec.get("city") or {}
+        loc_node = city_rec.get("location") or {}
+        subs = city_rec.get("subdivisions") or []
+
+        cc = str(c_node.get("iso_code") or reg_node.get("iso_code") or "").upper() or "UNKNOWN"
+        country = str((c_node.get("names") or {}).get("en") or (reg_node.get("names") or {}).get("en") or "")
+        continent = str(cont_node.get("code") or "")
+        city = str((city_node.get("names") or {}).get("en") or "")
+        region = str((subs[0].get("names") or {}).get("en") or "") if subs else ""
+        lat = loc_node.get("latitude")
+        lon = loc_node.get("longitude")
+        tz = str(loc_node.get("time_zone") or "")
+
+        asn_num = asn_rec.get("autonomous_system_number")
+        asn_org = str(asn_rec.get("autonomous_system_organization") or "").strip()
+        asn_str = f"AS{asn_num}" if asn_num else ""
+
+        ip_type, cloud_provider = self._classify_ip_type(ip, asn_org)
+
+        return {
+            "countryCode": cc,
+            "country": country,
+            "continent": continent,
+            "region": region,
+            "city": city,
+            "lat": round(lat, 3) if isinstance(lat, (int, float)) else None,
+            "lon": round(lon, 3) if isinstance(lon, (int, float)) else None,
+            "timezone": tz,
+            "asn": asn_str,
+            "isp": asn_org,
+            "cloud": cloud_provider,
+            "ipType": ip_type,
+        }
+
+
+def load_custom_candidates(
+    candidates: dict[str, set[str]],
+    provider_counts: dict[str, int],
+    input_file: Path | None,
+    custom_text: str,
+) -> int:
+    """Ingest proxies from --input file, CUSTOM_PROXIES env var, and data/submissions/*.txt."""
+    added_raw = 0
+
+    def add_line(line: str, source: str) -> None:
+        nonlocal added_raw
+        parsed = parse_proxy_line(line, "auto")
+        if not parsed:
+            return
+        added_raw += 1
+        hp, proto = parsed
+        if hp not in candidates:
+            candidates[hp] = set()
+            provider_counts[source] += 1
+        if proto:
+            candidates[hp].add(proto)
+
+    if custom_text.strip():
+        for ln in custom_text.splitlines():
+            add_line(ln, "submitted")
+
+    if input_file and input_file.exists():
+        for ln in input_file.read_text(encoding="utf-8", errors="ignore").splitlines():
+            add_line(ln, "submitted")
+
+    if SUBMISSIONS_DIR.exists():
+        for f in sorted(SUBMISSIONS_DIR.glob("*.txt")):
+            for ln in f.read_text(encoding="utf-8", errors="ignore").splitlines():
+                add_line(ln, "submitted")
+
+    if added_raw:
+        log(f"Loaded {added_raw} submitted proxy line(s) for verification & auto-merge")
+    return added_raw
+
+
+async def pull_all_sources(
+    session: aiohttp.ClientSession,
+    candidates: dict[str, set[str]],
+    provider_counts: dict[str, int],
+) -> int:
+    """Pull checker.net rolling archives + all public providers."""
+    raw_total = 0
+
+    def add_candidate(hp: str, proto: str | None, prov: str) -> None:
+        if hp not in candidates:
+            candidates[hp] = set()
+            provider_counts[prov] += 1
+        if proto:
+            candidates[hp].add(proto)
+
+    idx_txt = await fetch_text(session, f"{ARCHIVE_BASE}/v1/landing/archive", timeout=15.0)
+    archive_dates: list[str] = []
+    if idx_txt:
+        try:
+            items = json.loads(idx_txt).get("data", {}).get("items") or []
+            archive_dates = [x["date"] for x in items if x.get("date") and int(x.get("proxyCount", 0)) > 0]
         except Exception:
             pass
-    else:
-        for ip, port in IP_PORT_RE.findall(body):
-            p = int(port)
-            if 1 <= p <= 65535:
-                out.append(f"{ip}:{p}")
-    return name, out
-
-
-def pull_all_sources() -> tuple[list[dict], list[str], int, dict[str, int]]:
-    """Pull all checker.net archive dates + all 18 verified public providers, deduplicating by host:port."""
-    seen: set[str] = set()
-    ordered: list[str] = []
-    raw_total = 0
-    provider_counts: dict[str, int] = defaultdict(int)
-
-    # 1. Pull checker.net archives one by one
-    idx = request_json("/v1/landing/archive")
-    items = [x for x in (idx.get("data", {}).get("items") or []) if x.get("date") and int(x.get("proxyCount", 0)) > 0]
     if MAX_ARCHIVES > 0:
-        items = items[:MAX_ARCHIVES]
+        archive_dates = archive_dates[:MAX_ARCHIVES]
+    log(f"Pulling {len(archive_dates)} archive date(s) + {len(PUBLIC_FEEDS)} public feeds...")
 
-    log(f"Found {len(items)} non-empty checker.net archive date(s) to pull.")
-    for i, entry in enumerate(items, 1):
-        dt = entry["date"]
+    async def pull_archive_day(dt: str) -> None:
+        nonlocal raw_total
+        txt = await fetch_text(session, f"{ARCHIVE_BASE}/v1/landing/archive/{dt}", timeout=20.0)
+        if not txt:
+            return
         try:
-            day = request_json(f"/v1/landing/archive/{urllib.parse.quote(dt)}")
-            plist = day.get("data", {}).get("proxyList") or []
+            plist = json.loads(txt).get("data", {}).get("proxyList") or []
             raw_total += len(plist)
-            added = 0
-            for raw in plist:
-                canon = canonical_host_port(str(raw))
-                if canon and canon not in seen:
-                    seen.add(canon)
-                    ordered.append(canon)
-                    added += 1
-                    provider_counts["checker.net"] += 1
-            log(f"Archive ({i}/{len(items)}) {dt}: pulled={len(plist)} new_unique=+{added}")
-        except Exception as e:
-            log(f"Archive ({i}/{len(items)}) {dt}: FAILED ({e})", "WARN")
+            for item in plist:
+                parsed = parse_proxy_line(str(item), "auto")
+                if parsed:
+                    add_candidate(parsed[0], parsed[1], "archive")
+        except Exception:
+            pass
 
-    # 2. Pull all 38 verified public provider URLs concurrently
-    if INCLUDE_PUBLIC_FEEDS:
-        log(f"Pulling {len(PUBLIC_FEEDS)} live-verified public feeds across 18 providers...")
-        with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
-            for name, entries in pool.map(pull_single_public_feed, PUBLIC_FEEDS):
-                raw_total += len(entries)
-                added = 0
-                for raw in entries:
-                    canon = canonical_host_port(raw)
-                    if canon and canon not in seen:
-                        seen.add(canon)
-                        ordered.append(canon)
-                        added += 1
-                        provider_counts[name] += 1
-                if entries:
-                    log(f"Public feed {name}: pulled={len(entries)} new_unique=+{added}", "DEBUG")
+    async def pull_public(feed: tuple[str, str, str, str]) -> None:
+        nonlocal raw_total
+        name, url, kind, def_proto = feed
+        txt = await fetch_text(session, url, timeout=18.0)
+        if not txt:
+            return
+        if kind == "json":
+            try:
+                rows = json.loads(txt).get("data") or []
+                raw_total += len(rows)
+                for row in rows:
+                    ip = str(row.get("ip") or row.get("host") or "").strip()
+                    port = str(row.get("port") or "").strip()
+                    if not (ip and port.isdigit() and 1 <= int(port) <= 65535):
+                        continue
+                    protos = row.get("protocols") or [row.get("protocol") or "http"]
+                    for pr in protos:
+                        add_candidate(f"{ip}:{port}", norm_proto(str(pr)), name)
+            except Exception:
+                pass
+        else:
+            lines = txt.splitlines()
+            raw_total += len(lines)
+            for line in lines:
+                parsed = parse_proxy_line(line, def_proto)
+                if parsed:
+                    add_candidate(parsed[0], parsed[1], name)
 
-    log(f"All sources pulled: raw={raw_total}, unique_host_ports={len(ordered)}, providers={len(provider_counts)}")
-    return items, ordered, raw_total, dict(sorted(provider_counts.items()))
+    sem = asyncio.Semaphore(16)
 
+    async def bounded(coro):
+        async with sem:
+            await coro
 
-def run_check_batch(
-    batch: list[str],
-    stage: str,
-    batch_idx: int,
-    total_batches: int,
-    check_type: str,
-    services: list[str],
-) -> tuple[dict[str, dict], dict]:
-    """Submit a batch to checker.net, verify /info, and stream NDJSON with 90s idle & wall-clock protection."""
-    req_id = uuidv7()
-    batch_start = time.monotonic()
-    tag = f"[{stage} {batch_idx}/{total_batches}]"
-    log(f"{tag} Start req_id={req_id} count={len(batch)} type={check_type} services={len(services)} timeout={CHECK_TIMEOUT}s")
-
-    first_res = request_json(
-        f"/v1/landing/check/{req_id}",
-        method="POST",
-        payload={
-            "dsnList": batch[:CHUNK_SIZE],
-            "services": services,
-            "checkType": check_type,
-            "timeout": CHECK_TIMEOUT,
-            "archiveEnabled": False,
-        },
-    )
-    d0 = first_res.get("data") or {}
-    server_limit = int(d0.get("limit") or 30000)
-    accepted = int(d0.get("dsnCount") or 0)
-    skipped = int(d0.get("skippedCount") or 0)
-    bad = len(d0.get("bad") or [])
-    capped = batch[:server_limit]
-
-    for off in range(CHUNK_SIZE, len(capped), CHUNK_SIZE):
-        chunk = capped[off : off + CHUNK_SIZE]
-        add_res = request_json(
-            f"/v1/landing/check/{req_id}/add",
-            method="POST",
-            payload={"dsnList": chunk, "archiveEnabled": False},
-        )
-        da = add_res.get("data") or {}
-        accepted += int(da.get("dsnCount") or 0)
-        skipped += int(da.get("skippedCount") or 0)
-        bad += len(da.get("bad") or [])
-
-    info = request_json(f"/v1/landing/check/info/{req_id}")
-    info_data = info.get("data") or {}
-    expected_count = int(info_data.get("proxyCount") or accepted or len(capped))
-    log(f"{tag} Queued: accepted={accepted} skipped={skipped} bad={bad} info.proxyCount={expected_count}")
-
-    stream_url = f"{BASE_URL}/v1/landing/check/result/{req_id}/stream"
-    stream_headers = dict(HEADERS)
-    stream_headers["Accept"] = "application/x-ndjson"
-
-    resp = None
-    for attempt in range(1, 16):
-        req = urllib.request.Request(stream_url, headers=stream_headers, method="GET")
-        try:
-            resp = opener.open(req, timeout=STREAM_IDLE_TIMEOUT)
-            log(f"{tag} Stream opened HTTP {resp.status} (attempt {attempt})", "DEBUG")
-            break
-        except urllib.error.HTTPError as e:
-            if e.code in (404, 503):
-                log(f"{tag} Warming up HTTP {e.code} (attempt {attempt}/15)", "DEBUG")
-                time.sleep(1.5)
-                continue
-            raise
-
-    if resp is None:
-        raise RuntimeError(f"Stream did not become ready for {req_id}")
-
-    live: dict[str, dict] = {}
-    seen_lines = 0
-    last_pct = 0
-    conn_errors = 0
-    last_log_t = time.monotonic()
-    stream_start = time.monotonic()
-    stop_reason = "eof"
-    checked_at = datetime.now(timezone.utc).isoformat()
-
-    try:
-        with resp:
-            while True:
-                if (time.monotonic() - stream_start) > STREAM_MAX_SECONDS:
-                    stop_reason = f"wall_timeout_{STREAM_MAX_SECONDS}s"
-                    log(f"{tag} Wall-clock cap ({STREAM_MAX_SECONDS}s); stopping batch cleanly.", "WARN")
-                    break
-
-                try:
-                    raw_line = resp.readline()
-                except (TimeoutError, socket.timeout):
-                    stop_reason = f"idle_timeout_{STREAM_IDLE_TIMEOUT}s"
-                    log(f"{tag} Idle timeout ({STREAM_IDLE_TIMEOUT}s) at {seen_lines}/{expected_count} (p={last_pct}%).", "WARN")
-                    break
-
-                if not raw_line:
-                    break
-
-                line = raw_line.decode("utf-8", "replace").strip()
-                if not line:
-                    continue
-                try:
-                    obj = json.loads(line)
-                except json.JSONDecodeError:
-                    continue
-
-                seen_lines += 1
-                if isinstance(obj.get("p"), (int, float)):
-                    last_pct = int(obj["p"])
-
-                http_info = obj.get("http") or {}
-                socks_info = obj.get("socks") or {}
-                http_ok = bool(http_info.get("s"))
-                socks_ok = bool(socks_info.get("s"))
-
-                if not (http_ok or socks_ok):
-                    err_str = str(http_info.get("err") or socks_info.get("err") or "")
-                    if "Too many open connections" in err_str:
-                        conn_errors += 1
-                else:
-                    active = http_info if http_ok else socks_info
-                    detail = active.get("d") or socks_info.get("d") or http_info.get("d") or {}
-                    raw_dsn = redact_dsn(str(obj.get("dsn") or "").strip())
-                    if raw_dsn:
-                        host_port = canonical_host_port(raw_dsn)
-                        svcs_list = (obj.get("s") or {}).get("l") or []
-                        open_svcs = sorted(x["c"] for x in svcs_list if x.get("s") and x.get("c"))
-                        protocols: list[str] = []
-                        uris: list[str] = []
-                        if http_ok:
-                            protocols.append("http")
-                            uris.append(f"http://{host_port}")
-                        if socks_ok:
-                            protocols.append("socks5")
-                            uris.append(f"socks5://{host_port}")
-
-                        live[host_port] = {
-                            "dsn": host_port,
-                            "uris": uris,
-                            "protocols": protocols,
-                            "http": http_ok,
-                            "socks5": socks_ok,
-                            "exitIp": str(active.get("ip") or "").strip(),
-                            "countryCode": str(detail.get("cc") or "").upper() or "UNKNOWN",
-                            "country": detail.get("c") or "",
-                            "city": detail.get("ct") or "",
-                            "ipType": str(detail.get("t") or "Unknown"),
-                            "score": obj.get("sc"),
-                            "latencyMs": round(float(active["t"]) * 1000) if isinstance(active.get("t"), (int, float)) else None,
-                            "openServices": open_svcs,
-                            "checkedAt": checked_at,
-                        }
-
-                now_t = time.monotonic()
-                if (now_t - last_log_t) >= 10.0 or seen_lines == expected_count:
-                    log(f"{tag} Stream: seen={seen_lines}/{expected_count} p={last_pct}% live={len(live)} conn_err={conn_errors}", "DEBUG")
-                    last_log_t = now_t
-
-                if last_pct >= 100 and seen_lines >= expected_count:
-                    stop_reason = "complete_100"
-                    break
-    except Exception as e:
-        stop_reason = f"stream_error:{type(e).__name__}"
-        log(f"{tag} Stream interrupted ({e}); keeping {len(live)} live proxies.", "WARN")
-
-    dur = round(time.monotonic() - batch_start, 1)
-    stats = {
-        "stage": stage,
-        "batch": batch_idx,
-        "requestId": req_id,
-        "submitted": len(capped),
-        "expected": expected_count,
-        "seen": seen_lines,
-        "live": len(live),
-        "connErrors": conn_errors,
-        "lastPct": last_pct,
-        "stopReason": stop_reason,
-        "seconds": dur,
-    }
-    log(f"{tag} Done in {dur}s: seen={seen_lines}/{expected_count} live={len(live)} conn_err={conn_errors} reason={stop_reason}")
-    return live, stats
+    tasks = [bounded(pull_archive_day(d)) for d in archive_dates] + [bounded(pull_public(f)) for f in PUBLIC_FEEDS]
+    await asyncio.gather(*tasks)
+    log(f"Pull complete: raw={raw_total}, unique_host_ports={len(candidates)}, providers={len(provider_counts)}")
+    return raw_total
 
 
-def rank_record(rec: dict) -> tuple[int, float, int, int]:
-    """Higher tuple wins when two proxies share the same exitIp."""
-    has_score = 1 if isinstance(rec.get("score"), (int, float)) else 0
-    score = float(rec["score"]) if has_score else -1.0
-    proto_count = len(rec.get("protocols") or [])
-    neg_latency = -(rec["latencyMs"] if isinstance(rec.get("latencyMs"), int) else 999999)
-    return (has_score, score, proto_count, neg_latency)
+def extract_ip(data: dict | str) -> str:
+    if isinstance(data, dict):
+        for k in ("origin", "ip", "query"):
+            val = data.get(k)
+            if isinstance(val, str):
+                ips = IPV4_RE.findall(val)
+                if ips:
+                    return ips[-1]
+    elif isinstance(data, str):
+        ips = IPV4_RE.findall(data)
+        if ips:
+            return ips[-1]
+    return ""
 
 
-def deduplicate_strict_exit_ip(records: dict[str, dict]) -> tuple[list[dict], int, int]:
-    """
-    Guarantee every final live proxy exits from a totally distinct exitIp:
-      - Drops any record missing a verified exitIp
-      - Keeps strictly 1 best proxy per unique exitIp
-    """
-    best: dict[str, dict] = {}
-    dropped_no_exit = 0
-    for rec in records.values():
-        exit_ip = str(rec.get("exitIp") or "").strip()
-        if not exit_ip:
-            dropped_no_exit += 1
+def grade_anonymity(headers: dict | None, runner_ip: str) -> str:
+    if not isinstance(headers, dict):
+        return "anonymous"
+    low = {str(k).lower(): str(v) for k, v in headers.items()}
+    leaked = False
+    for k in LEAK_HEADERS:
+        v = low.get(k)
+        if not v:
             continue
+        leaked = True
+        if runner_ip and runner_ip in v:
+            return "transparent"
+    return "anonymous" if leaked else "elite"
+
+
+async def probe_single(host_port: str, proto: str, timeout_s: float, runner_ip: str) -> dict | None:
+    proxy_url = f"{proto}://{host_port}"
+    t0 = time.monotonic()
+    connector = None
+    try:
+        connector = ProxyConnector.from_url(proxy_url, rdns=(proto == "socks5"))
+        timeout = aiohttp.ClientTimeout(total=timeout_s, connect=min(timeout_s, 4.0))
+        async with aiohttp.ClientSession(connector=connector, timeout=timeout, headers={"User-Agent": UA}) as sess:
+            for url in PROBE_URLS:
+                try:
+                    async with sess.get(url, ssl=False) as resp:
+                        if resp.status != 200:
+                            continue
+                        raw = await resp.text(errors="ignore")
+                        try:
+                            data = json.loads(raw)
+                        except Exception:
+                            data = raw
+                        exit_ip = extract_ip(data)
+                        if not exit_ip:
+                            continue
+                        ms = round((time.monotonic() - t0) * 1000)
+                        anon = grade_anonymity(data.get("headers") if isinstance(data, dict) else None, runner_ip)
+                        return {
+                            "dsn": host_port,
+                            "proto": proto,
+                            "uri": f"{proto}://{host_port}",
+                            "exitIp": exit_ip,
+                            "anonymity": anon,
+                            "latencyMs": ms,
+                        }
+                except Exception:
+                    continue
+    except Exception:
+        return None
+    finally:
+        if connector and not connector.closed:
+            await connector.close()
+    return None
+
+
+async def verify_all(candidates: dict[str, set[str]], runner_ip: str) -> list[dict]:
+    items = list(candidates.items())
+    if MAX_PROXIES > 0:
+        items = items[:MAX_PROXIES]
+    if not items:
+        return []
+
+    total = len(items)
+    log(f"Self-checking {total} unique proxies (concurrency={CONCURRENCY}, timeout={CHECK_TIMEOUT}s)...")
+    sem = asyncio.Semaphore(CONCURRENCY)
+    results: list[dict] = []
+    done = 0
+    last_log = time.monotonic()
+
+    async def worker(hp: str, hint_protos: set[str]) -> None:
+        nonlocal done, last_log
+        protos = [p for p in ("http", "socks5", "socks4") if p in hint_protos] if hint_protos else ["http", "socks5", "socks4"]
+        async with sem:
+            for pr in protos:
+                hit = await probe_single(hp, pr, CHECK_TIMEOUT, runner_ip)
+                if hit:
+                    results.append(hit)
+                    break
+        done += 1
+        now = time.monotonic()
+        if (now - last_log) >= 10.0 or done == total:
+            log(f"Progress: checked={done}/{total} ({round(done * 100 / max(1, total))}%) live={len(results)}")
+            last_log = now
+
+    await asyncio.gather(*(worker(hp, pr) for hp, pr in items))
+    return results
+
+
+def deduplicate_strict_exit_ip(records: list[dict]) -> tuple[list[dict], int]:
+    """Keep strictly 1 best proxy per distinct exitIp (ranked: elite > anonymous > transparent, then lowest latency)."""
+    anon_rank = {"elite": 3, "anonymous": 2, "transparent": 1}
+    best: dict[str, dict] = {}
+    for rec in records:
+        exit_ip = rec.get("exitIp") or ""
+        if not exit_ip:
+            continue
+        key_rank = (anon_rank.get(rec.get("anonymity", ""), 0), -(rec.get("latencyMs") or 999999))
         prev = best.get(exit_ip)
-        if prev is None or rank_record(rec) > rank_record(prev):
+        if prev is None:
             best[exit_ip] = rec
-    collapsed = (len(records) - dropped_no_exit) - len(best)
-    return list(best.values()), collapsed, dropped_no_exit
+            continue
+        prev_rank = (anon_rank.get(prev.get("anonymity", ""), 0), -(prev.get("latencyMs") or 999999))
+        if key_rank > prev_rank:
+            best[exit_ip] = rec
+    collapsed = len(records) - len(best)
+    return list(best.values()), collapsed
 
 
 def reset_dir(path: Path) -> None:
@@ -488,164 +639,221 @@ def write_json(path: Path, obj: object) -> None:
     path.write_text(json.dumps(obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def load_canonical_set(path: Path, keep_scheme: bool = False) -> set[str]:
+def load_set(path: Path) -> set[str]:
     if not path.exists():
         return set()
-    out: set[str] = set()
-    for line in path.read_text(encoding="utf-8").splitlines():
-        s = line.strip()
-        if not s or s.startswith("#"):
-            continue
-        out.add(s.lower() if keep_scheme else canonical_host_port(s))
-    return out
+    return {line.strip().lower() for line in path.read_text(encoding="utf-8").splitlines() if line.strip() and not line.startswith("#")}
 
 
-def main() -> int:
-    today_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    now_iso = datetime.now(timezone.utc).isoformat()
-    log(
-        f"Config: TIMEOUT={CHECK_TIMEOUT}s MAX_ARCHIVES={MAX_ARCHIVES} MAX_PROXIES={MAX_PROXIES} "
-        f"BATCH_SIZE={BATCH_SIZE} COOLDOWN={BATCH_COOLDOWN}s ENRICH_LIVE={ENRICH_LIVE} "
-        f"PUBLIC_FEEDS={INCLUDE_PUBLIC_FEEDS} STREAM_IDLE={STREAM_IDLE_TIMEOUT}s MAX_RUN={MAX_RUN_MINUTES}m"
+def load_existing_live() -> list[dict]:
+    p = LIVE_DIR / "live.json"
+    if not p.exists():
+        return []
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+        return data if isinstance(data, list) else []
+    except Exception:
+        return []
+
+
+def build_stats_and_asn(live_list: list[dict], db_builds: dict[str, str], now_iso: str) -> tuple[dict, list[dict]]:
+    proto_counts = Counter(r.get("proto", "http") for r in live_list)
+    type_counts = Counter(r.get("ipType", "Unknown") for r in live_list)
+    anon_counts = Counter(r.get("anonymity", "anonymous") for r in live_list)
+    country_counts = Counter(r.get("countryCode", "UNKNOWN") for r in live_list if r.get("countryCode") and r["countryCode"] != "UNKNOWN")
+    country_names = {r["countryCode"]: r.get("country") or r["countryCode"] for r in live_list if r.get("countryCode")}
+    city_counts = Counter(
+        f"{r['city']}, {r['countryCode']}"
+        for r in live_list
+        if r.get("city") and r.get("countryCode") and r["countryCode"] != "UNKNOWN"
     )
 
-    # 1. Pull all checker.net archives + all 18 live-verified public providers, deduplicated by host:port
-    archive_meta, all_pulled_unique, raw_pulled, provider_counts = pull_all_sources()
+    asn_buckets: dict[str, dict] = {}
+    for r in live_list:
+        asn = r.get("asn") or ""
+        if not asn:
+            continue
+        b = asn_buckets.get(asn)
+        if b is None:
+            b = {
+                "asn": asn,
+                "isp": r.get("isp") or "",
+                "ipType": r.get("ipType") or "Unknown",
+                "count": 0,
+                "countries": Counter(),
+                "avgLatencyMs": 0,
+                "_latSum": 0,
+            }
+            asn_buckets[asn] = b
+        b["count"] += 1
+        b["_latSum"] += r.get("latencyMs") or 0
+        if r.get("countryCode") and r["countryCode"] != "UNKNOWN":
+            b["countries"][r["countryCode"]] += 1
 
-    # 2. Update permanent deduplicated master archive (NEVER deleted)
+    top_asns = []
+    for b in sorted(asn_buckets.values(), key=lambda x: (-x["count"], x["asn"]))[:100]:
+        top_asns.append({
+            "asn": b["asn"],
+            "isp": b["isp"],
+            "ipType": b["ipType"],
+            "count": b["count"],
+            "avgLatencyMs": round(b["_latSum"] / max(1, b["count"])),
+            "countries": dict(b["countries"].most_common(5)),
+        })
+
+    stats = {
+        "updatedAt": now_iso,
+        "liveUniqueExits": len(live_list),
+        "geoDatabases": db_builds,
+        "protocols": dict(sorted(proto_counts.items())),
+        "ipTypes": dict(sorted(type_counts.items())),
+        "anonymity": dict(sorted(anon_counts.items())),
+        "countriesCount": len(country_counts),
+        "topCountries": [
+            {"code": cc, "name": country_names.get(cc, cc), "count": cnt}
+            for cc, cnt in country_counts.most_common(20)
+        ],
+        "topCities": [
+            {"city": c, "count": cnt}
+            for c, cnt in city_counts.most_common(15)
+        ],
+        "topAsns": top_asns[:15],
+    }
+    return stats, top_asns
+
+
+async def async_main(args: argparse.Namespace) -> int:
+    today_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    now_iso = datetime.now(timezone.utc).isoformat()
+    mode = (args.mode or CHECK_MODE or "full").lower()
+    input_path = Path(args.input) if args.input else None
+    custom_text = os.getenv("CUSTOM_PROXIES", "")
+
+    log(f"Config: mode={mode} CONCURRENCY={CONCURRENCY} TIMEOUT={CHECK_TIMEOUT}s MAX_ARCHIVES={MAX_ARCHIVES} MAX_PROXIES={MAX_PROXIES}")
+
+    candidates: dict[str, set[str]] = {}
+    provider_counts: dict[str, int] = defaultdict(int)
+    raw_pulled = 0
+
+    async with aiohttp.ClientSession(headers={"User-Agent": UA}) as session:
+        # 1. Ensure all 3 GeoLite2 .mmdb databases + cloud CIDRs (NO ip-api.com fallback!)
+        mmdb_paths = await ensure_mmdb_files(session)
+        cloud_cidrs = await load_cloud_cidrs(session)
+        enricher = GeoLite2Enricher(mmdb_paths, cloud_cidrs)
+        db_builds = enricher.db_build_info()
+        log(f"Loaded all 3 GeoLite2 databases: {db_builds}")
+
+        # 2. Detect runner IP for accurate anonymity grading
+        runner_ip_txt = await fetch_text(session, "https://api.ipify.org?format=json", timeout=8.0)
+        runner_ip = extract_ip(json.loads(runner_ip_txt)) if runner_ip_txt else ""
+        log(f"Runner exit IP: {runner_ip or 'unknown'}", "DEBUG")
+
+        # 3. Load submitted/custom proxies first (any amount)
+        raw_pulled += load_custom_candidates(candidates, provider_counts, input_path, custom_text)
+
+        # 4. In full mode, also pull all public feeds + rolling archives
+        if mode != "merge_only":
+            raw_pulled += await pull_all_sources(session, candidates, provider_counts)
+        elif not candidates:
+            log("No submitted proxies found in merge_only mode; exiting cleanly.")
+            enricher.close()
+            return 0
+
+    # 5. Update permanent deduplicated master archive (NEVER deleted)
     ARCHIVE_DIR.mkdir(parents=True, exist_ok=True)
     DAILY_DIR.mkdir(parents=True, exist_ok=True)
     master_file = ARCHIVE_DIR / "master.txt"
-    master_set = load_canonical_set(master_file, keep_scheme=False)
+    master_set = load_set(master_file)
     before_master = len(master_set)
-    master_set.update(all_pulled_unique)
+    master_set.update(candidates.keys())
     master_sorted = sorted(master_set)
     write_lines(master_file, master_sorted)
     log(f"Master archive updated: {before_master} -> {len(master_sorted)} (+{len(master_sorted) - before_master} new)")
 
-    # 3. STAGE 1: Fast light filter (services=[])
-    to_check = all_pulled_unique[:MAX_PROXIES] if MAX_PROXIES > 0 else all_pulled_unique
-    stage1_live: dict[str, dict] = {}
-    batch_reports: list[dict] = []
+    # 6. Self-check all unique candidates asynchronously
+    live_raw = await verify_all(candidates, runner_ip)
+    for rec in live_raw:
+        rec["checkedAt"] = now_iso
 
-    if to_check:
-        batches = [to_check[i : i + BATCH_SIZE] for i in range(0, len(to_check), BATCH_SIZE)]
-        log(f"Stage 1 (light): checking {len(to_check)} unique proxies across {len(batches)} batch(es) of <= {BATCH_SIZE}.")
-        for idx, batch in enumerate(batches, 1):
-            if (time.monotonic() - RUN_START) / 60.0 >= MAX_RUN_MINUTES:
-                log(f"Reached MAX_RUN_MINUTES ({MAX_RUN_MINUTES}m) before Stage-1 batch {idx}; proceeding to save.", "WARN")
-                break
-            try:
-                batch_live, stats = run_check_batch(batch, "stage1-light", idx, len(batches), "light", [])
-                stage1_live.update(batch_live)
-                batch_reports.append(stats)
-            except Exception as e:
-                log(f"[stage1-light {idx}/{len(batches)}] FAILED: {e}", "WARN")
-                batch_reports.append({"stage": "stage1-light", "batch": idx, "error": str(e)})
-            if BATCH_COOLDOWN > 0 and idx < len(batches):
-                time.sleep(BATCH_COOLDOWN)
+    # 7. If merge_only, merge newly verified live proxies with existing live.json
+    if mode == "merge_only":
+        existing = load_existing_live()
+        log(f"Merging {len(live_raw)} newly verified live proxies into {len(existing)} existing records...")
+        combined = existing + live_raw
+    else:
+        combined = live_raw
 
-    # 4. STAGE 2: Enrich ONLY Stage-1 live proxies with soft + 11 services
-    final_live: dict[str, dict] = dict(stage1_live)
-    if ENRICH_LIVE and stage1_live and (time.monotonic() - RUN_START) / 60.0 < MAX_RUN_MINUTES:
-        live_dsns = sorted(stage1_live.keys())
-        enrich_batch_size = min(500, BATCH_SIZE)
-        e_batches = [live_dsns[i : i + enrich_batch_size] for i in range(0, len(live_dsns), enrich_batch_size)]
-        log(f"Stage 2 (soft+services): enriching {len(live_dsns)} live proxies across {len(e_batches)} batch(es) of <= {enrich_batch_size}.")
-        enriched: dict[str, dict] = {}
-        for idx, batch in enumerate(e_batches, 1):
-            if (time.monotonic() - RUN_START) / 60.0 >= MAX_RUN_MINUTES:
-                log(f"Reached MAX_RUN_MINUTES ({MAX_RUN_MINUTES}m) during Stage 2; keeping collected results.", "WARN")
-                break
-            try:
-                batch_live, stats = run_check_batch(batch, "stage2-soft", idx, len(e_batches), "soft", SERVICES)
-                enriched.update(batch_live)
-                batch_reports.append(stats)
-            except Exception as e:
-                log(f"[stage2-soft {idx}/{len(e_batches)}] FAILED: {e}", "WARN")
-                batch_reports.append({"stage": "stage2-soft", "batch": idx, "error": str(e)})
-            if BATCH_COOLDOWN > 0 and idx < len(e_batches):
-                time.sleep(BATCH_COOLDOWN)
-        for host, rec in enriched.items():
-            final_live[host] = rec
+    # 8. Strict unique exitIp deduplication
+    unique_live, collapsed_exits = deduplicate_strict_exit_ip(combined)
+    log(f"Strict exitIp dedup: {len(combined)} -> {len(unique_live)} unique exit IPs (-{collapsed_exits} duplicates)")
 
-    # 5. Strict unique exitIp deduplication (every kept proxy exits from a totally different IP)
-    before_exit_dedup = len(final_live)
-    deduped_records, collapsed_exits, dropped_no_exit = deduplicate_strict_exit_ip(final_live)
-    log(
-        f"Strict exitIp dedup: {before_exit_dedup} -> {len(deduped_records)} unique exit IPs "
-        f"(-{collapsed_exits} duplicate exits, -{dropped_no_exit} missing exitIp)"
-    )
+    # 9. Enrich every unique live exitIp offline with ALL 3 GeoLite2 DBs + cloud CIDRs
+    for rec in unique_live:
+        rec.update(enricher.lookup(rec["exitIp"]))
+    enricher.close()
 
+    anon_order = {"elite": 0, "anonymous": 1, "transparent": 2}
     live_list = sorted(
-        deduped_records,
-        key=lambda x: (
-            -(x["score"] if isinstance(x["score"], (int, float)) else -1.0),
-            x["latencyMs"] if isinstance(x["latencyMs"], int) else 999999,
-            x["dsn"],
-        ),
+        unique_live,
+        key=lambda x: (anon_order.get(x.get("anonymity", ""), 3), x.get("latencyMs") or 999999, x["dsn"]),
     )
 
-    all_live_uris: list[str] = []
-    seen_uris: set[str] = set()
-    for p in live_list:
-        for u in p["uris"]:
-            if u not in seen_uris:
-                seen_uris.add(u)
-                all_live_uris.append(u)
+    all_live_uris = [r["uri"] for r in live_list]
+    elite_uris = [r["uri"] for r in live_list if r.get("anonymity") == "elite"]
+    fastest_uris = [r["uri"] for r in sorted(live_list, key=lambda x: x.get("latencyMs") or 999999)[:100]]
+    stats_obj, top_asns = build_stats_and_asn(live_list, db_builds, now_iso)
 
-    # --- Renewed daily: data/live/ ---
+    # --- Renewed each run: data/live/ ---
     reset_dir(LIVE_DIR)
     write_lines(LIVE_DIR / "all.txt", all_live_uris)
-    write_lines(LIVE_DIR / "plain.txt", [p["dsn"] for p in live_list])
+    write_lines(LIVE_DIR / "plain.txt", [r["dsn"] for r in live_list])
+    write_lines(LIVE_DIR / "elite.txt", elite_uris)
+    write_lines(LIVE_DIR / "fastest.txt", fastest_uris)
     write_json(LIVE_DIR / "live.json", live_list)
+    write_json(LIVE_DIR / "stats.json", stats_obj)
 
-    # --- Zone 1 (Renewed daily): data/country/ ---
+    # --- data/asn/ ---
+    reset_dir(ASN_DIR)
+    write_json(ASN_DIR / "top.json", {"updatedAt": now_iso, "asns": top_asns})
+
+    # --- Zone 1 (Renewed each run): data/country/ ---
     reset_dir(COUNTRY_DIR)
-    country_mixed: dict[str, list[str]] = defaultdict(list)
-    country_http: dict[str, list[str]] = defaultdict(list)
-    country_socks5: dict[str, list[str]] = defaultdict(list)
-
-    for p in live_list:
-        cc = re.sub(r"[^A-Z0-9_-]", "", p["countryCode"]) or "UNKNOWN"
-        for u in p["uris"]:
-            country_mixed[cc].append(u)
-        if p["http"]:
-            country_http[cc].append(f"http://{p['dsn']}")
-        if p["socks5"]:
-            country_socks5[cc].append(f"socks5://{p['dsn']}")
+    c_mixed: dict[str, list[str]] = defaultdict(list)
+    c_proto: dict[str, dict[str, list[str]]] = defaultdict(lambda: defaultdict(list))
+    for r in live_list:
+        cc = re.sub(r"[^A-Z0-9_-]", "", r["countryCode"]) or "UNKNOWN"
+        c_mixed[cc].append(r["uri"])
+        c_proto[cc][r["proto"]].append(r["uri"])
 
     country_index = {}
-    for cc in sorted(country_mixed.keys()):
-        mixed_u = sorted(set(country_mixed[cc]))
-        http_u = sorted(set(country_http.get(cc, [])))
-        socks5_u = sorted(set(country_socks5.get(cc, [])))
+    for cc in sorted(c_mixed.keys()):
+        mixed_u = sorted(set(c_mixed[cc]))
         write_lines(COUNTRY_DIR / f"{cc}.txt", mixed_u)
-        if http_u:
-            write_lines(COUNTRY_DIR / "http" / f"{cc}.txt", http_u)
-        if socks5_u:
-            write_lines(COUNTRY_DIR / "socks5" / f"{cc}.txt", socks5_u)
-        country_index[cc] = {"total": len(mixed_u), "http": len(http_u), "socks5": len(socks5_u)}
+        counts = {"total": len(mixed_u)}
+        for pr in ("http", "socks4", "socks5"):
+            pu = sorted(set(c_proto[cc].get(pr, [])))
+            counts[pr] = len(pu)
+            if pu:
+                write_lines(COUNTRY_DIR / pr / f"{cc}.txt", pu)
+        country_index[cc] = counts
     write_json(COUNTRY_DIR / "index.json", {"updatedAt": now_iso, "countries": country_index})
 
-    # --- Zone 2 (Renewed daily): data/type/ ---
+    # --- Zone 2 (Renewed each run): data/type/ ---
     reset_dir(TYPE_DIR)
     by_type: dict[str, set[str]] = {
         "http": set(),
+        "socks4": set(),
         "socks5": set(),
         "residential": set(),
         "mobile": set(),
         "corporate": set(),
     }
-    for p in live_list:
-        if p["http"]:
-            by_type["http"].add(f"http://{p['dsn']}")
-        if p["socks5"]:
-            by_type["socks5"].add(f"socks5://{p['dsn']}")
-        ip_t = p["ipType"].strip().lower()
+    for r in live_list:
+        if r["proto"] in by_type:
+            by_type[r["proto"]].add(r["uri"])
+        ip_t = r["ipType"].strip().lower()
         if ip_t in ("residential", "mobile", "corporate"):
-            for u in p["uris"]:
-                by_type[ip_t].add(u)
+            by_type[ip_t].add(r["uri"])
 
     type_index = {}
     for tname, uri_set in sorted(by_type.items()):
@@ -654,9 +862,9 @@ def main() -> int:
         type_index[tname] = len(sorted_uris)
     write_json(TYPE_DIR / "index.json", {"updatedAt": now_iso, "types": type_index})
 
-    # --- Zone 3 (Permanent, updated & deduplicated daily): data/archive/ ---
+    # --- Zone 3 (Permanent, updated & deduplicated each run): data/archive/ ---
     live_master_file = ARCHIVE_DIR / "live-master.txt"
-    live_master_set = load_canonical_set(live_master_file, keep_scheme=True)
+    live_master_set = load_set(live_master_file)
     live_master_set.update(all_live_uris)
     live_master_sorted = sorted(live_master_set)
     write_lines(live_master_file, live_master_sorted)
@@ -668,26 +876,34 @@ def main() -> int:
         {
             "updatedAt": now_iso,
             "date": today_utc,
-            "upstreamArchivesPulled": len(archive_meta),
-            "providersUniqueAdded": provider_counts,
+            "geoDatabases": db_builds,
+            "providersUniqueAdded": dict(sorted(provider_counts.items())),
             "rawPulled": raw_pulled,
-            "uniquePulled": len(all_pulled_unique),
-            "uniqueChecked": len(to_check),
-            "stage1Live": len(stage1_live),
-            "liveBeforeExitDedup": before_exit_dedup,
+            "uniquePulled": len(candidates),
+            "liveBeforeExitDedup": len(combined),
             "collapsedDuplicateExits": collapsed_exits,
-            "droppedMissingExitIp": dropped_no_exit,
             "liveUniqueExits": len(live_list),
-            "liveUris": len(all_live_uris),
+            "eliteCount": len(elite_uris),
+            "fastestCount": len(fastest_uris),
             "masterArchiveTotal": len(master_sorted),
             "liveMasterTotal": len(live_master_sorted),
             "dailySnapshots": daily_dates,
-            "batches": batch_reports,
         },
     )
 
-    log(f"COMPLETE: live_unique_exits={len(live_list)} live_uris={len(all_live_uris)} countries={len(country_index)} types={type_index}")
+    log(f"COMPLETE: live_unique_exits={len(live_list)} elite={len(elite_uris)} countries={len(country_index)} asns={len(top_asns)} types={type_index}")
     return 0
+
+
+def parse_args() -> argparse.Namespace:
+    ap = argparse.ArgumentParser(description="Async proxy verifier with offline GeoLite2 (.mmdb) enrichment")
+    ap.add_argument("--input", help="Path to a text file of custom proxies to check & auto-add")
+    ap.add_argument("--mode", choices=["full", "merge_only"], default=None, help="full = hourly sync + submissions, merge_only = check submitted list & merge into live DB")
+    return ap.parse_args()
+
+
+def main() -> int:
+    return asyncio.run(async_main(parse_args()))
 
 
 if __name__ == "__main__":
