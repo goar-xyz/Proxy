@@ -2,26 +2,25 @@
 """
 Self-hosted asyncio proxy aggregator, verifier, exitIp deduplicator, and GeoLite2 enricher.
 
-  Sources (19 live-verified public providers + AU country pulls + user submissions):
-    - checker.net rolling daily archives
-    - 18 live-verified public proxy providers (including dedicated AU pulls)
-    - data/submissions/*.txt and optional CUSTOM_PROXIES / --input file
+  Verification Improvements (zero captive-portal / false-positive hits):
+    - Multi-endpoint IP + HTTPS verification (never relies on a single flaky host like httpbin.org)
+    - Strict global IPv4 validation via ipaddress (rejects private, loopback, multicast, error pages)
+    - Confirms real exitIp + anonymity grading (elite / anonymous / transparent) via header echo
+    - Checks SOCKS5 first (remote DNS via rdns=True), then HTTP, then SOCKS4
 
   Offline GeoIP & Network Enrichment (NO external rate-limited API fallback):
     - Uses ALL 3 MaxMind GeoLite2 .mmdb databases from https://github.com/6Kmfi6HP/maxmind:
         1. GeoLite2-City.mmdb    (country, city, region/subdivision, continent, lat/lon, timezone)
-        2. GeoLite2-Country.mmdb (country & continent verification / missing-field fill)
+        2. GeoLite2-Country.mmdb (country & continent cross-check / missing-field fill)
         3. GeoLite2-ASN.mmdb     (ASN number + ISP / organization name)
     - Official cloud CIDR lists (AWS, GCP, Cloudflare) + ASN/org classification
       for accurate Residential / Mobile / Corporate tagging.
 
   Modes:
-    - Default (full hourly sync): pulls all sources + submissions, checks async,
-      deduplicates strictly by unique exitIp, enriches with all 3 GeoLite2 DBs,
-      writes data/live/, data/country/, data/type/, data/asn/, and data/archive/.
-    - Merge-only (CHECK_MODE=merge_only with CUSTOM_PROXIES or --input): checks only
-      the submitted proxies (any amount), enriches them, and automatically merges any
-      live unique exits into the existing database and regenerates all output zones.
+    - full (default hourly sync): pulls all sources + data/submissions/*.txt, checks async,
+      deduplicates strictly by unique exitIp, enriches with all 3 GeoLite2 DBs, writes all zones.
+    - merge_only (CUSTOM_PROXIES or --input): checks submitted proxies (any amount), enriches,
+      merges live unique exits into existing data/live/live.json, and regenerates all zones.
 """
 
 from __future__ import annotations
@@ -31,6 +30,7 @@ import asyncio
 import ipaddress
 import json
 import os
+import random
 import re
 import shutil
 import time
@@ -46,7 +46,6 @@ ARCHIVE_BASE = "https://checker.net"
 IP_PORT_RE = re.compile(r"\b(\d{1,3}(?:\.\d{1,3}){3}):(\d{1,5})\b")
 IPV4_RE = re.compile(r"\b\d{1,3}(?:\.\d{1,3}){3}\b")
 
-# All 3 MaxMind GeoLite2 databases (no external IP-API fallback)
 MAXMIND_BASE = os.getenv(
     "MAXMIND_BASE",
     "https://raw.githubusercontent.com/6Kmfi6HP/maxmind/main",
@@ -63,7 +62,6 @@ CLOUD_CIDR_SOURCES = {
     "cloudflare": ("https://www.cloudflare.com/ips-v4", "lines"),
 }
 
-# Keyword heuristics paired with GeoLite2-ASN.mmdb org names + official cloud CIDRs
 MOBILE_KEYWORDS = (
     "mobile", "cellular", "wireless", "telecom", "telekom", "vodafone", "t-mobile",
     "verizon", "at&t", "sprint", "orange", "telefonica", "movistar", "claro", "vivo",
@@ -88,7 +86,6 @@ HOSTING_KEYWORDS = (
     "vercel", "equinix", "digital realty", "telx", "zayo",
 )
 
-# (provider_name, url, format_kind, default_protocol_hint)
 PUBLIC_FEEDS: list[tuple[str, str, str, str]] = [
     ("monosans", "https://raw.githubusercontent.com/monosans/proxy-list/main/proxies/all.txt", "text", "auto"),
     ("maximilianfeix", "https://raw.githubusercontent.com/maximilianfeix/free-proxy-list/main/http.txt", "text", "http"),
@@ -151,9 +148,17 @@ CHECK_MODE = os.getenv("CHECK_MODE", "full").strip().lower()
 DEBUG = os.getenv("DEBUG", "1").strip().lower() not in ("0", "false", "no")
 
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
-PROBE_URLS = [
-    "http://httpbin.org/get",
+
+# Fast HTTPS probe pool (verifies real TLS/CONNECT tunneling + clean exit IP without flaky single-host bottlenecks)
+HTTPS_IP_PROBES = [
     "https://api.ipify.org?format=json",
+    "https://checkip.amazonaws.com",
+    "https://icanhazip.com",
+]
+# Header-echo endpoints for accurate anonymity grading (elite / anonymous / transparent)
+HEADER_ECHO_PROBES = [
+    "http://httpbin.org/get",
+    "https://httpbin.org/get",
 ]
 LEAK_HEADERS = ("via", "x-forwarded-for", "forwarded", "x-real-ip", "proxy-connection", "x-proxy-id")
 RUN_START = time.monotonic()
@@ -165,6 +170,14 @@ def log(msg: str, level: str = "INFO") -> None:
     elapsed = time.monotonic() - RUN_START
     ts = datetime.now(timezone.utc).strftime("%H:%M:%S")
     print(f"[{ts} +{elapsed:6.1f}s] [{level}] {msg}", flush=True)
+
+
+def is_valid_public_ipv4(ip: str) -> bool:
+    try:
+        addr = ipaddress.IPv4Address(ip.strip())
+        return addr.is_global
+    except ValueError:
+        return False
 
 
 def norm_proto(raw: str | None) -> str | None:
@@ -193,9 +206,7 @@ def parse_proxy_line(line: str, default_proto: str = "auto") -> tuple[str, str |
     if not m:
         return None
     ip, port_s = m.group(1), m.group(2)
-    try:
-        ipaddress.IPv4Address(ip)
-    except ValueError:
+    if not is_valid_public_ipv4(ip):
         return None
     port = int(port_s)
     if not (1 <= port <= 65535):
@@ -290,8 +301,6 @@ class GeoLite2Enricher:
         self.city_reader = maxminddb.open_database(str(mmdb_paths["city"]))
         self.country_reader = maxminddb.open_database(str(mmdb_paths["country"]))
         self.asn_reader = maxminddb.open_database(str(mmdb_paths["asn"]))
-        self.cloud_cidrs = cloud_cidrs
-        # Bucket cloud CIDRs by /8 first octet for O(1)-ish fast lookup
         self._cidr_buckets: dict[int, list[tuple[ipaddress.IPv4Network, str]]] = defaultdict(list)
         for net, label in cloud_cidrs:
             first_oct = int(net.network_address) >> 24
@@ -316,8 +325,7 @@ class GeoLite2Enricher:
             addr = ipaddress.IPv4Address(ip)
         except ValueError:
             return ""
-        first_oct = int(addr) >> 24
-        for net, label in self._cidr_buckets.get(first_oct, ()):
+        for net, label in self._cidr_buckets.get(int(addr) >> 24, ()):
             if addr in net:
                 return label
         return ""
@@ -338,7 +346,6 @@ class GeoLite2Enricher:
         country_rec = self.country_reader.get(ip) or {}
         asn_rec = self.asn_reader.get(ip) or {}
 
-        # Merge City + Country DBs (Country DB fills gaps cleanly)
         c_node = city_rec.get("country") or country_rec.get("country") or {}
         reg_node = city_rec.get("registered_country") or country_rec.get("registered_country") or {}
         cont_node = city_rec.get("continent") or country_rec.get("continent") or {}
@@ -358,7 +365,6 @@ class GeoLite2Enricher:
         asn_num = asn_rec.get("autonomous_system_number")
         asn_org = str(asn_rec.get("autonomous_system_organization") or "").strip()
         asn_str = f"AS{asn_num}" if asn_num else ""
-
         ip_type, cloud_provider = self._classify_ip_type(ip, asn_org)
 
         return {
@@ -383,7 +389,6 @@ def load_custom_candidates(
     input_file: Path | None,
     custom_text: str,
 ) -> int:
-    """Ingest proxies from --input file, CUSTOM_PROXIES env var, and data/submissions/*.txt."""
     added_raw = 0
 
     def add_line(line: str, source: str) -> None:
@@ -402,11 +407,9 @@ def load_custom_candidates(
     if custom_text.strip():
         for ln in custom_text.splitlines():
             add_line(ln, "submitted")
-
     if input_file and input_file.exists():
         for ln in input_file.read_text(encoding="utf-8", errors="ignore").splitlines():
             add_line(ln, "submitted")
-
     if SUBMISSIONS_DIR.exists():
         for f in sorted(SUBMISSIONS_DIR.glob("*.txt")):
             for ln in f.read_text(encoding="utf-8", errors="ignore").splitlines():
@@ -422,7 +425,6 @@ async def pull_all_sources(
     candidates: dict[str, set[str]],
     provider_counts: dict[str, int],
 ) -> int:
-    """Pull checker.net rolling archives + all public providers."""
     raw_total = 0
 
     def add_candidate(hp: str, proto: str | None, prov: str) -> None:
@@ -472,7 +474,7 @@ async def pull_all_sources(
                 for row in rows:
                     ip = str(row.get("ip") or row.get("host") or "").strip()
                     port = str(row.get("port") or "").strip()
-                    if not (ip and port.isdigit() and 1 <= int(port) <= 65535):
+                    if not (ip and is_valid_public_ipv4(ip) and port.isdigit() and 1 <= int(port) <= 65535):
                         continue
                     protos = row.get("protocols") or [row.get("protocol") or "http"]
                     for pr in protos:
@@ -493,24 +495,26 @@ async def pull_all_sources(
         async with sem:
             await coro
 
-    tasks = [bounded(pull_archive_day(d)) for d in archive_dates] + [bounded(pull_public(f)) for f in PUBLIC_FEEDS]
-    await asyncio.gather(*tasks)
+    await asyncio.gather(*([bounded(pull_archive_day(d)) for d in archive_dates] + [bounded(pull_public(f)) for f in PUBLIC_FEEDS]))
     log(f"Pull complete: raw={raw_total}, unique_host_ports={len(candidates)}, providers={len(provider_counts)}")
     return raw_total
 
 
-def extract_ip(data: dict | str) -> str:
+def extract_valid_public_ip(data: dict | str) -> str:
+    """Strictly extract and validate a public IPv4 address (ignores private IPs & garbage pages)."""
     if isinstance(data, dict):
         for k in ("origin", "ip", "query"):
             val = data.get(k)
             if isinstance(val, str):
-                ips = IPV4_RE.findall(val)
-                if ips:
-                    return ips[-1]
+                for candidate in reversed(IPV4_RE.findall(val)):
+                    if is_valid_public_ipv4(candidate):
+                        return candidate
     elif isinstance(data, str):
-        ips = IPV4_RE.findall(data)
-        if ips:
-            return ips[-1]
+        text = data.strip()
+        if len(text) <= 80:
+            for candidate in reversed(IPV4_RE.findall(text)):
+                if is_valid_public_ipv4(candidate):
+                    return candidate
     return ""
 
 
@@ -530,6 +534,10 @@ def grade_anonymity(headers: dict | None, runner_ip: str) -> str:
 
 
 async def probe_single(host_port: str, proto: str, timeout_s: float, runner_ip: str) -> dict | None:
+    """Two-step verification:
+      1) Verify real HTTPS/TLS tunneling + valid public exitIp (rejects captive portals & dead CONNECT proxies).
+      2) Best-effort anonymity header check (only on live proxies so header echo hosts stay fast).
+    """
     proxy_url = f"{proto}://{host_port}"
     t0 = time.monotonic()
     connector = None
@@ -537,31 +545,58 @@ async def probe_single(host_port: str, proto: str, timeout_s: float, runner_ip: 
         connector = ProxyConnector.from_url(proxy_url, rdns=(proto == "socks5"))
         timeout = aiohttp.ClientTimeout(total=timeout_s, connect=min(timeout_s, 4.0))
         async with aiohttp.ClientSession(connector=connector, timeout=timeout, headers={"User-Agent": UA}) as sess:
-            for url in PROBE_URLS:
+            exit_ip = ""
+            # Rotate HTTPS probes so no single endpoint is overloaded
+            probes = HTTPS_IP_PROBES[:]
+            random.shuffle(probes)
+            for url in probes:
                 try:
-                    async with sess.get(url, ssl=False) as resp:
+                    async with sess.get(url, ssl=True) as resp:
                         if resp.status != 200:
                             continue
-                        raw = await resp.text(errors="ignore")
+                        raw = (await resp.text(errors="ignore")).strip()
                         try:
                             data = json.loads(raw)
                         except Exception:
                             data = raw
-                        exit_ip = extract_ip(data)
-                        if not exit_ip:
-                            continue
-                        ms = round((time.monotonic() - t0) * 1000)
-                        anon = grade_anonymity(data.get("headers") if isinstance(data, dict) else None, runner_ip)
-                        return {
-                            "dsn": host_port,
-                            "proto": proto,
-                            "uri": f"{proto}://{host_port}",
-                            "exitIp": exit_ip,
-                            "anonymity": anon,
-                            "latencyMs": ms,
-                        }
+                        ip = extract_valid_public_ip(data)
+                        if ip:
+                            exit_ip = ip
+                            break
                 except Exception:
                     continue
+
+            if not exit_ip:
+                return None
+
+            ms = round((time.monotonic() - t0) * 1000)
+
+            # Reject transparent self-echo (proxy leaked runner's real IP as exit IP)
+            if runner_ip and exit_ip == runner_ip:
+                return None
+
+            # Stage-2 anonymity grade (best-effort; short timeout so it doesn't stall workers)
+            anon = "anonymous"
+            for echo_url in HEADER_ECHO_PROBES:
+                try:
+                    async with sess.get(echo_url, timeout=aiohttp.ClientTimeout(total=min(3.5, timeout_s)), ssl=False) as resp:
+                        if resp.status != 200:
+                            continue
+                        data = await resp.json(content_type=None)
+                        if isinstance(data, dict) and isinstance(data.get("headers"), dict):
+                            anon = grade_anonymity(data["headers"], runner_ip)
+                            break
+                except Exception:
+                    continue
+
+            return {
+                "dsn": host_port,
+                "proto": proto,
+                "uri": f"{proto}://{host_port}",
+                "exitIp": exit_ip,
+                "anonymity": anon,
+                "latencyMs": ms,
+            }
     except Exception:
         return None
     finally:
@@ -586,7 +621,8 @@ async def verify_all(candidates: dict[str, set[str]], runner_ip: str) -> list[di
 
     async def worker(hp: str, hint_protos: set[str]) -> None:
         nonlocal done, last_log
-        protos = [p for p in ("http", "socks5", "socks4") if p in hint_protos] if hint_protos else ["http", "socks5", "socks4"]
+        # Prefer SOCKS5 first (remote DNS, cleaner tunneling), then HTTP, then SOCKS4
+        protos = [p for p in ("socks5", "http", "socks4") if p in hint_protos] if hint_protos else ["socks5", "http", "socks4"]
         async with sem:
             for pr in protos:
                 hit = await probe_single(hp, pr, CHECK_TIMEOUT, runner_ip)
@@ -604,7 +640,6 @@ async def verify_all(candidates: dict[str, set[str]], runner_ip: str) -> list[di
 
 
 def deduplicate_strict_exit_ip(records: list[dict]) -> tuple[list[dict], int]:
-    """Keep strictly 1 best proxy per distinct exitIp (ranked: elite > anonymous > transparent, then lowest latency)."""
     anon_rank = {"elite": 3, "anonymous": 2, "transparent": 1}
     best: dict[str, dict] = {}
     for rec in records:
@@ -619,8 +654,7 @@ def deduplicate_strict_exit_ip(records: list[dict]) -> tuple[list[dict], int]:
         prev_rank = (anon_rank.get(prev.get("anonymity", ""), 0), -(prev.get("latencyMs") or 999999))
         if key_rank > prev_rank:
             best[exit_ip] = rec
-    collapsed = len(records) - len(best)
-    return list(best.values()), collapsed
+    return list(best.values()), len(records) - len(best)
 
 
 def reset_dir(path: Path) -> None:
@@ -675,31 +709,24 @@ def build_stats_and_asn(live_list: list[dict], db_builds: dict[str, str], now_is
             continue
         b = asn_buckets.get(asn)
         if b is None:
-            b = {
-                "asn": asn,
-                "isp": r.get("isp") or "",
-                "ipType": r.get("ipType") or "Unknown",
-                "count": 0,
-                "countries": Counter(),
-                "avgLatencyMs": 0,
-                "_latSum": 0,
-            }
+            b = {"asn": asn, "isp": r.get("isp") or "", "ipType": r.get("ipType") or "Unknown", "count": 0, "countries": Counter(), "_latSum": 0}
             asn_buckets[asn] = b
         b["count"] += 1
         b["_latSum"] += r.get("latencyMs") or 0
         if r.get("countryCode") and r["countryCode"] != "UNKNOWN":
             b["countries"][r["countryCode"]] += 1
 
-    top_asns = []
-    for b in sorted(asn_buckets.values(), key=lambda x: (-x["count"], x["asn"]))[:100]:
-        top_asns.append({
+    top_asns = [
+        {
             "asn": b["asn"],
             "isp": b["isp"],
             "ipType": b["ipType"],
             "count": b["count"],
             "avgLatencyMs": round(b["_latSum"] / max(1, b["count"])),
             "countries": dict(b["countries"].most_common(5)),
-        })
+        }
+        for b in sorted(asn_buckets.values(), key=lambda x: (-x["count"], x["asn"]))[:100]
+    ]
 
     stats = {
         "updatedAt": now_iso,
@@ -709,14 +736,8 @@ def build_stats_and_asn(live_list: list[dict], db_builds: dict[str, str], now_is
         "ipTypes": dict(sorted(type_counts.items())),
         "anonymity": dict(sorted(anon_counts.items())),
         "countriesCount": len(country_counts),
-        "topCountries": [
-            {"code": cc, "name": country_names.get(cc, cc), "count": cnt}
-            for cc, cnt in country_counts.most_common(20)
-        ],
-        "topCities": [
-            {"city": c, "count": cnt}
-            for c, cnt in city_counts.most_common(15)
-        ],
+        "topCountries": [{"code": cc, "name": country_names.get(cc, cc), "count": cnt} for cc, cnt in country_counts.most_common(20)],
+        "topCities": [{"city": c, "count": cnt} for c, cnt in city_counts.most_common(15)],
         "topAsns": top_asns[:15],
     }
     return stats, top_asns
@@ -736,22 +757,17 @@ async def async_main(args: argparse.Namespace) -> int:
     raw_pulled = 0
 
     async with aiohttp.ClientSession(headers={"User-Agent": UA}) as session:
-        # 1. Ensure all 3 GeoLite2 .mmdb databases + cloud CIDRs (NO ip-api.com fallback!)
         mmdb_paths = await ensure_mmdb_files(session)
         cloud_cidrs = await load_cloud_cidrs(session)
         enricher = GeoLite2Enricher(mmdb_paths, cloud_cidrs)
         db_builds = enricher.db_build_info()
         log(f"Loaded all 3 GeoLite2 databases: {db_builds}")
 
-        # 2. Detect runner IP for accurate anonymity grading
         runner_ip_txt = await fetch_text(session, "https://api.ipify.org?format=json", timeout=8.0)
-        runner_ip = extract_ip(json.loads(runner_ip_txt)) if runner_ip_txt else ""
+        runner_ip = extract_valid_public_ip(json.loads(runner_ip_txt)) if runner_ip_txt else ""
         log(f"Runner exit IP: {runner_ip or 'unknown'}", "DEBUG")
 
-        # 3. Load submitted/custom proxies first (any amount)
         raw_pulled += load_custom_candidates(candidates, provider_counts, input_path, custom_text)
-
-        # 4. In full mode, also pull all public feeds + rolling archives
         if mode != "merge_only":
             raw_pulled += await pull_all_sources(session, candidates, provider_counts)
         elif not candidates:
@@ -759,7 +775,6 @@ async def async_main(args: argparse.Namespace) -> int:
             enricher.close()
             return 0
 
-    # 5. Update permanent deduplicated master archive (NEVER deleted)
     ARCHIVE_DIR.mkdir(parents=True, exist_ok=True)
     DAILY_DIR.mkdir(parents=True, exist_ok=True)
     master_file = ARCHIVE_DIR / "master.txt"
@@ -770,24 +785,14 @@ async def async_main(args: argparse.Namespace) -> int:
     write_lines(master_file, master_sorted)
     log(f"Master archive updated: {before_master} -> {len(master_sorted)} (+{len(master_sorted) - before_master} new)")
 
-    # 6. Self-check all unique candidates asynchronously
     live_raw = await verify_all(candidates, runner_ip)
     for rec in live_raw:
         rec["checkedAt"] = now_iso
 
-    # 7. If merge_only, merge newly verified live proxies with existing live.json
-    if mode == "merge_only":
-        existing = load_existing_live()
-        log(f"Merging {len(live_raw)} newly verified live proxies into {len(existing)} existing records...")
-        combined = existing + live_raw
-    else:
-        combined = live_raw
-
-    # 8. Strict unique exitIp deduplication
+    combined = (load_existing_live() + live_raw) if mode == "merge_only" else live_raw
     unique_live, collapsed_exits = deduplicate_strict_exit_ip(combined)
     log(f"Strict exitIp dedup: {len(combined)} -> {len(unique_live)} unique exit IPs (-{collapsed_exits} duplicates)")
 
-    # 9. Enrich every unique live exitIp offline with ALL 3 GeoLite2 DBs + cloud CIDRs
     for rec in unique_live:
         rec.update(enricher.lookup(rec["exitIp"]))
     enricher.close()
@@ -803,7 +808,6 @@ async def async_main(args: argparse.Namespace) -> int:
     fastest_uris = [r["uri"] for r in sorted(live_list, key=lambda x: x.get("latencyMs") or 999999)[:100]]
     stats_obj, top_asns = build_stats_and_asn(live_list, db_builds, now_iso)
 
-    # --- Renewed each run: data/live/ ---
     reset_dir(LIVE_DIR)
     write_lines(LIVE_DIR / "all.txt", all_live_uris)
     write_lines(LIVE_DIR / "plain.txt", [r["dsn"] for r in live_list])
@@ -812,11 +816,9 @@ async def async_main(args: argparse.Namespace) -> int:
     write_json(LIVE_DIR / "live.json", live_list)
     write_json(LIVE_DIR / "stats.json", stats_obj)
 
-    # --- data/asn/ ---
     reset_dir(ASN_DIR)
     write_json(ASN_DIR / "top.json", {"updatedAt": now_iso, "asns": top_asns})
 
-    # --- Zone 1 (Renewed each run): data/country/ ---
     reset_dir(COUNTRY_DIR)
     c_mixed: dict[str, list[str]] = defaultdict(list)
     c_proto: dict[str, dict[str, list[str]]] = defaultdict(lambda: defaultdict(list))
@@ -838,16 +840,8 @@ async def async_main(args: argparse.Namespace) -> int:
         country_index[cc] = counts
     write_json(COUNTRY_DIR / "index.json", {"updatedAt": now_iso, "countries": country_index})
 
-    # --- Zone 2 (Renewed each run): data/type/ ---
     reset_dir(TYPE_DIR)
-    by_type: dict[str, set[str]] = {
-        "http": set(),
-        "socks4": set(),
-        "socks5": set(),
-        "residential": set(),
-        "mobile": set(),
-        "corporate": set(),
-    }
+    by_type: dict[str, set[str]] = {"http": set(), "socks4": set(), "socks5": set(), "residential": set(), "mobile": set(), "corporate": set()}
     for r in live_list:
         if r["proto"] in by_type:
             by_type[r["proto"]].add(r["uri"])
@@ -862,7 +856,6 @@ async def async_main(args: argparse.Namespace) -> int:
         type_index[tname] = len(sorted_uris)
     write_json(TYPE_DIR / "index.json", {"updatedAt": now_iso, "types": type_index})
 
-    # --- Zone 3 (Permanent, updated & deduplicated each run): data/archive/ ---
     live_master_file = ARCHIVE_DIR / "live-master.txt"
     live_master_set = load_set(live_master_file)
     live_master_set.update(all_live_uris)
@@ -898,7 +891,7 @@ async def async_main(args: argparse.Namespace) -> int:
 def parse_args() -> argparse.Namespace:
     ap = argparse.ArgumentParser(description="Async proxy verifier with offline GeoLite2 (.mmdb) enrichment")
     ap.add_argument("--input", help="Path to a text file of custom proxies to check & auto-add")
-    ap.add_argument("--mode", choices=["full", "merge_only"], default=None, help="full = hourly sync + submissions, merge_only = check submitted list & merge into live DB")
+    ap.add_argument("--mode", choices=["full", "merge_only"], default=None)
     return ap.parse_args()
 
 

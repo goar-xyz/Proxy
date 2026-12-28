@@ -1,0 +1,119 @@
+name: Quick Proxy Check (Webhook)
+
+on:
+  # 1. GitHub webhook trigger (repository_dispatch: check-proxies)
+  repository_dispatch:
+    types:
+      - check-proxies
+  # 2. Manual quick-check trigger from the Actions tab
+  workflow_dispatch:
+    inputs:
+      custom_proxies:
+        description: "Newline-separated proxies (ip:port or proto://ip:port) to verify & save"
+        required: true
+        default: ""
+      timeout:
+        description: "Per-proxy timeout in seconds (2-30)"
+        required: false
+        default: "6"
+      concurrency:
+        description: "Concurrent async proxy checks (20-1000)"
+        required: false
+        default: "400"
+      debug:
+        description: "Verbose debug logging (1 = on, 0 = quiet)"
+        required: false
+        default: "1"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: quick-proxy-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install async HTTP, SOCKS, and MaxMind MMDB libraries
+        run: python3 -m pip install --upgrade pip && pip install aiohttp aiohttp-socks maxminddb
+
+      - name: Cache GeoLite2 MMDB databases
+        uses: actions/cache@v4
+        with:
+          path: .mmdb
+          key: geolite2-mmdb-quick-${{ github.run_id }}
+          restore-keys: |
+            geolite2-mmdb-quick-
+            geolite2-mmdb-
+
+      - name: Download latest GeoLite2 City, Country & ASN databases
+        run: |
+          mkdir -p .mmdb
+          BASE="https://raw.githubusercontent.com/6Kmfi6HP/maxmind/main"
+          for f in GeoLite2-City.mmdb GeoLite2-Country.mmdb GeoLite2-ASN.mmdb; do
+            if [ ! -s ".mmdb/${f}" ]; then
+              echo "Fetching ${f}..."
+              curl -fsSL --retry 3 "${BASE}/${f}" -o ".mmdb/${f}.tmp"
+              mv ".mmdb/${f}.tmp" ".mmdb/${f}"
+            fi
+            ls -lh ".mmdb/${f}"
+          done
+
+      - name: Quick check submitted proxies, enrich via GeoLite2 & merge into DB
+        env:
+          PYTHONUNBUFFERED: "1"
+          CHECK_MODE: "merge_only"
+          CUSTOM_PROXIES: ${{ github.event.client_payload.custom_proxies || inputs.custom_proxies || '' }}
+          CHECK_TIMEOUT: ${{ github.event.client_payload.timeout || inputs.timeout || '6' }}
+          CONCURRENCY: ${{ github.event.client_payload.concurrency || inputs.concurrency || '400' }}
+          DEBUG: ${{ inputs.debug || '1' }}
+        run: python3 -u sync_proxies.py
+
+      - name: Commit, push, and purge jsDelivr CDN cache
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --staged --quiet; then
+            echo "No new live proxies to commit."
+            exit 0
+          fi
+          DATE_UTC=$(date -u +"%Y-%m-%d %H:%M UTC")
+          git commit -m "chore(proxies): quick webhook check ${DATE_UTC}"
+          git pull --rebase origin "${GITHUB_REF_NAME:-main}" || true
+          git push
+
+          REPO="${GITHUB_REPOSITORY}"
+          BRANCH="${GITHUB_REF_NAME:-main}"
+          for f in \
+            data/live/all.txt \
+            data/live/plain.txt \
+            data/live/elite.txt \
+            data/live/fastest.txt \
+            data/live/live.json \
+            data/live/stats.json \
+            data/asn/top.json \
+            data/type/http.txt \
+            data/type/socks4.txt \
+            data/type/socks5.txt \
+            data/type/residential.txt \
+            data/type/mobile.txt \
+            data/type/corporate.txt \
+            data/type/index.json \
+            data/country/index.json \
+            data/archive/index.json; do
+            curl -fsS "https://purge.jsdelivr.net/gh/${REPO}@${BRANCH}/${f}" >/dev/null || true
+          done
+          echo "Purged jsDelivr CDN cache for ${REPO}@${BRANCH}."

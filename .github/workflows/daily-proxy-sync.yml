@@ -1,4 +1,4 @@
-name: Daily Proxy Archive Sync
+name: Hourly Proxy Sync (GeoLite2)
 
 on:
   # 1. Runs instantly when you deploy/push this workflow or script (ignores data/ commits to avoid loops)
@@ -9,32 +9,28 @@ on:
     paths:
       - ".github/workflows/daily-proxy-sync.yml"
       - "sync_proxies.py"
-  # 2. Runs every 24 hours from deployment time (16:35 UTC; adjust M H if deployed at another UTC time)
+  # 2. Runs every 1 hour (unlimited free minutes on public repositories)
   schedule:
-    - cron: "35 16 * * *"
-  # 3. Manual trigger anytime from the Actions tab
+    - cron: "15 * * * *"
+  # 3. Manual trigger from the Actions tab
   workflow_dispatch:
     inputs:
       timeout:
-        description: "Per-proxy timeout in seconds (1-60)"
+        description: "Per-proxy timeout in seconds (2-30)"
         required: false
-        default: "10"
+        default: "6"
+      concurrency:
+        description: "Concurrent async proxy checks (20-1000)"
+        required: false
+        default: "400"
       max_archives:
         description: "Max upstream archive days to pull (0 = all available, 1 = latest only)"
         required: false
         default: "0"
       max_proxies:
-        description: "Max unique proxies to check (0 = all pulled; e.g. 200 for quick test)"
+        description: "Max unique proxies to check (0 = all pulled; e.g. 500 for quick test)"
         required: false
         default: "0"
-      batch_size:
-        description: "Proxies per Stage-1 light batch (default 1000)"
-        required: false
-        default: "1000"
-      enrich_live:
-        description: "Run Stage-2 soft+services enrichment on Stage-1 live proxies (1 = yes, 0 = light only)"
-        required: false
-        default: "1"
       debug:
         description: "Verbose debug logging (1 = on, 0 = quiet)"
         required: false
@@ -44,13 +40,13 @@ permissions:
   contents: write
 
 concurrency:
-  group: daily-proxy-sync
+  group: hourly-proxy-sync
   cancel-in-progress: false
 
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 45
 
     steps:
       - name: Checkout repository
@@ -61,22 +57,40 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Two-stage sync (pull -> light filter -> soft enrich -> build zones)
+      - name: Install async HTTP, SOCKS, and MaxMind MMDB libraries
+        run: python3 -m pip install --upgrade pip && pip install aiohttp aiohttp-socks maxminddb
+
+      - name: Cache GeoLite2 MMDB databases
+        uses: actions/cache@v4
+        with:
+          path: .mmdb
+          key: geolite2-mmdb-${{ github.run_id }}
+          restore-keys: |
+            geolite2-mmdb-
+
+      - name: Download latest GeoLite2 City, Country & ASN databases
+        run: |
+          mkdir -p .mmdb
+          BASE="https://raw.githubusercontent.com/6Kmfi6HP/maxmind/main"
+          for f in GeoLite2-City.mmdb GeoLite2-Country.mmdb GeoLite2-ASN.mmdb; do
+            echo "Fetching ${f}..."
+            curl -fsSL --retry 3 "${BASE}/${f}" -o ".mmdb/${f}.tmp"
+            mv ".mmdb/${f}.tmp" ".mmdb/${f}"
+            ls -lh ".mmdb/${f}"
+          done
+
+      - name: Hourly self-check, GeoLite2 enrichment, exitIp dedup & zone build
         env:
           PYTHONUNBUFFERED: "1"
-          CHECK_TIMEOUT: ${{ inputs.timeout || '10' }}
+          CHECK_MODE: "full"
+          CHECK_TIMEOUT: ${{ inputs.timeout || '6' }}
+          CONCURRENCY: ${{ inputs.concurrency || '400' }}
           MAX_ARCHIVES: ${{ inputs.max_archives || '0' }}
           MAX_PROXIES: ${{ inputs.max_proxies || '0' }}
-          BATCH_SIZE: ${{ inputs.batch_size || '1000' }}
-          BATCH_COOLDOWN: "5"
-          ENRICH_LIVE: ${{ inputs.enrich_live || '1' }}
-          STREAM_IDLE_TIMEOUT: "90"
-          STREAM_MAX_SECONDS: "480"
-          MAX_RUN_MINUTES: "75"
           DEBUG: ${{ inputs.debug || '1' }}
         run: python3 -u sync_proxies.py
 
-      - name: Commit and push updated zones and master archive
+      - name: Commit, push, and purge jsDelivr CDN cache
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -85,6 +99,30 @@ jobs:
             echo "No changes to commit."
             exit 0
           fi
-          DATE_UTC=$(date -u +"%Y-%m-%d")
-          git commit -m "chore(proxies): daily sync ${DATE_UTC}"
+          DATE_UTC=$(date -u +"%Y-%m-%d %H:%M UTC")
+          git commit -m "chore(proxies): hourly sync ${DATE_UTC}"
+          git pull --rebase origin "${GITHUB_REF_NAME:-main}" || true
           git push
+
+          REPO="${GITHUB_REPOSITORY}"
+          BRANCH="${GITHUB_REF_NAME:-main}"
+          for f in \
+            data/live/all.txt \
+            data/live/plain.txt \
+            data/live/elite.txt \
+            data/live/fastest.txt \
+            data/live/live.json \
+            data/live/stats.json \
+            data/asn/top.json \
+            data/type/http.txt \
+            data/type/socks4.txt \
+            data/type/socks5.txt \
+            data/type/residential.txt \
+            data/type/mobile.txt \
+            data/type/corporate.txt \
+            data/type/index.json \
+            data/country/index.json \
+            data/archive/index.json; do
+            curl -fsS "https://purge.jsdelivr.net/gh/${REPO}@${BRANCH}/${f}" >/dev/null || true
+          done
+          echo "Purged jsDelivr CDN cache for ${REPO}@${BRANCH}."

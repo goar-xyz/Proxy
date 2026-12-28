@@ -1,0 +1,183 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "goar-xyz/Proxy Open API",
+    "version": "1.0.0",
+    "description": "Public, zero-auth, CDN-backed live proxy feed API updated every 3 hours. All live feeds are deduplicated by unique exit IP and formatted as protocol://ip:port.",
+    "license": {
+      "name": "MIT",
+      "url": "https://opensource.org/licenses/MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://cdn.jsdelivr.net/gh/goar-xyz/Proxy@main",
+      "description": "jsDelivr Global Edge CDN (CORS enabled, auto-purged on sync)"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/goar-xyz/Proxy/main",
+      "description": "GitHub Raw (direct, no CDN cache)"
+    }
+  ],
+  "tags": [
+    { "name": "Live", "description": "Verified live proxies renewed every run" },
+    { "name": "Type", "description": "Live proxies grouped by protocol and IP type" },
+    { "name": "Country", "description": "Live proxies grouped by ISO 3166-1 alpha-2 country code" }
+  ],
+  "paths": {
+    "/data/live/all.txt": {
+      "get": {
+        "tags": ["Live"],
+        "summary": "All live proxies (protocol://ip:port)",
+        "responses": {
+          "200": { "description": "Newline-delimited proxy URIs", "content": { "text/plain": { "schema": { "type": "string" } } } }
+        }
+      }
+    },
+    "/data/live/plain.txt": {
+      "get": {
+        "tags": ["Live"],
+        "summary": "All live proxies (ip:port only)",
+        "responses": {
+          "200": { "description": "Newline-delimited ip:port list", "content": { "text/plain": { "schema": { "type": "string" } } } }
+        }
+      }
+    },
+    "/data/live/elite.txt": {
+      "get": {
+        "tags": ["Live"],
+        "summary": "Elite anonymity live proxies (zero leaked headers)",
+        "responses": {
+          "200": { "description": "Newline-delimited elite proxy URIs", "content": { "text/plain": { "schema": { "type": "string" } } } }
+        }
+      }
+    },
+    "/data/live/fastest.txt": {
+      "get": {
+        "tags": ["Live"],
+        "summary": "Top 100 lowest-latency live proxies",
+        "responses": {
+          "200": { "description": "Newline-delimited fastest proxy URIs", "content": { "text/plain": { "schema": { "type": "string" } } } }
+        }
+      }
+    },
+    "/data/live/live.json": {
+      "get": {
+        "tags": ["Live"],
+        "summary": "Full structured metadata for all live unique-exit proxies",
+        "responses": {
+          "200": {
+            "description": "JSON array of verified proxy objects",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/ProxyItem" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/data/type/{type}.txt": {
+      "get": {
+        "tags": ["Type"],
+        "summary": "Live proxies filtered by protocol or IP class",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["http", "socks4", "socks5", "residential", "mobile", "corporate"]
+            }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Newline-delimited proxy URIs", "content": { "text/plain": { "schema": { "type": "string" } } } }
+        }
+      }
+    },
+    "/data/type/index.json": {
+      "get": {
+        "tags": ["Type"],
+        "summary": "Per-type proxy counts",
+        "responses": {
+          "200": { "description": "JSON counts by protocol and IP type", "content": { "application/json": { "schema": { "type": "object" } } } }
+        }
+      }
+    },
+    "/data/country/{cc}.txt": {
+      "get": {
+        "tags": ["Country"],
+        "summary": "All live proxies for a country (mixed protocols)",
+        "parameters": [
+          {
+            "name": "cc",
+            "in": "path",
+            "required": true,
+            "description": "Uppercase 2-letter ISO country code (e.g. US, DE, CA, SG)",
+            "schema": { "type": "string", "example": "US" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Newline-delimited proxy URIs", "content": { "text/plain": { "schema": { "type": "string" } } } }
+        }
+      }
+    },
+    "/data/country/{protocol}/{cc}.txt": {
+      "get": {
+        "tags": ["Country"],
+        "summary": "Live proxies for a specific country and protocol",
+        "parameters": [
+          {
+            "name": "protocol",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "enum": ["http", "socks4", "socks5"] }
+          },
+          {
+            "name": "cc",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "example": "US" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Newline-delimited proxy URIs", "content": { "text/plain": { "schema": { "type": "string" } } } }
+        }
+      }
+    },
+    "/data/country/index.json": {
+      "get": {
+        "tags": ["Country"],
+        "summary": "Per-country proxy counts",
+        "responses": {
+          "200": { "description": "JSON counts by country code", "content": { "application/json": { "schema": { "type": "object" } } } }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ProxyItem": {
+        "type": "object",
+        "properties": {
+          "dsn": { "type": "string", "example": "193.202.11.126:20000" },
+          "uri": { "type": "string", "example": "http://193.202.11.126:20000" },
+          "proto": { "type": "string", "enum": ["http", "socks4", "socks5"] },
+          "exitIp": { "type": "string", "example": "178.94.191.253" },
+          "anonymity": { "type": "string", "enum": ["elite", "anonymous", "transparent"] },
+          "countryCode": { "type": "string", "example": "CA" },
+          "country": { "type": "string", "example": "Canada" },
+          "city": { "type": "string", "example": "Shannon" },
+          "ipType": { "type": "string", "enum": ["Residential", "Mobile", "Corporate", "Unknown"] },
+          "latencyMs": { "type": "integer", "example": 420 },
+          "checkedAt": { "type": "string", "format": "date-time" }
+        }
+      }
+    }
+  }
+}
