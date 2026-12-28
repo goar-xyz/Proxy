@@ -1,54 +1,30 @@
 # Proxy Browser
 
-A standalone, zero-install **Scramjet 2.1.0 + Wisp** Progressive Web App (PWA) browser authored and maintained by **[goar-xyz](https://github.com/goar-xyz)**. Designed for both desktop and mobile browsers, with encrypted resumable cloud sessions, live self-checked proxy routing, full HAR 1.2 capture, and Vercel Serverless / Edge acceleration.
+Optional client for the [goar-xyz/Proxy](https://github.com/goar-xyz/Proxy) feed. It is not the feed, the scraper, or the checker.
 
----
+| | |
+| --- | --- |
+| Landing | [https://goar-xyz.github.io/Proxy/](https://goar-xyz.github.io/Proxy/) |
+| List and checker | [https://goar-xyz.github.io/Proxy/list.html](https://goar-xyz.github.io/Proxy/list.html) |
+| This browser | [https://goar-xyz.github.io/Proxy/browser/](https://goar-xyz.github.io/Proxy/browser/) |
+| Records it loads | `data/live/live.json` in the parent repo |
 
-## Key Capabilities
+There is one proxy source. This app reads the scraped list. It does not add its own exits, and it does not use UR Network / bringyour.
 
-- **Dual Proxy Engine**: Runs **Scramjet 2.1.0** Service Worker rewriting (`sw.js`) with **Epoxy** and **libcurl.js** WebAssembly transports over Wisp, plus automatic Wisp failover.
-- **Live 3-Hour Proxy Feed & Developer Portal**: Automatically pulls and ranks verified `elite` residential/mobile proxies from `goar-xyz/Proxy`, with a dedicated status dashboard (`proxies.html`) and API documentation (`api.html`).
-- **Rammerhead-Style Encrypted Cloud Sessions**: Client-side **AES-256-GCM** encrypted session snapshots (`PB.S3Sessions`) keyed by unguessable 144-bit session IDs, backed transparently by `/api/session` on Vercel or custom S3/pre-signed storage on static hosts.
-- **Full HAR 1.2 Capture (IndexedDB Vault)**: Records both main-thread `workerFetch` and Service Worker `/scramjet/*` traffic (text + `base64` binary payloads, cookies, and timings) into an async IndexedDB vault (`pb_har_vault_db`).
-- **Privacy, Anti-Debug & Userscripts**: Device-aware random fingerprints (`PB.Fingerprint`), `Referrer-Policy: no-referrer`, tracking parameter stripping, WebRTC local-IP filtering, `debugger;` trap neutralization, and Tampermonkey-compatible `@match`/`GM_*` userscripts (`PB.UserScripts`).
-- **Vercel Edge Enhancements**: `COOP`/`COEP` (`credentialless`) headers unlocking `SharedArrayBuffer` & multi-threaded WASM, CORS-free DNS-over-HTTPS (`/api/doh`), edge proxy/Wisp health probes (`/api/proxy-check`), and an SSRF-protected HTTP fallback relay (`/api/fetch`).
+## What it does here
 
----
+- Loads the live feed (local file, then jsDelivr, then GitHub raw).
+- Lets you pick a proxy and open a page through Scramjet plus libcurl over a public Wisp relay.
+- `socks5://` is sent as `socks5h://` so DNS goes through the proxy.
 
-## Project Structure
+A proxy that passed the list checker can still fail inside the browser. The list checks the proxy itself. The browser asks that proxy to carry a full page through Wisp.
 
-```text
-├── index.html               # PWA browser shell
-├── proxies.html             # Live proxy availability dashboard
-├── api.html                 # Developer API documentation
-├── sw.js                    # Scramjet 2.1.0 Service Worker + HAR telemetry
-├── manifest.json            # Installable PWA manifest & icons
-├── vercel.json              # COOP/COEP headers, instant SW cache rules, /api routing
-├── .env.example             # Template for Vercel server-side environment variables
-├── api/
-│   ├── session.js           # Zero-key S3 encrypted session vault (AWS SigV4)
-│   ├── doh.js               # DNS-over-HTTPS resolver (Cloudflare + Google)
-│   ├── proxy-check.js       # Server-side proxy/Wisp latency & health probe
-│   └── fetch.js             # SSRF-protected HTTP fallback relay
-├── css/styles.css           # Responsive desktop & mobile stylesheet
-├── js/
-│   ├── core/                # Config, DOM helpers, state, SQLite WASM DB
-│   ├── proxy/               # Wisp/libcurl workers, Scramjet rewriter, proxy feed
-│   ├── modules/             # S3 sessions, crypto, fingerprints, userscripts, Shaka
-│   ├── browser/             # Tabs, HAR vault, media sniffer, downloads, deep search
-│   ├── ui/                  # Settings, cookie editor, location studio
-│   └── boot.js              # Startup orchestrator
-├── LICENSE                  # MIT License (Copyright © 2026 goar-xyz)
-└── THIRD_PARTY_NOTICES.md   # Runtime CDN library attributions
-```
+## What GitHub Pages does not run
 
----
+`api/session.js`, `api/doh.js`, `api/fetch.js`, and `api/proxy-check.js` are Vercel functions. On GitHub Pages they are inert files. Cloud session save, DoH, the fetch relay, and the server-side probe need a host that actually runs them. Do not treat those settings as part of the public site.
 
+## Credits
 
-## Credits & Acknowledgments
+UI and shell by [goar-xyz](https://github.com/goar-xyz), MIT. See [LICENSE](LICENSE).
 
-Original codebase and UI by **[goar-xyz](https://github.com/goar-xyz)**, licensed under the [MIT License](./LICENSE).
-
-Runtime proxy and media engines are loaded via CDN and remain the work of their respective authors (see [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)):
-- **[Mercury Workshop](https://github.com/MercuryWorkshop)** — `Scramjet` (`2.1.0`), `scramjet-controller`, `epoxy-transport`, `libcurl-transport`, and `libcurl.js`.
-- **Shaka Player**, **JSZip**, **sql.js**, and **Eruda** — adaptive streaming, ZIP archiving, SQLite WASM, and mobile DevTools.
+Engines, loaded as shipped in `engine/` and from their CDNs: [Mercury Workshop](https://github.com/MercuryWorkshop) Scramjet, epoxy-transport, libcurl-transport, libcurl.js. Also Shaka Player, JSZip, sql.js, and Eruda. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

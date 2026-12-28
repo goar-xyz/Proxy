@@ -62,15 +62,7 @@ curl -X POST \
 
 A `204 No Content` response queues **Quick Proxy Check (Webhook)** immediately without waiting on the hourly sync.
 
-### Connect `index.html` (`WEBHOOK_URL`)
-
-Set `WEBHOOK_URL` near line 297 in `index.html`:
-
-```js
-const WEBHOOK_URL = 'https://your-webhook-endpoint.example/check';
-```
-
-(Never put a GitHub PAT directly inside public `index.html` — keep the token on your webhook listener that forwards POSTs to `https://api.github.com/repos/goar-xyz/Proxy/dispatches`.)
+The public pages do not send this request. There is no token field and no `WEBHOOK_URL` in `index.html` or `list.html`. Call the API from your own machine, or drop a `.txt` into `data/submissions/` for the next hourly run.
 
 ## 4. Large Lists (10,000+ Proxies)
 
@@ -89,7 +81,9 @@ For batches over the ~60 KB inline webhook limit (~3,000 proxies):
 | `.github/workflows/daily-proxy-sync.yml` | Hourly full feed sync (`15 * * * *`, 45m timeout, `hourly-proxy-sync` group) |
 | `.github/workflows/check-proxies.yml` | Separate fast webhook quick-check (`repository_dispatch: check-proxies`, 10m timeout, `quick-proxy-check` group) |
 | `sync_proxies.py` | Async HTTP/SOCKS4/SOCKS5 checker, unique `exitIp` dedup, offline GeoLite2 enricher |
-| `index.html` | Single-file minimal web app (browser, Checker, API, Stats, Docs, legal modals, Terms gate) |
+| `index.html` | Landing page. Links to the list, the files, and the optional browser. |
+| `list.html` | Live list and in-browser checker. No GitHub token. |
+| `browser/` | Optional proxy browser. Reads `data/live/live.json`. |
 | `openapi.json` | OpenAPI 3.0.3 spec for public live/type/country endpoints |
 | `README.md` | Public repository documentation |
 | `SETUP.md` | Deployment and two-workflow GitHub webhook setup guide |

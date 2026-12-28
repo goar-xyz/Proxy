@@ -3,244 +3,94 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
+<meta name="description" content="Public proxy feed. Scraped, checked, and published hourly. List, raw files, and an optional browser.">
 <title>goarxyz</title>
 <style>
 :root{--bg:#000;--s:#0c0c0c;--b:#1f1f1f;--t:#fff;--d:#8a8a8a;--r:16px}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{background:var(--bg)}
-body{color:var(--t);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;max-width:720px;margin:auto;padding:0 16px calc(32px + env(safe-area-inset-bottom))}
+body{color:var(--t);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;max-width:720px;margin:auto;padding:0 16px calc(36px + env(safe-area-inset-bottom))}
 header{position:sticky;top:0;z-index:5;background:rgba(0,0,0,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:calc(14px + env(safe-area-inset-top)) 0 12px;display:flex;justify-content:space-between;align-items:center}
 h1{font-size:26px;font-weight:800;letter-spacing:-1.2px}h1 span{color:var(--d)}
-.live{font-size:13px;font-weight:600;border:1px solid var(--b);background:var(--s);padding:6px 12px;border-radius:99px;display:flex;align-items:center;gap:7px}
-.live i{width:7px;height:7px;border-radius:50%;background:var(--t);display:block}
-.live.on i{animation:p 1s infinite}@keyframes p{50%{opacity:.2}}
-.prog{background:var(--s);border:1px solid var(--b);border-radius:var(--r);padding:14px 16px;margin-bottom:12px;display:none}
-.prog.show{display:block}
-.prog .row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:10px}
-.prog .row span:last-child{color:var(--d);font-variant-numeric:tabular-nums}
-.track{height:8px;background:#1a1a1a;border-radius:99px;overflow:hidden}
-.fill{height:100%;width:0;background:var(--t);border-radius:99px;transition:width .35s ease}
-.seg{display:flex;background:var(--s);border:1px solid var(--b);border-radius:12px;padding:3px;margin-bottom:10px}
-.seg button{flex:1;border:0;background:none;color:var(--d);font:inherit;font-size:13px;font-weight:600;padding:9px 0;border-radius:9px;cursor:pointer}
-.seg button.on{background:var(--t);color:var(--bg)}
-.bar{display:flex;gap:8px;margin-bottom:14px}
-select{flex:1;min-width:0;appearance:none;-webkit-appearance:none;background:var(--s) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%238a8a8a' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center;color:var(--t);border:1px solid var(--b);border-radius:12px;padding:11px 36px 11px 14px;font:inherit;font-size:14px}
-.btn{border:1px solid var(--b);background:var(--s);color:var(--t);font:inherit;font-size:14px;font-weight:600;padding:11px 16px;border-radius:12px;cursor:pointer}
-.btn.pri{background:var(--t);color:var(--bg);border-color:var(--t)}
-.btn:active{transform:scale(.97)}.btn:disabled{opacity:.45}
-.list{display:flex;flex-direction:column;gap:8px}
-.card{display:flex;align-items:center;gap:12px;background:var(--s);border:1px solid var(--b);border-radius:var(--r);padding:12px 14px;cursor:pointer}
+.gh{font-size:13px;font-weight:600;border:1px solid var(--b);background:var(--s);color:var(--t);text-decoration:none;padding:6px 12px;border-radius:99px}
+.lead{font-size:28px;font-weight:750;letter-spacing:-.8px;line-height:1.15;margin:8px 0 8px}
+.sub{color:var(--d);font-size:15px;margin-bottom:18px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.stat{background:var(--s);border:1px solid var(--b);border-radius:14px;padding:12px 12px 10px}
+.stat b{display:block;font-size:20px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.stat span{color:var(--d);font-size:12px}
+.cards{display:flex;flex-direction:column;gap:8px;margin-bottom:22px}
+.card{display:block;text-decoration:none;color:inherit;background:var(--s);border:1px solid var(--b);border-radius:var(--r);padding:14px 14px 13px}
 .card:active{background:#151515}
-.fl{font-size:24px;width:34px;text-align:center;flex:none}.flimg{width:28px;height:20px;object-fit:cover;border-radius:3px;display:block;box-shadow:0 0 0 1px #333}
-.mid{flex:1;min-width:0}
-.ad{font:600 15px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:-.3px;overflow:hidden;text-overflow:ellipsis}
-.sub{color:var(--d);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rt{text-align:right;flex:none}
-.tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;border:1px solid #333;padding:2px 8px;border-radius:99px}
-.ms{display:block;color:var(--d);font-size:12px;margin-top:3px;font-variant-numeric:tabular-nums}
-.empty{text-align:center;color:var(--d);padding:48px 0}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--t);color:var(--bg);font-weight:600;font-size:13px;padding:10px 18px;border-radius:99px;opacity:0;transition:.25s;pointer-events:none}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:40;display:none;align-items:flex-end;justify-content:center}
-.modal-bg.on{display:flex}
-.modal{background:var(--s);border:1px solid var(--b);border-radius:20px 20px 0 0;width:100%;max-width:720px;max-height:86vh;overflow:auto;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
-.modal h3{font-size:18px;margin-bottom:8px}
-.modal textarea{width:100%;min-height:100px;background:#000;color:var(--t);border:1px solid var(--b);border-radius:12px;padding:10px;font:13px monospace;margin:8px 0}
-.row-btns{display:flex;gap:8px;align-items:center;margin:8px 0}
-.status-msg{font-size:13px;margin:8px 0;display:none}
-.status-msg.ok{color:#fff}.status-msg.err{color:#ff6b6b}
+.card .k{font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--d);margin-bottom:4px}
+.card .n{font-size:17px;font-weight:700;letter-spacing:-.3px}
+.card p{color:var(--d);font-size:13.5px;margin-top:4px}
+h2{font-size:13px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--d);margin:18px 0 8px}
+.paths{display:flex;flex-direction:column;gap:6px}
+.path{display:flex;justify-content:space-between;gap:12px;align-items:center;background:var(--s);border:1px solid var(--b);border-radius:12px;padding:10px 12px;font:13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.path span{color:var(--d);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:12px;text-align:right}
+pre{background:var(--s);border:1px solid var(--b);border-radius:12px;padding:12px;overflow:auto;font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#ddd}
+.steps{display:flex;flex-direction:column;gap:8px}
+.step{display:flex;gap:10px;align-items:flex-start}
+.num{width:22px;height:22px;border-radius:50%;border:1px solid #333;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none;margin-top:1px}
+.step b{font-weight:650}
+.step p{color:var(--d);font-size:13.5px}
+.foot{margin-top:22px;color:var(--d);font-size:12.5px}
+.foot a{color:var(--t)}
 </style></head><body>
-<header><h1>goar<span>xyz</span></h1><div class="live" id="live"><i></i><span id="cnt">0 live</span></div></header>
-<div class="prog" id="prog"><div class="row"><span id="ptxt">Loading</span><span id="ppct">0%</span></div><div class="track"><div class="fill" id="fill"></div></div></div>
-<div class="seg" id="seg"><button class="on" data-p="">All</button><button data-p="http">HTTP</button><button data-p="socks4">SOCKS4</button><button data-p="socks5">SOCKS5</button></div>
-<div class="bar"><select id="fc" aria-label="Country"><option value="">All countries</option></select><button class="btn pri" id="rf">Refresh</button><button class="btn" id="chk">Check</button><a class="btn" href="browser/" style="text-decoration:none;display:inline-flex;align-items:center">Browse</a><button class="btn" id="ex">Export</button></div>
-<div class="list" id="rows"></div>
-<div class="empty" id="empty">Loading live proxies…</div>
-<div class="toast" id="toast">Copied</div>
-<div class="modal-bg" id="modalBg"><div class="modal" id="modal"></div></div>
-
+<header><h1>goar<span>xyz</span></h1><a class="gh" href="https://github.com/goar-xyz/Proxy">GitHub</a></header>
+<p class="lead">A public proxy feed.</p>
+<p class="sub">Scraped, checked, and published on a schedule. The list and the raw files are the product. The browser is an extra that uses the same feed.</p>
+<div class="stats" id="stats">
+  <div class="stat"><b id="n-live">—</b><span>live exits</span></div>
+  <div class="stat"><b id="n-cc">—</b><span>countries</span></div>
+  <div class="stat"><b id="n-elite">—</b><span>elite</span></div>
+</div>
+<div class="cards">
+  <a class="card" href="list.html">
+    <div class="k">Main</div>
+    <div class="n">Live list and checker</div>
+    <p>Filter by protocol and country, copy a proxy, or check a list you already have. Flags from FlagCDN.</p>
+  </a>
+  <a class="card" href="openapi.json">
+    <div class="k">API</div>
+    <div class="n">Raw files, no key</div>
+    <p>Text and JSON on jsDelivr and GitHub. CORS is open. One line per proxy, or full records in live.json.</p>
+  </a>
+  <a class="card" href="browser/">
+    <div class="k">Extra</div>
+    <div class="n">Proxy browser</div>
+    <p>Optional in-browser client. It loads this repo’s live list and routes pages through a Wisp relay. It is not a second proxy source.</p>
+  </a>
+</div>
+<h2>Files</h2>
+<div class="paths">
+  <div class="path">/data/live/all.txt<span>protocol://ip:port</span></div>
+  <div class="path">/data/live/live.json<span>full records</span></div>
+  <div class="path">/data/live/stats.json<span>counts</span></div>
+  <div class="path">/data/type/socks5.txt<span>by protocol</span></div>
+  <div class="path">/data/country/US.txt<span>by country</span></div>
+</div>
+<h2>Pull</h2>
+<pre>curl -fsSL https://cdn.jsdelivr.net/gh/goar-xyz/Proxy@main/data/live/all.txt</pre>
+<h2>What runs</h2>
+<div class="steps">
+  <div class="step"><div class="num">1</div><div><b>Scrape</b><p>The hourly Action collects public candidates and appends them to the archive.</p></div></div>
+  <div class="step"><div class="num">2</div><div><b>Check</b><p>Each one is verified. Dead ones drop out of the live zones. Exit IPs are deduped. GeoLite2 fills country, city, and ASN on the runner only.</p></div></div>
+  <div class="step"><div class="num">3</div><div><b>Publish</b><p>Live files are rebuilt and pushed. A separate webhook check can merge a list you submit without waiting for the hour.</p></div></div>
+</div>
+<p class="foot" id="when">Updated from the last successful run. <a href="list.html">Open the list</a> · <a href="https://github.com/goar-xyz/Proxy">source</a></p>
 <script>
-const CDN = 'https://cdn.jsdelivr.net/gh/goar-xyz/Proxy@main';
-const $ = id => document.getElementById(id);
-let all = [], fProto = '', shown = 200;
-const flagIso = cc => { let c = String(cc||'').trim().toLowerCase(); if(c==='uk') c='gb'; return /^[a-z]{2}$/.test(c) ? c : ''; };
-const flag = cc => { const c = flagIso(cc); return c ? '<img class="flimg" alt="" src="https://flagcdn.com/w80/'+c+'.png" width="28" height="20">' : '🌐'; };
-const prog = (pct, txt) => { $("prog").classList.add("show"); $("fill").style.width = pct + "%"; $("ppct").textContent = Math.round(pct) + "%"; if (txt) $("ptxt").textContent = txt; };
-const toast = t => { const e = $("toast"); e.textContent = t; e.classList.add("show"); setTimeout(() => e.classList.remove("show"), 1100); };
-
-function view() {
-  return all.filter(p => (!fProto || (p.protocol || p.proto) === fProto) && (!$("fc").value || p.countryCode === $("fc").value));
-}
-function render() {
-  const v = view();
-  $("cnt").textContent = v.length.toLocaleString() + " live";
-  const slice = v.slice(0, shown);
-  $("rows").innerHTML = slice.map(p => {
-    const dsn = p.dsn || (p.uri ? p.uri.split('://').pop() : '');
-    const uri = p.uri || ((p.proto || 'http') + '://' + dsn);
-    const cc = p.countryCode || '';
-    const country = p.country || p.city || '';
-    const ms = p.latencyMs || '';
-    return `<div class="card" data-c="${uri}"><div class="fl">${flag(cc)}</div>
-      <div class="mid"><div class="ad">${dsn}</div><div class="sub">${country || 'Unknown'}</div></div>
-      <div class="rt"><span class="tag">${p.protocol || p.proto || ''}</span>${ms ? `<span class="ms">${ms} ms</span>` : ''}</div></div>`;
-  }).join('');
-  $("empty").style.display = v.length ? "none" : "block";
-  $("empty").textContent = all.length ? "No proxies match" : "Could not load feed";
-}
-async function load() {
-  prog(10, "Loading feed");
-  try {
-    const feeds = ["data/live/live.json", CDN + "/data/live/live.json"];
-    let loaded = null;
-    for (const u of feeds) {
-      try { const r = await fetch(u, { cache: "no-store" }); if (r.ok) { loaded = await r.json(); break; } } catch (e) {}
-    }
-    if (!Array.isArray(loaded)) throw new Error("feed");
-    all = loaded.map(function (p) {
-      const uri = String(p.uri || "");
-      let dsn = String(p.dsn || "");
-      const hm = (dsn || uri).match(/(\d{1,3}(?:\.\d{1,3}){3}):(\d{2,5})/);
-      if (hm) dsn = hm[1] + ":" + hm[2];
-      return Object.assign({}, p, { dsn: dsn, uri: uri || ((p.proto || "http") + "://" + dsn) });
-    }).filter(function (p) { return p.dsn && p.dsn.indexOf("undefined") < 0; });
-    const names = {};
-    all.forEach(p => { if (p.countryCode) names[p.countryCode] = p.country || p.countryCode; });
-    const ccs = Object.keys(names).sort((a,b) => (names[a]||a).localeCompare(names[b]||b));
-    $("fc").innerHTML = '<option value="">All countries</option>' + ccs.map(c => `<option value="${c}">${names[c]}</option>`).join("");
-    prog(100, "Done · " + all.length + " live");
-    setTimeout(() => $("prog").classList.remove("show"), 1500);
-  } catch (e) {
-    prog(0, "Load failed");
-    all = [];
+const CDN = "https://cdn.jsdelivr.net/gh/goar-xyz/Proxy@main";
+fetch(CDN + "/data/live/stats.json", { cache: "no-store" }).then(r => r.json()).then(s => {
+  const n = v => Number(v || 0).toLocaleString();
+  document.getElementById("n-live").textContent = n(s.liveUniqueExits);
+  document.getElementById("n-cc").textContent = n(s.countriesCount);
+  document.getElementById("n-elite").textContent = n(s.anonymity && s.anonymity.elite);
+  if (s.updatedAt) {
+    const d = new Date(s.updatedAt);
+    document.getElementById("when").innerHTML = "Feed updated " + d.toLocaleString() + ". <a href=\"list.html\">Open the list</a> · <a href=\"https://github.com/goar-xyz/Proxy\">source</a>";
   }
-  render();
-}
-
-// --- client-side checker (from uploaded logic) ---
-const LIBCURL = "https://cdn.jsdelivr.net/npm/libcurl.js@0.7/libcurl_full.js";
-const LIBCURL_M = LIBCURL.replace(/\.js$/, ".mjs");
-const WISP = [new URLSearchParams(location.search).get("wisp"), "wss://wisp.mercurywork.shop/"].filter(Boolean);
-const CHECK_URL = "http://httpbin.org/ip";
-const GEOIP = "https://get.geojs.io/v1/ip/country/";
-function workerMain() {
-  let L; const SCHEME = { http: "http", socks4: "socks4a", socks5: "socks5h" }, cache = new Map();
-  const to = (p, ms) => Promise.race([p, new Promise((_, j) => setTimeout(() => j(0), ms))]);
-  const direct = async (u, ms = 9000) => (await to(L.fetch(u), ms)).json();
-  async function probe(m, proto) {
-    const ac = new AbortController(), tm = setTimeout(() => ac.abort(), m.ms); let s;
-    try {
-      s = new L.HTTPSession({ proxy: SCHEME[proto] + "://" + m.ip + ":" + m.port });
-      const j = await (await s.fetch(m.url, { signal: ac.signal })).json();
-      const ips = typeof j.origin === "string" ? j.origin.match(/\d{1,3}(?:\.\d{1,3}){3}/g) : null;
-      return ips ? ips[ips.length - 1] : null;
-    } catch { return null; } finally { clearTimeout(tm); try { s && s.close(); } catch {} }
-  }
-  async function country(ip) {
-    if (cache.has(ip)) return cache.get(ip);
-    let c = null;
-    try { const j = await direct(GEOIP + ip + ".json"); if (j.country && j.country.length === 2) c = { cc: j.country, name: j.name || j.country }; } catch {}
-    if (!c) try { const j = await direct("http://ip-api.com/json/" + ip + "?fields=status,country,countryCode"); if (j.status === "success") c = { cc: j.countryCode, name: j.country }; } catch {}
-    if (c) cache.set(ip, c);
-    return c;
-  }
-  self.onmessage = async e => {
-    const m = e.data;
-    if (m.t === "init") {
-      try { importScripts(m.lib); L = self.libcurl; if (!L) throw 0; await L.load_wasm(); }
-      catch { try { ({ libcurl: L } = await import(m.libm)); await L.load_wasm(); } catch { return postMessage({ t: "ready", ok: false }); } }
-      for (const w of m.wisp) {
-        try { L.set_websocket(w); await Promise.any([CHECK_URL, "http://example.com/"].map(u => to(L.fetch(u), 10000))); return postMessage({ t: "ready", ok: true, wisp: w }); } catch {}
-      }
-      postMessage({ t: "ready", ok: false });
-    } else if (m.t === "chk") {
-      const t0 = performance.now(); let r = null;
-      for (const pr of m.protos) {
-        const exit = await probe(m, pr);
-        if (!exit) continue;
-        const ms = Math.round(performance.now() - t0), c = await country(exit);
-        r = { ip: m.ip, port: m.port, proto: pr, exit, cc: c ? c.cc : "", country: c ? c.name : "", ms };
-        break;
-      }
-      postMessage({ t: "res", id: m.id, r });
-    }
-  };
-}
-let pool = [], jid = 0; const pending = new Map();
-function call(w, msg, ms) {
-  return new Promise(res => {
-    const id = ++jid, t = setTimeout(() => { pending.delete(id); res(null); }, ms);
-    pending.set(id, m => { clearTimeout(t); res(m); });
-    w.postMessage({ ...msg, id });
-  });
-}
-function initW(url, wisp) {
-  return new Promise(res => {
-    let w; const t = setTimeout(() => res({ ok: false }), 30000);
-    try { w = new Worker(url); } catch { clearTimeout(t); return res({ ok: false }); }
-    w.ok = false; pool.push(w);
-    w.onmessage = e => { const m = e.data; if (m.t === "ready") { w.ok = m.ok; clearTimeout(t); res(m); } else { const f = pending.get(m.id); if (f) { pending.delete(m.id); f(m); } } };
-    w.postMessage({ t: "init", lib: LIBCURL, libm: LIBCURL_M, wisp });
-  });
-}
-async function ensurePool() {
-  if (pool.some(w => w.ok)) return true;
-  pool.forEach(w => { try { w.terminate(); } catch {} }); pool = [];
-  const url = URL.createObjectURL(new Blob(["(" + workerMain + ")()"], { type: "text/javascript" }));
-  const first = await initW(url, WISP);
-  if (!first.ok) return false;
-  await Promise.all([initW(url, [first.wisp]), initW(url, [first.wisp])]);
-  return pool.some(w => w.ok);
-}
-function parseList(raw) {
-  const seen = new Set(), out = [];
-  for (const ln of String(raw||'').split(/\r?\n/)) {
-    const m = ln.trim().match(/(?:(https?|socks4a?|socks5h?):\/\/)?(\d{1,3}(?:\.\d{1,3}){3}):(\d{1,5})/i);
-    if (!m) continue;
-    const proto = (m[1]||'http').toLowerCase().replace(/^https$/,'http').replace(/^socks4a$/,'socks4').replace(/^socks5h$/,'socks5');
-    const k = proto+':'+m[2]+':'+m[3];
-    if (!seen.has(k)) { seen.add(k); out.push({ ip: m[2], port: +m[3], protos: [proto] }); }
-  }
-  return out;
-}
-function openCheck() {
-  $("modal").innerHTML = `<h3>Check Proxies</h3><p style="color:#8a8a8a;font-size:13px;margin-bottom:8px">Paste ip:port or proto://ip:port. Checked in your browser.</p>
-    <textarea id="chkIn" placeholder="1.2.3.4:8080&#10;socks5://5.6.7.8:1080"></textarea>
-    <div class="row-btns"><button class="btn pri" id="chkRun">Check</button><button class="btn" id="chkClose">Close</button></div>
-    <div class="status-msg" id="chkSt"></div>`;
-  $("modalBg").classList.add("on");
-  $("chkClose").onclick = () => $("modalBg").classList.remove("on");
-  $("chkRun").onclick = async () => {
-    const jobs = parseList($("chkIn").value).slice(0, 300);
-    const st = $("chkSt");
-    if (!jobs.length) { st.textContent = "No valid proxies"; st.className = "status-msg err"; st.style.display = "block"; return; }
-    st.className = "status-msg"; st.style.display = "block"; st.textContent = "Starting…";
-    const ok = await ensurePool();
-    if (!ok) { st.textContent = "Workers failed (libcurl/Wisp)."; st.className = "status-msg err"; return; }
-    let done = 0, live = [];
-    const ws = pool.filter(w => w.ok);
-    const lane = async w => {
-      while (jobs.length) {
-        const p = jobs.shift(); if (!p) break;
-        const m = await call(w, { t: "chk", ...p, ms: 7000, url: CHECK_URL }, 11000);
-        done++; if (m && m.r) live.push(m.r);
-        st.textContent = done + " checked · " + live.length + " live";
-      }
-    };
-    await Promise.all(ws.flatMap(w => [lane(w), lane(w)]));
-    st.className = "status-msg ok";
-    st.innerHTML = "Done · " + live.length + " live of " + done + (live.length ? "<br><textarea readonly style='height:140px;margin-top:8px'>" + live.map(r => r.proto+"://"+r.ip+":"+r.port+" ("+(r.country||r.exit)+", "+r.ms+"ms)").join("\\n") + "</textarea>" : "");
-  };
-}
-
-$("seg").onclick = e => { const b = e.target.closest("button"); if (!b) return; fProto = b.dataset.p; [...$("seg").children].forEach(x => x.classList.toggle("on", x === b)); render(); };
-$("fc").onchange = render;
-$("rf").onclick = load;
-$("chk").onclick = openCheck;
-$("rows").onclick = e => { const c = e.target.closest(".card"); if (c) { navigator.clipboard.writeText(c.dataset.c).catch(()=>{}); toast("Copied"); } };
-$("ex").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([view().map(p => p.uri || ((p.proto||'http')+"://"+(p.dsn||''))).join("\\n")])); a.download = "goarxyz.txt"; a.click(); };
-$("modalBg").onclick = e => { if (e.target === $("modalBg")) $("modalBg").classList.remove("on"); };
-
-load();
+}).catch(() => {});
 </script>
 </body></html>

@@ -3,7 +3,7 @@
   "info": {
     "title": "goar-xyz/Proxy Open API",
     "version": "1.0.0",
-    "description": "Public, zero-auth, CDN-backed live proxy feed API updated every 3 hours. All live feeds are deduplicated by unique exit IP and formatted as protocol://ip:port.",
+    "description": "Public, zero-auth proxy feed. Live files are rebuilt by the hourly sync, deduplicated by exit IP, and served as plain text or JSON.",
     "license": {
       "name": "MIT",
       "url": "https://opensource.org/licenses/MIT"
