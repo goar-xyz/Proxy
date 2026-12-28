@@ -296,6 +296,93 @@ td:last-child{color:var(--d)}
   // Optional external forwarder that POSTs to the repository_dispatch endpoint.
   // Leave empty to use the built-in clean + copy + Actions path.
   const WEBHOOK_URL = '';
+  // Client-side checker (libcurl.js workers + Wisp)
+  const LIBCURL = "https://cdn.jsdelivr.net/npm/libcurl.js@0.7/libcurl_full.js";
+  const LIBCURL_M = LIBCURL.replace(/\.js$/, ".mjs");
+  const WISP = [new URLSearchParams(location.search).get("wisp"), "wss://wisp.mercurywork.shop/"].filter(Boolean);
+  const CHECK_URL = "http://httpbin.org/ip";
+  const GEOIP = "https://get.geojs.io/v1/ip/country/";
+  const WORKERS = 3, PER = 20, CHECK_TIMEOUT = 7000;
+
+  function workerMain() {
+    let L; const SCHEME = { http: "http", socks4: "socks4a", socks5: "socks5h" }, cache = new Map();
+    const to = (p, ms) => Promise.race([p, new Promise((_, j) => setTimeout(() => j(0), ms))]);
+    const direct = async (u, ms = 9000) => (await to(L.fetch(u), ms)).json();
+    async function probe(m, proto) {
+      const ac = new AbortController(), tm = setTimeout(() => ac.abort(), m.ms); let s;
+      try {
+        s = new L.HTTPSession({ proxy: SCHEME[proto] + "://" + m.ip + ":" + m.port });
+        const j = await (await s.fetch(m.url, { signal: ac.signal })).json();
+        const ips = typeof j.origin === "string" ? j.origin.match(/\d{1,3}(?:\.\d{1,3}){3}/g) : null;
+        return ips ? ips[ips.length - 1] : null;
+      } catch { return null; } finally { clearTimeout(tm); try { s && s.close(); } catch {} }
+    }
+    async function country(ip) {
+      if (cache.has(ip)) return cache.get(ip);
+      let c = null;
+      try { const j = await direct(GEOIP + ip + ".json"); if (j.country && j.country.length === 2) c = { cc: j.country, name: j.name || j.country }; } catch {}
+      if (!c) try { const j = await direct("http://ip-api.com/json/" + ip + "?fields=status,country,countryCode"); if (j.status === "success") c = { cc: j.countryCode, name: j.country }; } catch {}
+      if (c) cache.set(ip, c);
+      return c;
+    }
+    self.onmessage = async e => {
+      const m = e.data;
+      if (m.t === "init") {
+        try { importScripts(m.lib); L = self.libcurl; if (!L) throw new Error("libcurl global missing"); await L.load_wasm(); }
+        catch (e1) {
+          try { ({ libcurl: L } = await import(m.libm)); await L.load_wasm(); }
+          catch (e2) { return postMessage({ t: "ready", ok: false, why: "load: " + ((e1 && e1.message) || e1) }); }
+        }
+        let tried = "";
+        for (const w of m.wisp) {
+          try {
+            L.set_websocket(w);
+            await Promise.any(m.probes.map(u => to(L.fetch(u), 12000).then(r => { if (!r || typeof r.status !== "number") throw 0; })));
+            return postMessage({ t: "ready", ok: true, wisp: w });
+          } catch { tried += " " + w; }
+        }
+        postMessage({ t: "ready", ok: false, why: "wisp:" + tried });
+      } else if (m.t === "chk") {
+        const t0 = performance.now(); let r = null;
+        for (const pr of m.protos) {
+          const exit = await probe(m, pr);
+          if (!exit) continue;
+          const ms = Math.round(performance.now() - t0), c = await country(exit);
+          r = { ip: m.ip, port: m.port, proto: pr, exit, cc: c ? c.cc : "", country: c ? c.name : "", ms };
+          break;
+        }
+        postMessage({ t: "res", id: m.id, r });
+      }
+    };
+  }
+
+  let chkPool = [], chkJid = 0; const chkPending = new Map();
+  function chkCall(w, msg, ms) {
+    return new Promise(res => {
+      const id = ++chkJid, t = setTimeout(() => { chkPending.delete(id); res(null); }, ms);
+      chkPending.set(id, m => { clearTimeout(t); res(m); });
+      w.postMessage({ ...msg, id });
+    });
+  }
+  function initChkWorker(url, wisp) {
+    return new Promise(res => {
+      let w; const t = setTimeout(() => res({ ok: false }), 40000);
+      try { w = new Worker(url); } catch { clearTimeout(t); return res({ ok: false }); }
+      w.ok = false; chkPool.push(w);
+      w.onmessage = e => { const m = e.data; if (m.t === "ready") { w.ok = m.ok; clearTimeout(t); res(m); } else { const f = chkPending.get(m.id); if (f) { chkPending.delete(m.id); f(m); } } };
+      w.postMessage({ t: "init", lib: LIBCURL, libm: LIBCURL_M, wisp, probes: [CHECK_URL, "http://example.com/"] });
+    });
+  }
+  async function ensureChkPool() {
+    if (chkPool.some(w => w.ok)) return true;
+    chkPool.forEach(w => { try { w.terminate(); } catch {} }); chkPool = [];
+    const url = URL.createObjectURL(new Blob(["(" + workerMain + ")()"], { type: "text/javascript" }));
+    const first = await initChkWorker(url, WISP);
+    if (!first.ok) return false;
+    await Promise.all(Array.from({ length: WORKERS - 1 }, () => initChkWorker(url, [first.wisp || WISP[0]])));
+    return chkPool.some(w => w.ok);
+  }
+
   const TERMS_COOKIE = 'proxy_terms_accepted';
   const CDN_BASE = 'https://cdn.jsdelivr.net/gh/' + REPO + '@' + BRANCH;
   const RAW_BASE = 'https://raw.githubusercontent.com/' + REPO + '/' + BRANCH;
@@ -624,7 +711,7 @@ td:last-child{color:var(--d)}
         '<button type="button" class="btn" id="chkCopyClean">Copy Cleaned</button>' +
       '</div>' +
       '<div class="status-msg" id="chkStatus"></div>' +
-      '<p class="note-line">Checks run asynchronously over SOCKS5, HTTP, and SOCKS4 with strict public exit IP validation.</p>'
+      '<p class="note-line">Checks run in your browser via libcurl.js workers and a Wisp relay. Live proxies show exit country and latency. No token required.</p>'
     );
     const ta = $('chkInput'), cnt = $('chkCount'), st = $('chkStatus');
     const updateCnt = () => { cnt.textContent = parseSubmittedProxies(ta.value).length.toLocaleString() + ' valid unique'; };
@@ -648,39 +735,42 @@ td:last-child{color:var(--d)}
         st.textContent = 'Paste or upload at least one valid ip:port proxy first.';
         st.classList.add('err'); st.style.display = 'block'; return;
       }
-      if (!WEBHOOK_URL) {
-        copyText(list.join('\n'), 'Copied ' + list.length + ' cleaned proxies');
-        st.textContent = 'Copied. Submit via Actions → Quick Proxy Check (Webhook) or drop a .txt into data/submissions/. No token required in the page.';
-        st.classList.add('ok'); st.style.display = 'block'; return;
-      }
-      const payloadText = list.join('\n');
-      if (payloadText.length > 60000) {
-        st.textContent = 'Batch exceeds the ~60 KB inline limit (~3,000 proxies). Split the list into smaller chunks and try again.';
-        st.classList.add('err'); st.style.display = 'block'; return;
-      }
       $('chkRunBtn').disabled = true;
-      st.textContent = 'Submitting ' + list.length.toLocaleString() + ' proxies for verification…';
+      st.textContent = 'Starting workers…';
       st.style.display = 'block';
-      try {
-        const res = await fetch(WEBHOOK_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ proxies: payloadText })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (res.ok && data.ok) {
-          st.textContent = 'Queued ' + (data.queued || list.length).toLocaleString() + ' proxies for checking. Results update automatically on the next cycle.';
-          st.classList.add('ok');
-        } else {
-          st.textContent = data.error || ('Check failed (HTTP ' + res.status + ').');
-          st.classList.add('err');
-        }
-      } catch (err) {
-        st.textContent = 'Request failed: ' + (err && err.message ? err.message : 'network error');
+      const ok = await ensureChkPool();
+      if (!ok) {
+        st.textContent = 'Could not start checker (libcurl or Wisp unreachable). Try again or use Actions / submissions.';
         st.classList.add('err');
-      } finally {
         $('chkRunBtn').disabled = false;
+        return;
       }
+      const jobs = list.slice(0, 500).map(u => {
+        const m = u.match(/(?:(https?|socks4a?|socks5h?):\/\/)?(\d{1,3}(?:\.\d{1,3}){3}):(\d{1,5})/i);
+        if (!m) return null;
+        const proto = (m[1] || 'http').toLowerCase().replace(/^https$/, 'http').replace(/^socks4a$/, 'socks4').replace(/^socks5h$/, 'socks5');
+        return { ip: m[2], port: +m[3], protos: [proto] };
+      }).filter(Boolean);
+      let done = 0, live = [];
+      const ws = chkPool.filter(w => w.ok);
+      const lane = async w => {
+        while (jobs.length) {
+          const p = jobs.shift();
+          if (!p) break;
+          const m = await chkCall(w, { t: "chk", ip: p.ip, port: p.port, protos: p.protos, ms: CHECK_TIMEOUT, url: CHECK_URL }, CHECK_TIMEOUT + 4000);
+          done++;
+          if (m && m.r) live.push(m.r);
+          st.textContent = 'Checked ' + done + ' / ' + (done + jobs.length) + ' · ' + live.length + ' live';
+        }
+      };
+      await Promise.all(ws.flatMap(w => Array.from({ length: PER }, () => lane(w))));
+      st.classList.add('ok');
+      st.textContent = 'Done · ' + live.length + ' live of ' + done + ' checked';
+      if (live.length) {
+        const lines = live.map(r => r.proto + '://' + r.ip + ':' + r.port + '  (' + (r.country || r.exit) + ', ' + r.ms + 'ms)');
+        st.innerHTML = 'Done · ' + live.length + ' live<br><textarea readonly style="width:100%;height:120px;margin-top:8px;font:12px monospace">' + lines.join('\n') + '</textarea>';
+      }
+      $('chkRunBtn').disabled = false;
     };
   }
 
