@@ -176,7 +176,7 @@ code{font:12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#
 
   async function fetchJson(relPath) {
     const urls = [RAW_BASE + relPath + '?t=' + Date.now(), CDN_BASE + relPath];
-    if (location.hostname.includes('goar-xyz')) urls.unshift('.' + relPath + '?t=' + Date.now());
+    urls.unshift('../data' + relPath.replace(/^\/data/, '') + '?t=' + Date.now());
     for (const u of urls) {
       try {
         const r = await fetch(u, { cache: 'no-store' });
@@ -190,8 +190,12 @@ code{font:12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#
     const protos = Array.isArray(r.protocols) && r.protocols.length
       ? r.protocols.map(x => String(x).toLowerCase())
       : (r.proto ? [String(r.proto).toLowerCase()] : ['http']);
-    const dsn = String(r.dsn || '').trim();
-    const uri = (Array.isArray(r.uris) && r.uris[0]) || r.uri || (protos[0] + '://' + dsn);
+    let uri = (Array.isArray(r.uris) && r.uris[0]) || r.uri || '';
+    let dsn = String(r.dsn || '').trim();
+    if (!dsn && uri) dsn = String(uri).replace(/^[a-z0-9]+:\/\//i, '');
+    const hostm = (dsn || uri).match(/(\d{1,3}(?:\.\d{1,3}){3}:\d{2,5})/);
+    if (hostm) dsn = hostm[1];
+    if (!uri && dsn) uri = protos[0] + '://' + dsn;
     return {
       dsn,
       uri,

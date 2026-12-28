@@ -47,6 +47,10 @@ class Tab{
   }
   async navigate(rawUrl,method='GET',body=null,push=true,contentType=null){
     let cleanedRaw=String(rawUrl||'').trim().replace(/&amp;/gi,'&');
+    if(typeof extractEmbeddedHttp==='function'){
+      const emb=extractEmbeddedHttp(cleanedRaw);
+      if(emb && cleanedRaw.indexOf(emb)>0) cleanedRaw=emb;
+    }
     if(isSandboxContainerUrl(cleanedRaw)){
       const recovered=recoverUrlFromSandboxLeak(cleanedRaw,this.url);
       if(!recovered){this.goHome();return;}
@@ -581,6 +585,10 @@ function isSandboxContainerUrl(u){
 }
 function recoverUrlFromSandboxLeak(leakedUrl,currentTabUrl){
   try{
+    if(typeof extractEmbeddedHttp==='function'){
+      const emb=extractEmbeddedHttp(leakedUrl);
+      if(emb && !isSandboxContainerUrl(emb)) return emb;
+    }
     if(!currentTabUrl||isSandboxContainerUrl(currentTabUrl))return '';
     const parsed=new URL(String(leakedUrl).replace(/^blob:/i,''));
     const cleanPath=parsed.pathname.replace(/^\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/?/i,'/');

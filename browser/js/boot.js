@@ -191,7 +191,6 @@ async function init(){
     }
   }catch(_){}
   SessionHarVault.init();
-  if(window.PB && PB.URNetwork) PB.URNetwork.init();
   const tpSearch = document.getElementById('tp-country-search');
   if(tpSearch) tpSearch.addEventListener('input', () => updateProxyDropdown());
   WasmDB.init().then(()=>{

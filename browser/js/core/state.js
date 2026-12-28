@@ -8,7 +8,7 @@ const state = {
   incognito:false,zoom:100,activeProfileId:store.get('pb.activeProfileId','default'),
   proxyList:[],proxyMeta:new Map(),proxyResults:new Map(),proxiesTesting:false,
   proxyTestIdx:0,proxyTestTotal:0,
-  activeProxy:(() => { const p = store.get('s.activeproxy', ''); return (p && !String(p).startsWith('loc:')) ? p : ''; })(),
+  activeProxy:(() => { const p = store.get('s.activeproxy', ''); if(!p || String(p).startsWith('loc:') || /bringyour\.com|ur\.io/i.test(String(p))) return ''; return p; })(),
   customProxies:store.get('s.customproxies', []),
   customLocation:store.get('s.customlocation', null),
   proxyTestingId:1,proxyTestingCallbacks:new Map(),

@@ -585,15 +585,25 @@ function updateOmniboxSuggestions(q){
 }
 DOM.url.addEventListener('input',()=>updateOmniboxSuggestions(DOM.url.value));
 
+function extractEmbeddedHttp(url){
+  const s=String(url||'');
+  const matches=[...s.matchAll(/https?:\/\/[^\s<>"'\\)]+/gi)];
+  if(!matches.length) return '';
+  for(const m of matches){
+    try{
+      const u=new URL(m[0]);
+      if(!location.hostname || u.hostname!==location.hostname) return m[0];
+    }catch(_){}
+  }
+  return matches[matches.length-1][0];
+}
 function normalizeUrl(url){
-  url=(url||'').trim();
+  url=(url||'').trim().replace(/&amp;/gi,'&');
   if(!url)return '';
   const nestedAllowed=/^(?:view-source|blob|data|javascript|mailto):/i;
   if(!nestedAllowed.test(url)){
-    const emb=url.match(/\S+(https?:\/\/\S+)/i);
-    if(emb&&!/^https?:\/\//i.test(url)){
-      url=emb[1];
-    }
+    const emb=extractEmbeddedHttp(url);
+    if(emb && url.indexOf(emb)>0) url=emb;
   }
   const knownScheme=/^(?:https?|about|blob|data|javascript|mailto|view-source|chrome|edge|file|wss?|ftp):/i;
   if(!knownScheme.test(url)){

@@ -7,17 +7,27 @@ async function loadProxyList(){
   const cleanUri = (u) => {
     if (!u) return '';
     u = String(u).trim();
-    // strip any junk prefix before the scheme
-    const m = u.match(/(https?|socks4a?|socks5h?):\/\/\S+/i);
-    if (m) u = m[0];
-    // ensure valid host:port form
-    if (!/^\w+:\/\/[\d.]+:\d+/.test(u)) return '';
-    return u;
+    if (/bringyour\.com|ur\.io/i.test(u)) return '';
+    const m = u.match(/(https?|socks4a?|socks5h?):\/\/(\d{1,3}(?:\.\d{1,3}){3}):(\d{2,5})/i);
+    if (!m) return '';
+    let proto = m[1].toLowerCase();
+    if (proto === 'https') proto = 'http';
+    if (proto === 'socks4a') proto = 'socks4';
+    if (proto === 'socks5' || proto === 'socks5h') proto = 'socks5h';
+    const port = parseInt(m[3], 10);
+    if (!(port >= 1 && port <= 65535)) return '';
+    const parts = m[2].split('.').map(Number);
+    if (parts.length !== 4 || parts.some(n => n > 255)) return '';
+    return proto + '://' + m[2] + ':' + port;
   };
 
   try{
-    let r = await fetch('https://cdn.jsdelivr.net/gh/goar-xyz/Proxy@main/data/live/live.json', { cache: 'no-store' }).catch(() => null);
-    if(!r || !r.ok) r = await fetch(atob('aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL2dvYXIteHl6L1Byb3h5L21haW4vZGF0YS9saXZlL2xpdmUuanNvbg=='), { cache: 'no-store' }).catch(() => null);
+    const feedUrls = ['../data/live/live.json', '/Proxy/data/live/live.json', 'https://cdn.jsdelivr.net/gh/goar-xyz/Proxy@main/data/live/live.json', atob('aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL2dvYXIteHl6L1Byb3h5L21haW4vZGF0YS9saXZlL2xpdmUuanNvbg==')];
+    let r = null;
+    for (const fu of feedUrls) {
+      r = await fetch(fu, { cache: 'no-store' }).catch(() => null);
+      if (r && r.ok) break;
+    }
     if(r.ok){
       const rows = await r.json();
       if(Array.isArray(rows) && rows.length){
@@ -73,10 +83,12 @@ async function loadProxyList(){
         }
 
         selected.forEach(({ x, uri }) => {
+          const c = cleanUri(uri);
+          if(!c || urls.includes(c)) return;
+          urls.push(c);
           const cc = (x.countryCode || 'XX').toUpperCase();
           const cm = (typeof COUNTRY_META !== 'undefined' && COUNTRY_META[cc]) || null;
-          const c = cleanUri(uri); if(c) urls.push(c);
-          metaMap.set(uri, {
+          metaMap.set(c, {
             cc,
             country: x.country || (cm && cm.name) || cc,
             city: x.city || (cm && cm.city) || '',
@@ -107,8 +119,8 @@ async function loadProxyList(){
         }
         if(text){
           text.split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith('#')).forEach(line => {
-            const u = /^[a-z0-9]+:\/\//i.test(line) ? line : ('http://' + line);
-            if(!urls.includes(u)) urls.push(u);
+            const u = cleanUri(line) || cleanUri('http://' + line);
+            if(u && !urls.includes(u)) urls.push(u);
           });
           if(urls.length) break;
         }
@@ -125,6 +137,7 @@ async function loadProxyList(){
         state.proxyResults.set(u, { ok: true, ping: m.latencyMs || 150 });
       }
     });
+    if(/bringyour\.com|ur\.io/i.test(String(state.activeProxy||''))) state.activeProxy = '';
     if(!state.activeProxy || String(state.activeProxy).startsWith('loc:') || !state.proxyList.includes(state.activeProxy)){
       state.activeProxy = urls[0];
       store.set('s.activeproxy', state.activeProxy);
@@ -337,8 +350,8 @@ function getFlagCssUrl(cc){
 function buildProxyOptionsList(container,onClose){
   container.innerHTML='';
   const current=state.activeProxy;
-  const ur = (window.PB && PB.URNetwork) ? PB.URNetwork : null;
-  const isUrUrl = (u) => !!(ur && ur.isUrProxyUrl(u));
+  const ur = null;
+  const isUrUrl = (u) => /bringyour\.com|ur\.io/i.test(String(u||''));
   const qEl = document.getElementById('tp-country-search');
   const q = (qEl && container === DOM.tpList) ? qEl.value.trim().toLowerCase() : '';
 
@@ -443,7 +456,7 @@ function buildProxyOptionsList(container,onClose){
     });
   }
   if(fallbackNodes.length){
-    addSectionHeader(`Fallback Public Nodes (${fallbackNodes.length})`);
+    addSectionHeader(`Live proxies (${fallbackNodes.length})`);
     fallbackNodes.forEach(renderProxyNode);
   }
 

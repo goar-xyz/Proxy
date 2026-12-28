@@ -32,6 +32,11 @@ function createWorker(){
     }catch(_){}
     function sanitizeTargetUrl(raw){
       let s = String(raw || '').trim().replace(/&amp;/gi, '&');
+      const hits = [...s.matchAll(/https?:\/\/[^\s<>"')]+/gi)];
+      if(hits.length){
+        const last = hits[hits.length-1][0];
+        if(s.indexOf(last) > 0) s = last;
+      }
       s = s.replace(/\/(?:about:srcdoc|about:blank|srcdoc)(?=\/)/gi, '');
       s = s.replace(/\/(?:about:srcdoc|about:blank|srcdoc)(?=\?|#|$)/gi, '/');
       try{
