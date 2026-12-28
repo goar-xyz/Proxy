@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>This site can’t be reached</title>
+  <style>
+    :root{color-scheme:dark light;--bg:#202124;--fg:#e8eaed;--fg2:#9aa0a6;--btn:#8ab4f8;--btn-fg:#202124;--btn2:#303134;--border:#3c4043}
+    @media(prefers-color-scheme:light){:root{--bg:#fff;--fg:#202124;--fg2:#5f6368;--btn:#1a73e8;--btn-fg:#fff;--btn2:#f1f3f4;--border:#dadce0}}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100dvh;background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:flex;justify-content:center;padding:12vh 24px 32px}
+    .wrap{width:100%;max-width:600px}
+    .ico{width:48px;height:48px;color:var(--fg2);margin-bottom:24px}
+    h1{margin:0 0 12px;font-size:24px;font-weight:500;letter-spacing:-.2px}
+    p{margin:0 0 14px;color:var(--fg2);font-size:15px}
+    .code{font-size:12px;color:var(--fg2);margin-bottom:28px;letter-spacing:.3px}
+    .actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+    .btn-primary{background:var(--btn);color:var(--btn-fg);border:0;border-radius:999px;padding:9px 22px;font:500 14px/1 inherit;cursor:pointer;text-decoration:none}
+    .btn-secondary{background:transparent;color:var(--btn);border:1px solid var(--border);border-radius:999px;padding:8px 18px;font:500 14px/1 inherit;cursor:pointer;text-decoration:none}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <svg class="ico" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6h14l10 10v24a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path d="M28 6v10h10"/><circle cx="20" cy="24" r="1.3" fill="currentColor" stroke="none"/><circle cx="28" cy="24" r="1.3" fill="currentColor" stroke="none"/><path d="M19 33c2-2.2 8-2.2 10 0"/></svg>
+    <h1 id="err-title">This site can’t be reached</h1>
+    <p id="err-sub">The requested page could not be loaded.</p>
+    <div class="code" id="err-code">HTTP_ERROR_404</div>
+    <div class="actions">
+      <button class="btn-primary" onclick="location.reload()">Reload</button>
+      <a class="btn-secondary" id="home-link" href="./index.html">Open Browser Home</a>
+    </div>
+  </main>
+  <script>
+    (function () {
+      var p = location.pathname || "/";
+      var sjIdx = p.indexOf("/scramjet/");
+      var base = sjIdx !== -1 ? p.slice(0, sjIdx + 1) : p.slice(0, p.lastIndexOf("/") + 1);
+      if (!base) base = "/";
+      var homeLink = document.getElementById("home-link");
+      if (homeLink) homeLink.href = base + "index.html";
+      if (sjIdx !== -1 && "serviceWorker" in navigator) {
+        var key = "pb_sj_retry_" + p.slice(0, 120);
+        if (!sessionStorage.getItem(key)) {
+          sessionStorage.setItem(key, "1");
+          document.getElementById("err-title").textContent = "Connecting proxy…";
+          document.getElementById("err-sub").textContent = "Activating the proxy service worker for this tab.";
+          navigator.serviceWorker.register(base + "sw.js", { scope: base, updateViaCache: "none" })
+            .then(function () { return navigator.serviceWorker.ready; })
+            .then(function () { setTimeout(function () { location.reload(); }, 250); })
+            .catch(function () {});
+        }
+      }
+    })();
+  </script>
+</body>
+</html>

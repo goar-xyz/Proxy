@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000">
+<title>Proxies</title>
+<style>
+:root{--bg:#000;--s:#0c0c0c;--b:#1f1f1f;--b2:#323232;--t:#fff;--d:#8a8a8a;--r:14px;--acc:#3ddc84;--blue:#4a9eff;--gold:#f5c542;--red:#ff6b6b;--ctrl-h:42px}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--t);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;min-height:100%}
+html{height:100%}
+body{max-width:720px;margin:auto;padding:0 14px 0;min-height:100vh;display:flex;flex-direction:column}
+header{position:sticky;top:0;z-index:10;background:#000;padding:calc(12px + env(safe-area-inset-top)) 0 12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:center;border-bottom:1px solid var(--b);margin-bottom:14px}
+.live{width:100%;height:var(--ctrl-h);font-size:13px;font-weight:600;border:1px solid var(--b);background:var(--s);padding:0 12px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--acc);display:block}
+.live.on i{animation:blink 1s infinite;background:var(--t)}
+@keyframes blink{50%{opacity:.2}}
+/* 3 equal-width dynamic dropdowns on one level line */
+.filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.filters select{width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.filters select:hover{border-color:var(--b2)}
+select,.btn{appearance:none;-webkit-appearance:none;background:var(--s);color:var(--t);border:1px solid var(--b);border-radius:12px;font:inherit;font-size:13px}
+select{height:var(--ctrl-h);padding:0 30px 0 12px;font-weight:500;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%238a8a8a' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center}
+@media (max-width:480px){
+  header,.filters{gap:6px}
+  .filters select{font-size:12px;padding:0 24px 0 9px;background-position:right 8px center}
+}
+.btn{width:100%;height:var(--ctrl-h);padding:0 12px;font-weight:600;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.btn:hover{border-color:var(--b2)}
+.btn:active{transform:scale(.97)}.btn:disabled{opacity:.4;pointer-events:none}
+.exwrap{position:relative;width:100%}
+.exwrap .exmenu{display:none;position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 6px);min-width:205px;background:#111;border:1px solid var(--b);border-radius:12px;z-index:25;overflow:hidden}
+.exwrap.open .exmenu{display:block}
+.exwrap .exmenu button{display:block;width:100%;text-align:left;padding:11px 14px;border:0;background:none;color:var(--t);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.exwrap .exmenu button:hover{background:#1a1a1a}
+.exwrap .exmenu button span{display:block;color:var(--d);font-size:11px;margin-top:2px;font-weight:400}
+.exwrap .exmenu button[data-act="copy"]{border-bottom:1px solid var(--b)}
+.list{display:flex;flex-direction:column;gap:8px;flex:1 0 auto}
+.card{display:flex;align-items:center;gap:12px;background:var(--s);border:1px solid var(--b);border-radius:var(--r);padding:12px 14px;cursor:pointer}
+.card:hover{border-color:var(--b2)}
+.card:active{background:#151515}
+.fl{font-size:22px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;flex:none;line-height:1}
+.fl svg{width:18px;height:18px;stroke:var(--d);fill:none;stroke-width:1.8}
+.mid{flex:1;min-width:0}
+.ad{font:600 14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sub{color:var(--d);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.rt{text-align:right;flex:none}
+.tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;border:1px solid #333;padding:2px 7px;border-radius:99px;margin-left:4px}
+.tag.elite,.tag.clean,.tag.res{border-color:#3ddc84;color:#3ddc84}
+.tag.anon,.tag.mob{border-color:#4a9eff;color:#4a9eff}
+.tag.mid{border-color:#f5c542;color:#f5c542}
+.tag.trans,.tag.corp{border-color:#666;color:#888}
+.tag.low{border-color:#663030;color:#ff6b6b}
+.ms{display:block;color:var(--d);font-size:12px;margin-top:2px;font-variant-numeric:tabular-nums}
+.more{text-align:center;margin:14px 0 4px}
+.more .btn{width:auto;padding:0 18px}
+.empty{text-align:center;color:var(--d);padding:48px 0;font-size:14px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,16px);background:var(--t);color:var(--bg);font-weight:600;font-size:13px;padding:10px 16px;border-radius:99px;opacity:0;transition:.22s;pointer-events:none;z-index:40}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.site-foot{margin-top:auto;padding:16px 0 calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--b);text-align:center}
+.foot-links{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 16px;margin-bottom:8px}
+.foot-links a,.foot-btn{background:none;border:0;color:var(--d);font:inherit;font-size:13px;cursor:pointer;text-decoration:none;padding:4px 0}
+.foot-links a:hover,.foot-btn:hover{color:var(--t)}
+.foot-note{color:#555;font-size:12px;line-height:1.4}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.76);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal[hidden]{display:none}
+.modal-card{background:#111;border:1px solid var(--b);border-radius:16px;max-width:460px;width:100%;max-height:82vh;overflow:auto;padding:22px 20px 18px;position:relative}
+.modal-x{position:absolute;top:10px;right:12px;background:none;border:0;color:var(--d);font-size:22px;cursor:pointer;line-height:1}
+.modal-card h3{font-size:16px;margin-bottom:10px}
+.modal-card p{color:var(--d);font-size:13px;line-height:1.55;margin-bottom:10px}
+.modal-card p:last-child{margin-bottom:0}
+.modal-card a{color:var(--t);text-decoration:underline}
+.modal-card pre{background:#000;border:1px solid var(--b);border-radius:10px;padding:10px;font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#d4d4d8;overflow-x:auto;margin:8px 0 10px}
+code{font:12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#1a1a1a;padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<header>
+  <div class="live on" id="live"><i></i><span id="cnt">0 live</span></div>
+  <div class="exwrap" id="exwrap">
+    <button class="btn" id="ex">Download</button>
+    <div class="exmenu" id="exmenu">
+      <button type="button" data-act="copy" data-fmt="ready">Copy list<span>Ready URIs to clipboard</span></button>
+      <button type="button" data-act="dl" data-fmt="ready">Download ready<span>proto://ip:port (best for apps)</span></button>
+      <button type="button" data-act="dl" data-fmt="plain">Download plain<span>ip:port only</span></button>
+      <button type="button" data-act="dl" data-fmt="json">Download JSON<span>For scripts &amp; apps</span></button>
+    </div>
+  </div>
+  <a class="btn" href="https://github.com/goar-xyz/Proxy-Browser/raw/refs/heads/main/api.html">API</a>
+</header>
+
+<div class="filters">
+  <select id="fc" aria-label="Country"><option value="">All countries</option></select>
+  <select id="fp" aria-label="Type"><option value="">All types</option></select>
+  <select id="fs" aria-label="Status"><option value="">All status</option></select>
+</div>
+
+<div class="list" id="rows"></div>
+<div class="more" id="moreWrap" style="display:none"><button type="button" class="btn" id="btnMore">Load more</button></div>
+<div class="empty" id="empty">Loading live proxies…</div>
+
+<footer class="site-foot">
+  <div class="foot-links">
+    <a href="api.html">API</a>
+    <button type="button" class="foot-btn" data-modal="docs">Docs</button>
+    <button type="button" class="foot-btn" data-modal="disclaimer">Disclaimer</button>
+    <button type="button" class="foot-btn" data-modal="privacy">Privacy</button>
+    <button type="button" class="foot-btn" data-modal="terms">Terms</button>
+    <a href="https://github.com/goar-xyz/Proxy" target="_blank" rel="noopener">GitHub</a>
+  </div>
+  <p class="foot-note">Free public proxies · Updated every 3 hours · Unique exit IPs · No account required</p>
+</footer>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-card">
+    <button type="button" class="modal-x" id="modalClose">&times;</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Copied</div>
+
+<script>
+(function () {
+  'use strict';
+
+  const REPO = 'goar-xyz/Proxy';
+  const BRANCH = 'main';
+  const CDN_BASE = 'https://cdn.jsdelivr.net/gh/' + REPO + '@' + BRANCH;
+  const RAW_BASE = 'https://raw.githubusercontent.com/' + REPO + '/' + BRANCH;
+  const GLOBE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>';
+
+  const PROTOS = [
+    { v: 'http', label: 'HTTP' },
+    { v: 'socks4', label: 'SOCKS4' },
+    { v: 'socks5', label: 'SOCKS5' }
+  ];
+  const STATUSES = [
+    { v: 'residential', label: 'Residential' },
+    { v: 'mobile', label: 'Mobile' },
+    { v: 'corporate', label: 'Corporate' },
+    { v: 'elite', label: 'Elite' }
+  ];
+
+  const $ = id => document.getElementById(id);
+  let allProxies = [], fCountry = '', fProto = '', fStatus = '', visibleLimit = 200;
+
+  function esc(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function flagText(cc) {
+    if (!cc || cc.length !== 2) return '';
+    const u = cc.toUpperCase();
+    return /^[A-Z]{2}$/.test(u) ? String.fromCodePoint(127397 + u.charCodeAt(0), 127397 + u.charCodeAt(1)) : '';
+  }
+  function flagHtml(cc) { return flagText(cc) || GLOBE_SVG; }
+
+  function toast(t) {
+    const e = $('toast');
+    e.textContent = t;
+    e.classList.add('show');
+    setTimeout(() => e.classList.remove('show'), 1100);
+  }
+  function copyText(txt, label) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => toast(label || 'Copied')).catch(() => fallbackCopy(txt, label));
+    } else fallbackCopy(txt, label);
+  }
+  function fallbackCopy(txt, label) {
+    const ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast(label || 'Copied'); } catch { toast('Copy failed'); }
+    document.body.removeChild(ta);
+  }
+
+  async function fetchJson(relPath) {
+    const urls = [RAW_BASE + relPath + '?t=' + Date.now(), CDN_BASE + relPath];
+    if (location.hostname.includes('goar-xyz')) urls.unshift('.' + relPath + '?t=' + Date.now());
+    for (const u of urls) {
+      try {
+        const r = await fetch(u, { cache: 'no-store' });
+        if (r.ok) return await r.json();
+      } catch {}
+    }
+    throw new Error('Failed ' + relPath);
+  }
+
+  function normRecord(r) {
+    const protos = Array.isArray(r.protocols) && r.protocols.length
+      ? r.protocols.map(x => String(x).toLowerCase())
+      : (r.proto ? [String(r.proto).toLowerCase()] : ['http']);
+    const dsn = String(r.dsn || '').trim();
+    const uri = (Array.isArray(r.uris) && r.uris[0]) || r.uri || (protos[0] + '://' + dsn);
+    return {
+      dsn,
+      uri,
+      protocols: protos,
+      exitIp: String(r.exitIp || ''),
+      cc: String(r.countryCode || '').toUpperCase(),
+      country: String(r.country || ''),
+      city: String(r.city || ''),
+      ipType: String(r.ipType || 'Unknown'),
+      score: typeof r.score === 'number' ? r.score : null,
+      anonymity: String(r.anonymity || ''),
+      ms: typeof r.latencyMs === 'number' ? r.latencyMs : 99999
+    };
+  }
+
+  function matchStatus(p, st) {
+    if (!st) return true;
+    if (st === 'elite') return p.anonymity === 'elite' || (p.score !== null && p.score >= 4.5);
+    return p.ipType.toLowerCase() === st;
+  }
+
+  function syncDropdowns() {
+    const cPool = allProxies.filter(p => (!fProto || p.protocols.includes(fProto)) && matchStatus(p, fStatus));
+    const names = {}, cCounts = {};
+    for (const p of cPool) {
+      if (!p.cc || p.cc === 'UNKNOWN') continue;
+      names[p.cc] = p.country || p.cc;
+      cCounts[p.cc] = (cCounts[p.cc] || 0) + 1;
+    }
+    const ccs = Object.keys(cCounts).sort((a, b) => cCounts[b] - cCounts[a]);
+    if (fCountry && !cCounts[fCountry]) fCountry = '';
+    $('fc').innerHTML = '<option value="">All countries' + (ccs.length ? ' (' + ccs.length + ')' : '') + '</option>' +
+      ccs.map(c => '<option value="' + esc(c) + '">' + flagText(c) + ' ' + esc(names[c]) + ' (' + cCounts[c] + ')</option>').join('');
+    $('fc').value = fCountry;
+
+    const pPool = allProxies.filter(p => (!fCountry || p.cc === fCountry) && matchStatus(p, fStatus));
+    const pCounts = {};
+    for (const p of pPool) {
+      for (const pr of p.protocols) pCounts[pr] = (pCounts[pr] || 0) + 1;
+    }
+    if (fProto && !pCounts[fProto]) fProto = '';
+    $('fp').innerHTML = '<option value="">All types</option>' +
+      PROTOS.map(o => {
+        const n = pCounts[o.v] || 0;
+        return '<option value="' + o.v + '">' + o.label + (allProxies.length ? ' (' + n + ')' : '') + '</option>';
+      }).join('');
+    $('fp').value = fProto;
+
+    const sPool = allProxies.filter(p => (!fCountry || p.cc === fCountry) && (!fProto || p.protocols.includes(fProto)));
+    const sCounts = {};
+    for (const o of STATUSES) sCounts[o.v] = 0;
+    for (const p of sPool) {
+      for (const o of STATUSES) {
+        if (matchStatus(p, o.v)) sCounts[o.v]++;
+      }
+    }
+    if (fStatus && !sCounts[fStatus]) fStatus = '';
+    $('fs').innerHTML = '<option value="">All status</option>' +
+      STATUSES.map(o => {
+        const n = sCounts[o.v] || 0;
+        return '<option value="' + o.v + '">' + o.label + (allProxies.length ? ' (' + n + ')' : '') + '</option>';
+      }).join('');
+    $('fs').value = fStatus;
+  }
+
+  function view() {
+    return allProxies.filter(p => {
+      if (fCountry && p.cc !== fCountry) return false;
+      if (fProto && !p.protocols.includes(fProto)) return false;
+      if (!matchStatus(p, fStatus)) return false;
+      return true;
+    });
+  }
+
+  function render() {
+    syncDropdowns();
+    const v = view();
+    $('cnt').textContent = v.length.toLocaleString() + ' live';
+    $('rows').innerHTML = v.slice(0, visibleLimit).map(p => {
+      const loc = [p.country || p.cc || 'Unknown', p.city].filter(Boolean).join(', ');
+      const entryHost = p.dsn.split(':')[0];
+      const sub = [loc, (p.exitIp && p.exitIp !== entryHost) ? ('exit ' + p.exitIp) : ''].filter(Boolean).join(' · ');
+      const protoTag = p.protocols.map(pr => '<span class="tag">' + esc(pr) + '</span>').join('');
+      const tl = p.ipType.toLowerCase();
+      const typeTag = p.ipType && p.ipType !== 'Unknown'
+        ? '<span class="tag ' + (tl === 'residential' ? 'res' : (tl === 'mobile' ? 'mob' : 'corp')) + '">' + esc(tl === 'residential' ? 'resi' : (tl === 'corporate' ? 'corp' : tl)) + '</span>'
+        : '';
+      let qualTag = '';
+      if (p.score !== null) {
+        const cls = p.score >= 4.5 ? 'clean' : (p.score >= 3.0 ? 'mid' : 'low');
+        qualTag = '<span class="tag ' + cls + '">' + p.score.toFixed(1) + '</span>';
+      } else if (p.anonymity) {
+        const cls = p.anonymity === 'elite' ? 'elite' : (p.anonymity === 'anonymous' ? 'anon' : 'trans');
+        qualTag = '<span class="tag ' + cls + '">' + esc(p.anonymity) + '</span>';
+      }
+      return '<div class="card" data-c="' + esc(p.uri) + '" title="Tap to copy ready URI">' +
+        '<div class="fl">' + flagHtml(p.cc) + '</div>' +
+        '<div class="mid"><div class="ad">' + esc(p.dsn) + '</div><div class="sub">' + esc(sub) + '</div></div>' +
+        '<div class="rt">' + protoTag + typeTag + qualTag + '<span class="ms">' + (p.ms < 99999 ? p.ms + ' ms' : '—') + '</span></div>' +
+      '</div>';
+    }).join('');
+    $('moreWrap').style.display = v.length > visibleLimit ? 'block' : 'none';
+    $('empty').style.display = v.length ? 'none' : 'block';
+    $('empty').textContent = allProxies.length ? 'No proxies match these filters' : 'No live proxies available right now';
+  }
+
+  async function loadProxies() {
+    $('live').classList.add('on');
+    try {
+      const liveArr = await fetchJson('/data/live/live.json');
+      allProxies = (Array.isArray(liveArr) ? liveArr : []).map(normRecord);
+      visibleLimit = 200;
+      render();
+    } catch {
+      $('empty').style.display = 'block';
+      $('empty').textContent = 'Could not load live proxies';
+    } finally {
+      $('live').classList.remove('on');
+    }
+  }
+
+  function doDownload(act, fmt) {
+    const list = view();
+    if (!list.length) { toast('No live proxies to download'); return; }
+    let body = '', ext = 'txt', mime = 'text/plain';
+    if (fmt === 'ready') body = list.map(p => p.uri).join('\n');
+    else if (fmt === 'plain') body = list.map(p => p.dsn).join('\n');
+    else if (fmt === 'json') { body = JSON.stringify(list, null, 2); ext = 'json'; mime = 'application/json'; }
+
+    if (act === 'copy') { copyText(body, 'Copied ' + list.length + ' proxies'); return; }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([body], { type: mime }));
+    a.download = 'proxies-' + (fProto || 'all') + '-' + list.length + '.' + ext;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast('Downloaded ' + list.length + ' proxies');
+  }
+
+  $('fc').onchange = () => { fCountry = $('fc').value; visibleLimit = 200; render(); };
+  $('fp').onchange = () => { fProto = $('fp').value; visibleLimit = 200; render(); };
+  $('fs').onchange = () => { fStatus = $('fs').value; visibleLimit = 200; render(); };
+  $('btnMore').onclick = () => { visibleLimit += 200; render(); };
+  $('rows').onclick = e => {
+    const c = e.target.closest('.card');
+    if (!c) return;
+    copyText(c.dataset.c || '', 'Copied');
+  };
+  $('ex').onclick = e => { e.stopPropagation(); $('exwrap').classList.toggle('open'); };
+  document.addEventListener('click', () => $('exwrap').classList.remove('open'));
+  $('exmenu').onclick = e => {
+    const b = e.target.closest('button[data-fmt]');
+    if (!b) return;
+    e.stopPropagation();
+    $('exwrap').classList.remove('open');
+    doDownload(b.dataset.act || 'dl', b.dataset.fmt || 'ready');
+  };
+
+  const MODALS = {
+    docs: `<h3>Documentation</h3>
+      <p>Every 3 hours, public proxy feeds are verified asynchronously across HTTP, SOCKS4, and SOCKS5, deduplicated strictly by unique <code>exitIp</code>, and published to jsDelivr CDN with zero authentication required.</p>
+      <pre>curl -fsSL "${CDN_BASE}/data/live/all.txt"</pre>
+      <p>Filter by protocol (<code>/data/type/http.txt</code>, <code>socks4.txt</code>, <code>socks5.txt</code>), IP class (<code>residential.txt</code>, <code>mobile.txt</code>, <code>corporate.txt</code>), or country (<code>/data/country/US.txt</code>). See the full <a href="api.html">Open API Reference</a> or <a href="openapi.json">openapi.json</a>.</p>`,
+    disclaimer: `<h3>Disclaimer</h3>
+      <p>This site aggregates and verifies publicly available free proxy lists automatically. The proxies themselves are operated by third parties.</p>
+      <p>Free public proxies are unstable, shared, and may log traffic. Never transmit passwords, cookies, banking details, or sensitive data through them.</p>
+      <p>Use is at your own risk with no warranty of availability or fitness for any purpose.</p>`,
+    privacy: `<h3>Privacy</h3>
+      <p>This website is a static client-side page hosted on GitHub Pages. No accounts, cookies, analytics, or tracking scripts are used.</p>
+      <p>All proxy lists are fetched directly from GitHub Raw or jsDelivr CDN in your browser.</p>`,
+    terms: `<h3>Terms of Use</h3>
+      <p>You may use these public lists and API endpoints for personal testing, research, and legitimate automation in compliance with applicable laws and target-site terms.</p>
+      <p>Do not use public proxies for abuse, fraud, spam, or unauthorized access. Provided as-is under the MIT license.</p>`
+  };
+  document.querySelectorAll('[data-modal]').forEach(btn => {
+    btn.onclick = () => { $('modalBody').innerHTML = MODALS[btn.dataset.modal] || ''; $('modal').hidden = false; };
+  });
+  $('modalClose').onclick = () => { $('modal').hidden = true; };
+  $('modal').onclick = e => { if (e.target === $('modal')) $('modal').hidden = true; };
+
+  syncDropdowns();
+  loadProxies();
+})();
+</script>
+</body>
+</html>

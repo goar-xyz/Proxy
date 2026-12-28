@@ -104,3 +104,13 @@ GitHub Pages is enabled from the `main` branch root. The single `index.html` is 
 ## License
 
 MIT. The proxy lists themselves are public data; use them responsibly.
+
+
+## Browser
+
+The proxy browser PWA lives in `/browser/`. It uses the same live feed produced by this repo (`data/live/live.json`).
+
+- Local path: `browser/index.html`
+- Pages: `https://goar-xyz.github.io/Proxy/browser/`
+
+No separate proxy source. All nodes come from the scraped, verified set in this repository.

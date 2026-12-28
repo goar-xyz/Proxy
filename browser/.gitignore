@@ -1,0 +1,9 @@
+# Secrets & local environment overrides (NEVER commit real keys)
+.env
+.env.local
+.env.*.local
+
+# Vercel & Node
+.vercel
+node_modules/
+.DS_Store

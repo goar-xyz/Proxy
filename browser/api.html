@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000">
+<title>API &amp; Docs — Proxies</title>
+<style>
+:root{--bg:#000;--s:#0c0c0c;--b:#1f1f1f;--b2:#323232;--t:#fff;--d:#8a8a8a;--r:14px;--acc:#3ddc84;--ctrl-h:40px}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--t);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;min-height:100%}
+body{max-width:720px;margin:auto;padding:0 14px;min-height:100vh;display:flex;flex-direction:column}
+header{position:sticky;top:0;z-index:10;background:#000;padding:calc(12px + env(safe-area-inset-top)) 0 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--b);margin-bottom:16px}
+header h1{font-size:16px;font-weight:700}
+.hdr-links{display:flex;gap:8px;align-items:center}
+.btn{height:36px;padding:0 13px;border-radius:10px;border:1px solid var(--b);background:var(--s);color:var(--t);font:600 13px inherit;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.btn.pri{background:var(--t);color:var(--bg);border-color:var(--t)}
+.btn.sm{height:32px;padding:0 11px;font-size:12px;border-radius:9px}
+.btn:hover{border-color:var(--b2)}
+.btn.pri:hover{opacity:.9}
+.sec{margin-bottom:18px}
+.sec-title{font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--d);margin-bottom:8px}
+.card{background:var(--s);border:1px solid var(--b);border-radius:var(--r);padding:14px;margin-bottom:10px}
+.card p{font-size:13px;color:var(--d);margin-bottom:8px}
+.card p:last-child{margin-bottom:0}
+.seg{display:flex;background:var(--s);border:1px solid var(--b);border-radius:12px;padding:3px;height:var(--ctrl-h);margin-bottom:12px}
+.seg button{flex:1;border:0;background:none;color:var(--d);font:600 13px inherit;border-radius:9px;cursor:pointer}
+.seg button.on{background:var(--t);color:var(--bg)}
+.ep-top{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.meth{font:700 10px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--acc);border:1px solid rgba(61,220,132,.4);padding:2px 6px;border-radius:6px}
+.ep-path{font:600 13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--t);word-break:break-all}
+.ep-url{background:#000;border:1px solid var(--b);border-radius:9px;padding:8px 10px;font:12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#d4d4d8;white-space:nowrap;overflow-x:auto;margin:8px 0}
+.ep-act{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+select{appearance:none;-webkit-appearance:none;height:32px;background:#000;color:var(--t);border:1px solid var(--b);border-radius:9px;font:12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:0 24px 0 10px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%238a8a8a' stroke-width='2'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center}
+pre{background:#000;border:1px solid var(--b);border-radius:10px;padding:10px 12px;font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#d4d4d8;overflow-x:auto;margin-top:8px;white-space:pre-wrap;word-break:break-all}
+.pre-out{max-height:160px;overflow:auto;color:#a1a1aa;font-size:11px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--b)}
+th{color:var(--d);font-weight:600;text-transform:uppercase;font-size:10px;letter-spacing:.4px}
+td:first-child{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--t)}
+td:last-child{color:var(--d)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,16px);background:var(--t);color:var(--bg);font-weight:600;font-size:13px;padding:10px 16px;border-radius:99px;opacity:0;transition:.22s;pointer-events:none;z-index:40}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.site-foot{margin-top:auto;padding:16px 0 calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--b);text-align:center}
+.foot-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin-bottom:6px}
+.foot-links a{color:var(--d);font-size:13px;text-decoration:none}
+.foot-links a:hover{color:var(--t)}
+.foot-note{color:#555;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Open API &amp; Docs</h1>
+  <div class="hdr-links">
+    <a class="btn" href="proxies.html">&larr; Proxies</a>
+    <a class="btn pri" href="openapi.json" download="openapi.json">openapi.json</a>
+  </div>
+</header>
+
+<section class="sec">
+  <div class="seg" id="srvSeg">
+    <button class="on" data-base="https://cdn.jsdelivr.net/gh/goar-xyz/Proxy@main">jsDelivr CDN</button>
+    <button data-base="https://raw.githubusercontent.com/goar-xyz/Proxy/main">GitHub Raw</button>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-title">Endpoints</div>
+  <div id="epList"></div>
+</section>
+
+<section class="sec">
+  <div class="sec-title">Quick Start</div>
+  <div class="card">
+    <p><strong>cURL</strong></p>
+    <pre id="exCurl">curl -fsSL "https://cdn.jsdelivr.net/gh/goar-xyz/Proxy@main/data/live/all.txt"</pre>
+  </div>
+  <div class="card">
+    <p><strong>Python</strong></p>
+    <pre id="exPy">import urllib.request
+url = "https://cdn.jsdelivr.net/gh/goar-xyz/Proxy@main/data/type/residential.txt"
+proxies = urllib.request.urlopen(url).read().decode().splitlines()</pre>
+  </div>
+  <div class="card">
+    <p><strong>JavaScript</strong></p>
+    <pre id="exJs">const res = await fetch("https://cdn.jsdelivr.net/gh/goar-xyz/Proxy@main/data/live/live.json");
+const proxies = await res.json();</pre>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-title">JSON Schema (live.json)</div>
+  <div class="card" style="padding:6px 12px">
+    <table>
+      <thead><tr><th>Field</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td>dsn</td><td>Entry proxy address (ip:port)</td></tr>
+        <tr><td>uri</td><td>Ready URI (http://, socks4://, or socks5://ip:port)</td></tr>
+        <tr><td>proto</td><td>Verified protocol (http, socks4, socks5)</td></tr>
+        <tr><td>exitIp</td><td>Verified unique external exit IP address</td></tr>
+        <tr><td>anonymity</td><td>Header leak grade (elite, anonymous, transparent)</td></tr>
+        <tr><td>countryCode</td><td>2-letter ISO country code (e.g. US, DE, CA)</td></tr>
+        <tr><td>ipType</td><td>Residential, Mobile, or Corporate</td></tr>
+        <tr><td>latencyMs</td><td>Measured response latency in milliseconds</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer class="site-foot">
+  <div class="foot-links">
+    <a href="proxies.html">Proxies</a>
+    <a href="openapi.json">openapi.json</a>
+    <a href="https://github.com/goar-xyz/Proxy" target="_blank" rel="noopener">GitHub</a>
+  </div>
+  <p class="foot-note">OpenAPI 3.0.3 · Public &amp; MIT licensed · No API key required</p>
+</footer>
+
+<div class="toast" id="toast">Copied</div>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  let base = 'https://cdn.jsdelivr.net/gh/goar-xyz/Proxy@main';
+  const params = { type: 'residential', cc: 'US', protocol: 'http' };
+
+  const ENDPOINTS = [
+    { id: 'all', path: '/data/live/all.txt', desc: 'All live unique-exit proxies (protocol://ip:port).' },
+    { id: 'plain', path: '/data/live/plain.txt', desc: 'All live unique-exit proxies (ip:port only).' },
+    { id: 'elite', path: '/data/live/elite.txt', desc: 'Elite anonymity proxies only (zero leaked headers).' },
+    { id: 'fastest', path: '/data/live/fastest.txt', desc: 'Top 100 lowest-latency live proxies.' },
+    { id: 'livejson', path: '/data/live/live.json', desc: 'Structured JSON array with geo, exitIp, ipType, and latency.' },
+    { id: 'type', path: '/data/type/{type}.txt', desc: 'Filtered by protocol or IP class.', pick: [{ k: 'type', opts: ['http', 'socks4', 'socks5', 'residential', 'mobile', 'corporate'] }] },
+    { id: 'country', path: '/data/country/{cc}.txt', desc: 'All live protocols for one country.', pick: [{ k: 'cc', opts: ['US', 'DE', 'CA', 'GB', 'FR', 'NL', 'SG', 'JP', 'BR', 'IN'] }] },
+    { id: 'cproto', path: '/data/country/{protocol}/{cc}.txt', desc: 'Specific protocol and country.', pick: [{ k: 'protocol', opts: ['http', 'socks4', 'socks5'] }, { k: 'cc', opts: ['US', 'DE', 'CA', 'GB', 'FR', 'NL', 'SG', 'JP', 'BR', 'IN'] }] }
+  ];
+
+  function toast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 1200);
+  }
+  function copyText(txt, label) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => toast(label || 'Copied')).catch(() => toast('Copy failed'));
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); toast(label || 'Copied'); } catch { toast('Copy failed'); }
+      document.body.removeChild(ta);
+    }
+  }
+
+  function fullUrl(ep) {
+    return base + ep.path
+      .replace('{type}', params.type)
+      .replace('{cc}', params.cc)
+      .replace('{protocol}', params.protocol);
+  }
+
+  function renderEndpoints() {
+    $('exCurl').textContent = 'curl -fsSL "' + base + '/data/live/all.txt"';
+    $('exPy').textContent = 'import urllib.request\nurl = "' + base + '/data/type/residential.txt"\nproxies = urllib.request.urlopen(url).read().decode().splitlines()';
+    $('exJs').textContent = 'const res = await fetch("' + base + '/data/live/live.json");\nconst proxies = await res.json();';
+
+    $('epList').innerHTML = ENDPOINTS.map(ep => {
+      const u = fullUrl(ep);
+      const selects = (ep.pick || []).map(p =>
+        '<select data-k="' + p.k + '">' + p.opts.map(o => '<option value="' + o + '"' + (params[p.k] === o ? ' selected' : '') + '>' + o + '</option>').join('') + '</select>'
+      ).join('');
+      return '<div class="card" data-ep="' + ep.id + '">' +
+        '<div class="ep-top"><span class="meth">GET</span><span class="ep-path">' + ep.path + '</span></div>' +
+        '<p>' + ep.desc + '</p>' +
+        '<div class="ep-url">' + u + '</div>' +
+        '<div class="ep-act">' + selects +
+          '<button type="button" class="btn sm pri" data-act="copy">Copy URL</button>' +
+          '<button type="button" class="btn sm" data-act="curl">curl</button>' +
+          '<button type="button" class="btn sm" data-act="try">Try</button>' +
+        '</div>' +
+        '<pre class="pre-out" style="display:none"></pre>' +
+      '</div>';
+    }).join('');
+  }
+
+  $('srvSeg').onclick = e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    base = b.dataset.base;
+    [...$('srvSeg').children].forEach(x => x.classList.toggle('on', x === b));
+    renderEndpoints();
+  };
+
+  $('epList').onchange = e => {
+    const sel = e.target.closest('select[data-k]');
+    if (!sel) return;
+    params[sel.dataset.k] = sel.value;
+    renderEndpoints();
+  };
+
+  $('epList').onclick = async e => {
+    const btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    const card = btn.closest('.card');
+    const ep = ENDPOINTS.find(x => x.id === card.dataset.ep);
+    if (!ep) return;
+    const u = fullUrl(ep);
+    if (btn.dataset.act === 'copy') return copyText(u, 'URL copied');
+    if (btn.dataset.act === 'curl') return copyText('curl -fsSL "' + u + '"', 'curl copied');
+    if (btn.dataset.act === 'try') {
+      const pre = card.querySelector('.pre-out');
+      pre.style.display = 'block';
+      pre.textContent = 'Fetching…';
+      try {
+        const r = await fetch(u, { cache: 'no-store' });
+        const txt = await r.text();
+        const lines = txt.split('\n');
+        pre.textContent = 'HTTP ' + r.status + '\n' + lines.slice(0, 10).join('\n') + (lines.length > 10 ? '\n… (' + lines.length + ' lines)' : '');
+      } catch (err) {
+        pre.textContent = 'Error: ' + (err && err.message ? err.message : 'Request failed');
+      }
+    }
+  };
+
+  renderEndpoints();
+})();
+</script>
+</body>
+</html>

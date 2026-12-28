@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#202124">
+<meta name="color-scheme" content="dark light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Proxy Browser</title>
+<meta name="application-name" content="Proxy Browser">
+<meta name="apple-mobile-web-app-title" content="Proxy Browser">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<link id="pwa-icon-link" rel="icon" type="image/png" href="data:image/png;base64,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">
+<link id="appleTouchIcon" rel="apple-touch-icon" href="./icon-192.png">
+<link id="manifestLink" rel="manifest" href="./manifest.json">
+<link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4 3 20h18z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 10v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="currentColor"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="19" r="1.6" fill="currentColor"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-fwd" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-reload" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0 2 5.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m4 11 8-7 8 7v8a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-tabs" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7 7V5h10v2" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 8v4l3 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 4 2.4 5.2 5.6.6-4.2 3.8 1.2 5.4L12 16.2 6.9 19l1.2-5.4L4 9.8l5.6-.6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-cookie" viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 8 8 3 3 0 0 1-3-3 3 3 0 0 1-3-3 3 3 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="13" cy="14" r="1" fill="currentColor"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 4v10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="m8 8 4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-desktop" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9 20h6M12 16v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 5 3.5 7.5 7 9 3.5-1.5 7-4 7-9V6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 3v2m0 14v2M4.2 7.5l1.7 1M18.1 15.5l1.7 1M4.2 16.5l1.7-1M18.1 8.5l1.7-1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 11v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="8" r="1" fill="currentColor"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 14 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 10 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4 12h16M12 4a12 12 0 0 1 0 16 12 12 0 0 1 0-16" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="m4 20 4-1 10-10-3-3L5 16z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-zip" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M11 3v2h2v2h-2v2h2v2h-2v3h2v3h-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m16 10 6-3v10l-6-3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-reader" viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h12M4 18h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 8-5 4 5 4m8-8 5 4-5 4M14 4l-4 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-bot" viewBox="0 0 24 24"><path d="M21 4 3 11l6.5 2.5L18 7l-6 8.5 6.5 4.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="11" r="2.3" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+</svg>
+
+<!-- Chrome Desktop Tab Strip -->
+<div id="tabstrip">
+  <div id="brand-pill" title="Proxy Browser"><img src="" alt="Proxy Browser"></div>
+  <div id="tabstrip-list"></div>
+  <button id="tabstrip-new" title="New Tab"><svg><use href="#i-plus"/></svg></button>
+  <span id="incog-pill" title="Incognito Mode Active (Click to exit)">Incognito</span>
+</div>
+
+<!-- Chrome Omnibox & Toolbar -->
+<div id="topbar">
+  <button id="top-back" class="top-icon-btn" title="Back" disabled><svg><use href="#i-back"/></svg></button>
+  <button id="top-fwd" class="top-icon-btn" title="Forward" disabled><svg><use href="#i-fwd"/></svg></button>
+  <button id="reload-btn" class="top-icon-btn" title="Reload Page"><svg><use href="#i-reload"/></svg></button>
+  <button id="top-home" class="top-icon-btn" title="Home"><svg><use href="#i-home"/></svg></button>
+
+  <div id="urlbar-wrap">
+    <button id="sec-icon" title="View site & connection information"><svg><use href="#i-search"/></svg></button>
+    <input id="url" type="text" placeholder="Search or type URL" autocomplete="off" spellcheck="false" enterkeyhint="go">
+    <button id="reader-btn" class="omni-btn" title="Toggle Reader View" style="display:none"><svg><use href="#i-reader"/></svg></button>
+    <button id="bookmark-star-btn" class="omni-btn" title="Bookmark this tab"><svg><use href="#i-star"/></svg></button>
+    <button id="ask-gemini-btn" type="button" title="Ask Gemini about this page"><svg style="width:14px;height:14px;fill:currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z"/></svg><span>Ask Gemini</span></button>
+    <div id="omnibox-suggest"></div>
+  </div>
+
+  <!-- Country & Geo-Location Selector -->
+  <div id="toolbar-proxy-wrap">
+    <button id="toolbar-proxy-btn" title="Select Location">
+      <span class="dot testing" id="tp-dot"></span>
+      <span class="flag" id="tp-flag"></span>
+      <span id="tp-label">Melbourne (AU)</span>
+    </button>
+    <div id="toolbar-proxy-dropdown">
+      <div class="tp-head" style="flex-wrap:wrap;gap:4px">
+        <span id="tp-head-status">Location</span>
+        <div style="display:flex;gap:4px">
+          <button id="tp-map-btn" type="button">Map</button>
+          <button id="tp-import-btn" type="button">+ Import</button>
+          <button id="tp-retest-btn" type="button" style="display:none">Refresh</button>
+        </div>
+      </div>
+      <div style="padding:6px 10px;border-bottom:1px solid var(--border)"><input id="tp-country-search" type="text" placeholder="Filter by country or code…" style="width:100%;padding:6px 10px;border-radius:999px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font:12px inherit;outline:none"></div>
+      <div id="toolbar-proxy-list"></div>
+    </div>
+  </div>
+
+  <button id="media-btn" class="top-icon-btn" title="Media control" style="display:none"><svg><use href="#i-video"/></svg><span class="mini-badge" id="media-badge" style="display:none">0</span></button>
+  <button id="downloads-btn" class="top-icon-btn" title="Downloads"><svg><use href="#i-download"/></svg><span class="mini-badge" id="dl-badge" style="display:none">0</span></button>
+  <button id="tab-count-btn" title="Tab Overview">1</button>
+  <button id="menu-btn" class="top-icon-btn" title="Customize and control Proxy Browser"><svg><use href="#i-menu"/></svg></button>
+  <div id="progress"></div>
+</div>
+
+<!-- Chrome Bookmarks Bar -->
+<div id="bookmarks-bar"></div>
+
+<!-- Clean Chrome-style New Tab Page -->
+<div id="home">
+  <div id="home-hero-container">
+    <div id="home-brand-wrap">
+      <img id="home-brand-logo" src="" alt="Proxy Browser">
+      <div id="home-logo">Proxy Browser</div>
+    </div>
+    <div id="home-search">
+      <svg style="width:18px;height:18px;color:var(--text-2);flex-shrink:0"><use href="#i-search"/></svg>
+      <input id="home-input" type="text" placeholder="Search or type URL" autocomplete="off" enterkeyhint="search">
+      <button id="home-clear-btn" class="omni-btn" type="button" title="Clear" style="display:none"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <div id="deep-results-wrap" style="display:none">
+      <div id="deep-synthesis-card" style="display:none"></div>
+      <div id="deep-results-list"></div>
+    </div>
+    <div id="shortcuts"></div>
+  </div>
+</div>
+
+<div id="browser-main">
+  <div id="viewport"></div>
+  <aside id="gemini-panel" aria-label="Gemini Side Panel">
+    <div class="gemini-head">
+      <div class="gemini-title">
+        <svg class="gemini-spark-svg" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="gSpark" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#4285f4"/><stop offset="50%" stop-color="#9b72cb"/><stop offset="100%" stop-color="#d96570"/></linearGradient></defs><path fill="url(#gSpark)" d="M12 2c.4 4.8 5.2 9.6 10 10-4.8.4-9.6 5.2-10 10-.4-4.8-5.2-9.6-10-10 4.8-.4 9.6-5.2 10-10z"/></svg>
+        <span>Gemini</span>
+      </div>
+      <div class="gemini-head-actions">
+        <button id="gemini-clear-btn" class="omni-btn" type="button" title="New chat"><svg><use href="#i-trash"/></svg></button>
+        <button id="gemini-close-btn" class="omni-btn" type="button" title="Close"><svg><use href="#i-close"/></svg></button>
+      </div>
+    </div>
+    <div id="gemini-messages">
+      <div id="gemini-empty" class="gemini-empty">
+        <svg class="gemini-empty-spark" viewBox="0 0 24 24" aria-hidden="true"><path fill="url(#gSpark)" d="M12 2c.4 4.8 5.2 9.6 10 10-4.8.4-9.6 5.2-10 10-.4-4.8-5.2-9.6-10-10 4.8-.4 9.6-5.2 10-10z"/></svg>
+        <div class="gemini-empty-title">Ask Gemini</div>
+        <div class="gemini-chips">
+          <button type="button" class="gemini-chip" data-prompt="Summarize this page in 4 clear bullet points.">Summarize this page</button>
+          <button type="button" class="gemini-chip" data-prompt="What are the key takeaways and important links on this page?">Key takeaways</button>
+          <button type="button" class="gemini-chip" data-prompt="Explain the main topic of this page simply.">Explain simply</button>
+          <button type="button" class="gemini-chip" data-prompt="Check this page for security, privacy, or suspicious claims.">Safety check</button>
+        </div>
+      </div>
+    </div>
+    <div class="gemini-composer-wrap">
+      <div class="gemini-ctx-pill"><span id="gemini-page-chip">Current page</span></div>
+      <form id="gemini-form">
+        <input id="gemini-input" type="text" placeholder="Ask Gemini" autocomplete="off">
+        <button type="submit" id="gemini-send-btn" title="Send">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+        </button>
+      </form>
+    </div>
+  </aside>
+</div>
+
+<!-- Chrome-Style In-Browser Popup Window -->
+<div id="pb-popup-modal" role="dialog" aria-label="Popup Window">
+  <div id="pb-popup-win">
+    <div id="pb-popup-bar">
+      <span class="pb-popup-lock"><svg><use href="#i-lock"/></svg></span>
+      <div class="pb-popup-meta">
+        <div id="pb-popup-title">Popup Window</div>
+        <div id="pb-popup-url">about:blank</div>
+      </div>
+      <span id="pb-popup-profile" class="pb-popup-prof">Default</span>
+      <button id="pb-popup-tab-btn" type="button" title="Open as Tab">↗ Tab</button>
+      <button id="pb-popup-close" type="button" title="Close Popup"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <div id="pb-popup-frame-host"></div>
+  </div>
+</div>
+
+<div id="bottombar">
+  <button id="nav-back" title="Back" disabled><svg><use href="#i-back"/></svg></button>
+  <button id="nav-fwd" title="Forward" disabled><svg><use href="#i-fwd"/></svg></button>
+  <button id="nav-home" title="Home"><svg><use href="#i-home"/></svg></button>
+  <button id="nav-tabs" title="Tabs"><svg><use href="#i-tabs"/></svg><span class="badge" id="nav-tabs-badge">1</span></button>
+  <button id="nav-menu" title="Menu"><svg><use href="#i-menu"/></svg></button>
+</div>
+
+<div id="tab-switcher" class="overlay">
+  <div id="tab-switcher-header">
+    <h2 id="tab-switcher-title">1 tab</h2>
+    <button id="tab-switcher-close" title="Close"><svg><use href="#i-close"/></svg></button>
+  </div>
+  <div id="tab-grid"></div>
+  <button id="tab-switcher-newtab">+ New tab</button>
+</div>
+
+<!-- Chrome 3-Dot Menu -->
+<div id="menu-sheet" class="overlay">
+  <div id="menu-content">
+    <div class="menu-quick-row">
+      <button type="button" class="menu-quick-btn" id="mq-back" title="Back"><svg><use href="#i-back"/></svg></button>
+      <button type="button" class="menu-quick-btn" id="mq-fwd" title="Forward"><svg><use href="#i-fwd"/></svg></button>
+      <button type="button" class="menu-quick-btn" id="mq-bmk" title="Bookmark"><svg><use href="#i-star"/></svg></button>
+      <button type="button" class="menu-quick-btn" id="mq-dl" title="Downloads"><svg><use href="#i-download"/></svg></button>
+      <button type="button" class="menu-quick-btn" id="mq-reload" title="Reload"><svg><use href="#i-reload"/></svg></button>
+    </div>
+    <div class="menu-divider"></div>
+    <button class="menu-item" data-action="new-tab"><span class="icon"><svg><use href="#i-plus"/></svg></span>New tab</button>
+    <button class="menu-item" data-action="incognito"><span class="icon"><svg><use href="#i-shield"/></svg></span>New Incognito tab<span class="badge-right" id="incog-check"></span></button>
+    <div class="menu-divider"></div>
+    <button class="menu-item" id="menu-profile-toggle" type="button">
+      <span class="icon"><span id="menu-prof-dot" style="width:12px;height:12px;border-radius:50%;background:#8ab4f8;display:inline-block"></span></span>
+      <span>Profile</span>
+      <span class="badge-right" id="menu-prof-label" style="color:var(--text-2);font-weight:500">Default</span>
+    </button>
+    <div id="menu-profile-panel" style="display:none;background:var(--surface-2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 16px;border-bottom:1px solid var(--border);font-size:11.5px;font-weight:600;color:var(--text-2)">
+        <span>Profiles</span>
+        <button id="tprof-add-btn" type="button" style="background:none;border:none;color:var(--accent);font:600 11.5px/1 inherit;cursor:pointer;padding:4px 6px;border-radius:6px">+ New Profile</button>
+      </div>
+      <div id="toolbar-profile-list" style="max-height:220px;overflow-y:auto"></div>
+    </div>
+    <button class="menu-item" data-action="location-picker" type="button">
+      <span class="icon"><span class="flag" id="menu-loc-flag" style="width:18px;height:13px;border-radius:2px;background-size:cover;background-position:center;display:inline-block"></span></span>
+      <span>Location</span>
+      <span class="badge-right" id="menu-loc-label" style="color:var(--text-2);font-weight:500">Auto</span>
+    </button>
+    <div class="menu-select-row">
+      <span class="icon"><svg><use href="#i-globe"/></svg></span>
+      <span style="font-size:14px;color:var(--text);flex:1">User Agent</span>
+      <select id="menu-ua-select" title="Select User Agent"></select>
+    </div>
+    <button class="menu-item" data-action="desktop"><span class="icon"><svg><use href="#i-desktop"/></svg></span>Desktop site<span class="badge-right" id="desktop-check"></span></button>
+    <div class="menu-divider"></div>
+    <button class="menu-item" data-action="history"><span class="icon"><svg><use href="#i-clock"/></svg></span>History</button>
+    <button class="menu-item" data-action="delete-data"><span class="icon"><svg><use href="#i-trash"/></svg></span>Delete browsing data</button>
+    <button class="menu-item" data-action="downloads"><span class="icon"><svg><use href="#i-download"/></svg></span>Downloads</button>
+    <button class="menu-item" data-action="bookmarks"><span class="icon"><svg><use href="#i-star"/></svg></span>Bookmarks</button>
+    <button class="menu-item" data-action="cookies"><span class="icon"><svg><use href="#i-cookie"/></svg></span>Cookies</button>
+    <div class="menu-divider"></div>
+    <div class="menu-zoom-row">
+      <span style="font-size:14px;color:var(--text)">Zoom</span>
+      <div class="menu-zoom-controls">
+        <button id="zoom-out-btn" title="Zoom Out">−</button>
+        <span id="zoom-val-label" style="min-width:40px;text-align:center;font-size:12px">100%</span>
+        <button id="zoom-in-btn" title="Zoom In">+</button>
+        <button id="zoom-reset-btn" title="Reset Zoom">Reset</button>
+      </div>
+    </div>
+    <button class="menu-item" data-action="share"><span class="icon"><svg><use href="#i-share"/></svg></span>Share…</button>
+    <button class="menu-item" data-action="find"><span class="icon"><svg><use href="#i-search"/></svg></span>Find in page…</button>
+    <button class="menu-item" data-action="translate-page"><span class="icon"><svg><use href="#i-globe"/></svg></span>Translate…</button>
+    <button class="menu-item" data-action="print-page"><span class="icon"><svg><use href="#i-share"/></svg></span>Print…</button>
+    <div class="menu-divider"></div>
+    <button class="menu-item" data-action="settings"><span class="icon"><svg><use href="#i-settings"/></svg></span>Settings</button>
+  </div>
+</div>
+
+<!-- Settings Page -->
+<div id="settings-page" class="page">
+  <div class="page-header">
+    <button id="settings-back" title="Back"><svg><use href="#i-back"/></svg></button>
+    <h2>Settings</h2>
+  </div>
+  <div class="settings-search-wrap">
+    <svg><use href="#i-search"/></svg>
+    <input id="settings-search" type="text" placeholder="Search settings" autocomplete="off">
+  </div>
+  <div class="page-body">
+    <div class="section">
+      <h3>Location</h3>
+      <div class="row">
+        <div class="label">
+          <div class="label-title">Active Location</div>
+          <div class="label-sub">Sets regional routing, timezone, locale, and GPS coordinates</div>
+        </div>
+        <div id="proxy-selector" style="position:relative">
+          <div class="flag" id="proxy-flag"></div>
+          <div class="name" id="proxy-name">Australia · Melbourne</div>
+          <div class="chevron"><svg><use href="#i-down"/></svg></div>
+          <div id="proxy-dropdown"></div>
+        </div>
+      </div>
+      <div class="row" style="flex-direction:column;align-items:stretch;gap:8px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <div class="label">
+            <div class="label-title">Global Proxy Network (88 Countries)</div>
+            <div class="label-sub" id="ur-status-sub">Connecting to proxy network…</div>
+          </div>
+          <button class="btn btn-sm" id="ur-refresh-btn" type="button">Refresh Countries</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          <select id="ur-country-select" style="flex:1;min-width:180px;background:var(--surface-2);border:1px solid var(--border);color:var(--text);padding:6px 10px;border-radius:8px;font:12px inherit"></select>
+          <button class="btn primary btn-sm" id="ur-create-exit-btn" type="button">Connect Country</button>
+          <button class="btn btn-sm" id="ur-rotate-exit-btn" type="button">New IP</button>
+        </div>
+
+      </div>
+      <div class="row">
+        <div class="label">
+          <div class="label-title">Search Location on Map (Google Maps / OpenStreetMap)</div>
+          <div class="label-sub" id="custom-loc-status">Following active location</div>
+        </div>
+        <button class="btn primary btn-sm" id="settings-location-btn" type="button">Set Location</button>
+      </div>
+      <div class="row">
+        <div class="label">
+          <div class="label-title">Custom Connection Nodes</div>
+          <div class="label-sub" id="custom-proxy-status">Import custom nodes in any format if needed</div>
+        </div>
+        <button class="btn btn-sm" id="settings-import-proxies-btn" type="button">+ Import</button>
+      </div>
+    </div>
+    <div class="section">
+      <h3>Appearance</h3>
+      <div class="row">
+        <div class="label"><div class="label-title">Theme</div></div>
+        <select id="set-theme">
+          <option value="auto">Auto</option>
+          <option value="dark">Dark</option>
+          <option value="light">Light</option>
+        </select>
+      </div>
+      <div class="row">
+        <div class="label"><div class="label-title">Bookmarks bar</div></div>
+        <div class="switch" id="set-bmbar"></div>
+      </div>
+      <div class="row">
+        <div class="label"><div class="label-title">Bottom navigation bar</div></div>
+        <div class="switch" id="set-bottomnav"></div>
+      </div>
+    </div>
+    <div class="section">
+      <h3>User Agent</h3>
+      <div class="row">
+        <div class="label"><div class="label-title">Device Profile</div></div>
+        <div style="display:flex;gap:6px;align-items:center;max-width:280px;width:100%">
+          <select id="set-ua-preset" style="flex:1;max-width:none"><option value="native">Native Device Browser (Real 1:1)</option>
+            <optgroup label="Mobile · Android">
+              <option value="chrome-android">Chrome 131 · Pixel 9 Pro (Android 15)</option>
+              <option value="chrome-samsung">Chrome 131 · Galaxy S24 Ultra</option>
+              <option value="firefox-android">Firefox 132 · Android 15</option>
+              <option value="samsung-internet">Samsung Internet 27 · Android</option>
+              <option value="brave-android">Brave 1.73 · Android</option>
+              <option value="opera-android">Opera Mobile 85 · Android</option>
+            </optgroup>
+            <optgroup label="Mobile · iOS &amp; iPadOS">
+              <option value="safari-ios">Safari 18.1 · iPhone 16 Pro Max</option>
+              <option value="chrome-ios">Chrome 131 · iPhone 16 (iOS 18)</option>
+              <option value="safari-ipad">Safari 18.1 · iPad Pro M4</option>
+              <option value="firefox-ios">Firefox 132 · iPhone (iOS 18)</option>
+            </optgroup>
+            <optgroup label="Desktop · Windows 11">
+              <option value="chrome-desktop">Chrome 131 · Windows 11 x64</option>
+              <option value="edge-desktop">Edge 131 · Windows 11 x64</option>
+              <option value="firefox-desktop">Firefox 132 · Windows 11 x64</option>
+              <option value="brave-desktop">Brave 1.73 · Windows 11 x64</option>
+              <option value="opera-gx">Opera GX · Windows 11 x64</option>
+            </optgroup>
+            <optgroup label="Desktop · macOS">
+              <option value="safari-desktop">Safari 18.1 · macOS Sequoia</option>
+              <option value="chrome-mac">Chrome 131 · macOS Sequoia</option>
+              <option value="firefox-mac">Firefox 132 · macOS</option>
+              <option value="arc-mac">Arc Browser · macOS</option>
+            </optgroup>
+            <optgroup label="Desktop · Linux &amp; ChromeOS">
+              <option value="chrome-linux">Chrome 131 · Linux x86_64</option>
+              <option value="firefox-linux">Firefox 132 · Ubuntu Linux</option>
+              <option value="chromeos">Chrome 131 · ChromeOS</option>
+            </optgroup>
+            <optgroup label="Consoles, TVs &amp; Bots">
+              <option value="ps5">PlayStation 5 Browser</option>
+              <option value="switch">Nintendo Switch Browser</option>
+              <option value="smarttv-webos">LG WebOS Smart TV</option>
+              <option value="googlebot">Googlebot 2.1 · Desktop</option>
+              <option value="googlebot-mobile">Googlebot 2.1 · Mobile</option>
+              <option value="bingbot">Bingbot 2.0</option>
+            </optgroup>
+            <option value="custom">Custom User-Agent</option>
+          </select>
+          <button class="btn btn-sm" id="ua-random-btn" type="button" title="Randomize User-Agent">Random</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="label"><div class="label-title">Custom UA</div></div>
+        <input type="text" id="set-ua" placeholder="Leave empty to use preset">
+      </div>
+      <div class="row" style="display:none">
+        <div class="label">
+          <div class="label-title">Wisp Server</div>
+          <div class="label-sub">Default: Mercury Workshop (wss://wisp.mercurywork.shop/)</div>
+        </div>
+        <input type="text" id="set-wisp" value="wss://wisp.mercurywork.shop/" placeholder="wss://wisp.mercurywork.shop/">
+      </div>
+    </div>
+    <div class="section">
+      <h3>Privacy &amp; Security</h3>
+      <div class="row">
+        <div class="label"><div class="label-title">Tracking Parameter Stripper</div><div class="label-sub">Strips utm_*, fbclid, gclid, and tracking query tokens</div></div>
+        <div class="switch on" id="set-track-strip"></div>
+      </div>
+      <div class="row">
+        <div class="label"><div class="label-title">Clipboard Hijack Guard</div><div class="label-sub">Blocks websites from silently overwriting your clipboard without a user selection</div></div>
+        <div class="switch on" id="set-clip-guard"></div>
+      </div>
+      <div class="row">
+        <div class="label"><div class="label-title">HTTPS-First Mode</div><div class="label-sub">Upgrades plain HTTP requests to encrypted HTTPS when possible</div></div>
+        <div class="switch on" id="set-https-upgrade"></div>
+      </div>
+      <div class="row">
+        <div class="label"><div class="label-title">WebRTC Leak Policy</div><div class="label-sub">Prevents local/public IP leaks behind proxy tunnels</div></div>
+        <select id="set-webrtc-policy">
+          <option value="proxy-only">Proxy Relay Only (Recommended)</option>
+          <option value="disabled">Disable WebRTC</option>
+          <option value="public-stun">Public STUN (No LAN IPs)</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <div class="label"><div class="label-title">Block Popups</div><div class="label-sub">Prevents pages from opening windows automatically via WebView policy</div></div>
+        <div class="switch" id="set-block-popups"></div>
+      </div>
+      <div class="row">
+        <div class="label"><div class="label-title">Disable Page Context Menu</div><div class="label-sub">Suppresses right-click / long-press menus inside active tabs</div></div>
+        <div class="switch" id="set-disable-ctx"></div>
+      </div>
+
+      <div class="row">
+        <div class="label">
+          <div class="label-title">Browser Sync Mode</div>
+          <div class="label-sub" id="sync-status-sub">Live cross-window sync (Profiles, Tabs, Bookmarks, Cookies)</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          <div class="switch on" id="set-sync-mode"></div>
+          <button class="btn btn-sm" id="set-sync-now-btn" type="button">Sync Now</button>
+          <button class="btn btn-sm" id="sync-share-btn" type="button">Share Sync</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="label">
+          <div class="label-title">Unique Profile Fingerprint</div>
+          <div class="label-sub" id="fp-active-desc">Coherent Canvas, WebGL, Audio &amp; Hardware identity</div>
+        </div>
+        <button class="btn btn-sm" id="set-fp-regen-btn" type="button">Regenerate</button>
+      </div>
+
+    </div>
+    <div class="section">
+      <h3>Search &amp; Ask Gemini</h3>
+      <div class="row">
+        <div class="label"><div class="label-title">Default Search Engine</div><div class="label-sub">Used by the omnibox and new tab search bar</div></div>
+        <select id="set-search-engine">
+          <option value="pb://deep-search?q=">Deep Search (Built-in)</option>
+          <option value="https://www.google.com/search?q=">Google</option>
+          <option value="https://duckduckgo.com/?q=">DuckDuckGo</option>
+          <option value="https://www.startpage.com/sp/search?query=">Startpage</option>
+          <option value="https://search.brave.com/search?q=">Brave Search</option>
+        </select>
+      </div>
+      <div class="row">
+        <div class="label"><div class="label-title">Ask Gemini Side Panel</div><div class="label-sub">Show Chrome-style Ask Gemini button in the omnibox</div></div>
+        <div class="switch on" id="set-gemini-on"></div>
+      </div>
+    </div>
+<div class="section">
+      <h3>Data</h3>
+      <div class="row" style="flex-direction:column;align-items:stretch;gap:8px">
+        <div style="display:flex;flex-direction:column;gap:8px;padding:10px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;margin-top:4px">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <div>
+              <div style="font-size:12.5px;font-weight:600;color:var(--text)">Encrypted Resumable Cloud Sessions (AES-256-GCM)</div>
+              <div style="font-size:11px;color:var(--text-2)" id="s3-status-sub">Detecting Vercel Encrypted Vault / S3 backend…</div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+            <input type="text" id="s3-session-id" placeholder="Session ID" style="background:var(--bg);border:1px solid var(--border);color:var(--text);padding:6px 8px;border-radius:6px;font:11.5px ui-monospace,monospace">
+            <input type="password" id="s3-session-secret" placeholder="Client Encryption Key (AES-256-GCM)" style="background:var(--bg);border:1px solid var(--border);color:var(--text);padding:6px 8px;border-radius:6px;font:11.5px ui-monospace,monospace">
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn primary btn-sm" id="s3-save-btn" type="button">Save Cloud Session</button>
+            <button class="btn btn-sm" id="s3-resume-btn" type="button">Resume Session</button>
+            <button class="btn btn-sm" id="s3-copy-link-btn" type="button">Copy Resume Link</button>
+          </div>
+          <details id="s3-manual-details" style="font-size:11px;color:var(--text-2)">
+            <summary style="cursor:pointer;user-select:none">Custom S3 / Bucket Override (optional when deployed on Vercel)</summary>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">
+              <input type="text" id="s3-endpoint-input" placeholder="S3 Endpoint (e.g. https://cors.s3.g.megas4.com)" style="background:var(--bg);border:1px solid var(--border);color:var(--text);padding:6px 8px;border-radius:6px;font:11.5px ui-monospace,monospace">
+              <input type="text" id="s3-bucket-input" placeholder="Bucket Name" style="background:var(--bg);border:1px solid var(--border);color:var(--text);padding:6px 8px;border-radius:6px;font:11.5px ui-monospace,monospace">
+              <input type="text" id="s3-ak-input" placeholder="Access Key ID (local only)" style="background:var(--bg);border:1px solid var(--border);color:var(--text);padding:6px 8px;border-radius:6px;font:11.5px ui-monospace,monospace">
+              <input type="password" id="s3-sk-input" placeholder="Secret Access Key (local only)" style="background:var(--bg);border:1px solid var(--border);color:var(--text);padding:6px 8px;border-radius:6px;font:11.5px ui-monospace,monospace">
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <div class="row"><div class="label"><div class="label-title">Downloads</div></div><button class="btn btn-sm" id="manage-downloads">Manage</button></div>
+      <div class="row"><div class="label"><div class="label-title">Cookies</div></div><button class="btn btn-sm" id="manage-cookies">Manage</button></div>
+      <div class="row"><div class="label"><div class="label-title">History</div></div><button class="btn btn-sm" id="manage-history">Manage</button></div>
+      <div class="row"><div class="label"><div class="label-title">Bookmarks</div></div><button class="btn btn-sm" id="manage-bookmarks">Manage</button></div>
+      <div class="row"><div class="label"><div class="label-title">Browser Cache</div><div class="label-sub" id="cache-status-sub">Cleared automatically on every fresh session</div></div><button class="btn btn-sm" id="set-clear-cache" type="button">Clear Cache</button></div>
+      <div class="row"><div class="label"><div class="label-title">Clear all data</div></div><button class="btn danger btn-sm" id="set-clear">Clear</button></div>
+    </div>
+    <div class="section" id="dev-section" style="display:none">
+      <h3>Developer</h3>
+      <div class="row" style="flex-direction:column;align-items:stretch;gap:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <div class="label">
+            <div class="label-title">Session &amp; Full HAR 1.2 Vault</div>
+            <div class="label-sub" id="session-persist-status">Active Session UUID: initializing…</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn primary btn-sm" id="session-har-download-btn" type="button">Download .HAR</button>
+            <button class="btn btn-sm" id="session-export-btn" type="button">Save Snapshot</button>
+            <button class="btn btn-sm" id="session-import-btn" type="button">Load Session / .HAR</button>
+            <button class="btn btn-sm" id="export-all-sessions-zip-btn" type="button">Export All (ZIP)</button>
+            <input type="file" id="session-file-input" accept=".har,.json" style="display:none">
+          </div>
+        </div>
+        <div id="saved-sessions-list" style="display:flex;flex-direction:column;gap:6px;max-height:160px;overflow-y:auto;padding-top:4px"></div>
+      </div>
+      <div class="row">
+        <div class="label">
+          <div class="label-title">Runtime Diagnostics (Web Vitals &amp; Blank-Screen Guard)</div>
+          <div class="label-sub" id="dev-diagnostics-sub">Collecting local performance &amp; error metrics…</div>
+        </div>
+        <button class="btn btn-sm" id="dev-diagnostics-clear" type="button" onclick="if(window.PB&&PB.Diagnostics)PB.Diagnostics.clear()">Reset</button>
+      </div>
+      <div class="row">
+        <div class="label">
+          <div class="label-title">Site Protection &amp; Breakage Report</div>
+          <div class="label-sub">Log broken site details locally (no external telemetry)</div>
+        </div>
+        <div style="display:flex;gap:6px"><button class="btn btn-sm" id="dev-dashboard-btn" type="button" onclick="if(window.PB&&PB.SiteDashboard)PB.SiteDashboard.openDashboard()">Dashboard</button><button class="btn btn-sm" id="dev-breakage-btn" type="button" onclick="if(window.PB&&PB.SiteDashboard)PB.SiteDashboard.openBreakageDialog()">Report</button></div>
+      </div>
+      <div class="row">
+        <div class="label"><div class="label-title">Hide Developer Section</div><div class="label-sub">Tap About Browser 5 times to unlock again</div></div>
+        <button class="btn btn-sm" id="dev-lock-btn" type="button">Hide</button>
+      </div>
+    </div>
+    <div class="section">
+      <h3>About</h3>
+      <div class="row" id="about-browser-row" style="cursor:pointer;user-select:none"><div class="label"><div class="label-title">About Browser</div><div class="label-sub" id="about-browser-sub">Proxy Browser · Version 16.0</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Downloads Manager Page -->
+<div id="downloads-page" class="page">
+  <div class="page-header">
+    <button id="downloads-back" title="Back"><svg><use href="#i-back"/></svg></button>
+    <h2>Downloads</h2>
+    <button class="btn btn-sm" id="downloads-url-btn">+ Download URL</button>
+    <button class="btn btn-sm" id="downloads-web2zip-btn" style="display:none">Save Page as ZIP</button>
+    <button class="btn btn-sm" id="downloads-clear">Clear</button>
+  </div>
+  <div class="page-body" id="downloads-list"></div>
+</div>
+
+<!-- History Page -->
+<div id="history-page" class="page">
+  <div class="page-header">
+    <button id="history-back" title="Back"><svg><use href="#i-back"/></svg></button>
+    <h2>History</h2>
+    <button class="btn btn-sm" id="history-export">Export</button>
+    <button class="btn btn-sm" id="history-import">Import</button>
+    <button class="btn btn-sm" id="history-clear">Clear</button>
+  </div>
+  <div class="page-body" id="history-list"></div>
+  <input type="file" id="history-file" accept=".json,.txt" style="display:none">
+</div>
+
+<!-- Bookmarks Page -->
+<div id="bookmarks-page" class="page">
+  <div class="page-header">
+    <button id="bookmarks-back" title="Back"><svg><use href="#i-back"/></svg></button>
+    <h2>Bookmarks</h2>
+    <button class="btn btn-sm" id="bookmarks-add-cur">Bookmark Tab</button>
+    <button class="btn btn-sm" id="bookmarks-add">Add</button>
+  </div>
+  <div class="page-body" id="bookmarks-list"></div>
+</div>
+
+<!-- Clean Original Moustachauve/cookie-editor Page -->
+<div id="cookies-page" class="page">
+  <div class="page-header">
+    <button id="cookies-back" title="Back"><svg><use href="#i-back"/></svg></button>
+    <h2>Cookie-Editor</h2>
+    <button class="btn primary btn-sm" id="cookies-add">+ Add</button>
+    <button class="btn btn-sm" id="cookies-import">Import</button>
+    <button class="btn btn-sm" id="cookies-export">Export</button>
+    <button class="btn danger btn-sm" id="cookies-clear">Delete All</button>
+  </div>
+  <div class="ce-bar">
+    <input type="text" id="ce-search" placeholder="Search cookies…">
+    <select id="ce-scope">
+      <option value="all">All Sites</option>
+      <option value="tab">Current Site</option>
+    </select>
+  </div>
+  <div class="page-body" id="cookies-list"></div>
+  <input type="file" id="cookies-file" accept=".json,.txt,.cookies" style="display:none">
+</div>
+
+<!-- Cookie-Editor Import / Export Modal -->
+<div id="ce-io-modal" class="overlay" style="align-items:center;justify-content:center;padding:16px">
+  <div class="card" style="max-width:520px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+      <h2 id="ce-io-title" style="margin:0">Import Cookies</h2>
+      <select id="ce-format-select" style="background:var(--surface-2);border:1px solid var(--border);color:var(--text);padding:5px 9px;border-radius:6px;font:12px inherit">
+        <option value="json">JSON</option>
+        <option value="netscape">Netscape</option>
+        <option value="header">Header String</option>
+      </select>
+    </div>
+    <p id="ce-io-desc">Paste cookies in JSON, Netscape, or Header String format.</p>
+    <div class="modal-inputs">
+      <textarea id="ce-io-text" style="width:100%;height:140px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:10px;color:var(--text);font:11.5px/1.4 ui-monospace,Menlo,monospace" placeholder='[{"domain":".google.com","name":"SID","value":"..."}]'></textarea>
+    </div>
+    <div class="row-btns">
+      <button class="btn btn-sm" id="ce-io-file-btn" type="button" style="margin-right:auto">Load File…</button>
+      <button class="btn" id="ce-io-cancel" type="button">Cancel</button>
+      <button class="btn primary" id="ce-io-confirm" type="button">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Custom Connection Node Importer Modal -->
+<div id="proxy-import-modal" class="overlay" style="align-items:center;justify-content:center;padding:16px">
+  <div class="card" style="max-width:540px">
+    <h2>Import Custom Nodes</h2>
+    <p>Paste connection nodes in any format (<code>ip:port</code>, <code>ip:port:user:pass</code>, <code>user:pass@ip:port</code>, <code>socks5://...</code>, <code>http://...</code>, or JSON).</p>
+    <div class="modal-inputs">
+      <div style="display:flex;gap:6px;align-items:center">
+        <span style="font-size:12px;color:var(--text-2)">Default Type:</span>
+        <select id="pi-default-proto" style="background:var(--surface-2);border:1px solid var(--border);color:var(--text);padding:5px 8px;border-radius:6px;font:inherit">
+          <option value="socks5h">SOCKS5</option>
+          <option value="http">HTTP</option>
+          <option value="https">HTTPS</option>
+        </select>
+        <button class="btn btn-sm" id="pi-upload-btn" type="button" style="margin-left:auto">Load File</button>
+        <input type="file" id="pi-file-input" accept=".txt,.json,.csv,.list" style="display:none">
+      </div>
+      <textarea id="pi-textarea" style="width:100%;height:110px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:10px;color:var(--text);font:11.5px/1.4 ui-monospace,Menlo,monospace" placeholder="host:port:user:pass&#10;198.51.100.10:1080"></textarea>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="pi-prog"></div></div>
+    <div id="pi-log" style="font:11px/1.4 ui-monospace,monospace;color:var(--text-2);max-height:80px;overflow-y:auto">Ready.</div>
+    <div class="row-btns">
+      <button class="btn" id="pi-close-btn" type="button">Close</button>
+      <button class="btn primary" id="pi-start-btn" type="button">Verify &amp; Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Google Maps API Key & Interactive Map Location Modal -->
+<div id="location-modal" class="overlay" style="align-items:center;justify-content:center;padding:12px">
+  <div class="card" style="max-width:390px;max-height:80dvh;overflow-y:auto;padding:14px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
+      <h2 style="margin:0;font-size:15px">Set Location</h2>
+      <button type="button" id="loc-header-close-btn" aria-label="Close" style="background:var(--surface-2);border:1px solid var(--border);color:var(--text);width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center">×</button>
+    </div>
+    <p>Search any address or city (keyless geocoding), paste a Google Maps URL or coordinates, or click on the map.</p>
+    <div class="modal-inputs" style="margin-bottom:8px">
+      <div style="display:flex;gap:6px">
+        <input type="text" id="loc-search-input" placeholder="Search address, city, or paste Google Maps URL…" style="flex:1">
+        <button class="btn primary btn-sm" id="loc-search-btn" type="button">Search</button>
+      </div>
+    </div>
+    <div class="osm-map-wrap" id="osm-map-wrap" title="Click anywhere on map to place pin">
+      <div class="osm-tile-layer" id="osm-tile-layer"></div>
+      <iframe id="gmaps-embed-frame" style="display:none;width:100%;height:100%;border:0;pointer-events:auto"></iframe>
+      <div class="osm-pin" id="osm-pin-marker"><svg style="width:28px;height:28px;color:#ea4335;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))"><use href="#i-pin"/></svg></div>
+      <div class="osm-controls" id="osm-zoom-controls">
+        <button type="button" id="osm-zoom-in" title="Zoom In">+</button>
+        <button type="button" id="osm-zoom-out" title="Zoom Out">−</button>
+      </div>
+      <div class="osm-attrib" id="map-attrib-label">Google Maps / OpenStreetMap</div>
+    </div>
+    <div class="ce-form-grid" style="margin-top:8px">
+      <div class="ce-form-row"><label>City / Label</label><input type="text" id="loc-city" value="Melbourne"></div>
+      <div class="ce-form-row"><label>Country Code</label><input type="text" id="loc-cc" value="AU"></div>
+      <div class="ce-form-row"><label>Latitude</label><input type="text" id="loc-lat" value="-37.8136"></div>
+      <div class="ce-form-row"><label>Longitude</label><input type="text" id="loc-lon" value="144.9631"></div>
+      <div class="ce-form-row">
+        <label>Timezone Preset</label>
+        <select id="loc-tz-preset" style="background:var(--surface-2);border:1px solid var(--border);color:var(--text);padding:6px 8px;border-radius:6px;font:12px inherit">
+          <option value="">Custom Timezone…</option>
+          <option value="Australia/Adelaide">Australia/Adelaide (ACST/ACDT)</option>
+          <option value="Australia/Melbourne">Australia/Melbourne (AEST/AEDT)</option>
+          <option value="Australia/Sydney">Australia/Sydney (AEST/AEDT)</option>
+          <option value="Australia/Perth">Australia/Perth (AWST)</option>
+          <option value="America/New_York">America/New_York (EST/EDT)</option>
+          <option value="America/Chicago">America/Chicago (CST/CDT)</option>
+          <option value="America/Denver">America/Denver (MST/MDT)</option>
+          <option value="America/Los_Angeles">America/Los_Angeles (PST/PDT)</option>
+          <option value="Europe/London">Europe/London (GMT/BST)</option>
+          <option value="Europe/Paris">Europe/Paris (CET/CEST)</option>
+          <option value="Europe/Berlin">Europe/Berlin (CET/CEST)</option>
+          <option value="Europe/Amsterdam">Europe/Amsterdam (CET/CEST)</option>
+          <option value="Asia/Tokyo">Asia/Tokyo (JST)</option>
+          <option value="Asia/Singapore">Asia/Singapore (SGT)</option>
+          <option value="Asia/Hong_Kong">Asia/Hong_Kong (HKT)</option>
+          <option value="Asia/Dubai">Asia/Dubai (GST)</option>
+          <option value="Pacific/Auckland">Pacific/Auckland (NZST)</option>
+          <option value="UTC">UTC</option>
+        </select>
+      </div>
+      <div class="ce-form-row"><label>Timezone (IANA)</label><input type="text" id="loc-tz" value="Australia/Melbourne"></div>
+      <div class="ce-form-row"><label>Locale</label><input type="text" id="loc-locale" value="en-AU"></div>
+      <div class="ce-form-row">
+        <label>Fingerprint OS / UA</label>
+        <select id="fp-ua-preset" style="background:var(--surface-2);border:1px solid var(--border);color:var(--text);padding:6px 8px;border-radius:6px;font:12px inherit">
+          <option value="native">Native Device Browser (Default)</option>
+          <option value="chrome-desktop">Windows 11 · Chrome 131 Desktop</option>
+          <option value="edge-desktop">Windows 11 · Edge 131 Desktop</option>
+          <option value="firefox-desktop">Windows 11 · Firefox 132 Desktop</option>
+          <option value="chrome-mac">macOS Sonoma · Chrome 131</option>
+          <option value="safari-desktop">macOS Sequoia · Safari 18.1</option>
+          <option value="firefox-mac">macOS Sonoma · Firefox 132</option>
+          <option value="chrome-linux">Linux x86_64 · Chrome 131</option>
+          <option value="firefox-linux">Ubuntu Linux · Firefox 132</option>
+          <option value="chrome-android">Android 15 · Pixel 9 Pro Chrome</option>
+          <option value="chrome-samsung">Android 15 · Galaxy S24 Ultra</option>
+          <option value="firefox-android">Android 15 · Firefox 132 Mobile</option>
+          <option value="safari-ios">iOS 18.1 · iPhone 16 Pro Max Safari</option>
+          <option value="chrome-ios">iOS 18.1 · iPhone 16 Chrome</option>
+          <option value="safari-ipad">iPadOS 18.1 · iPad Pro M4 Safari</option>
+        </select>
+      </div>
+      <div class="ce-form-row">
+        <label>CPU Cores &amp; RAM</label>
+        <div style="display:flex;gap:4px">
+          <select id="fp-cores" style="flex:1;background:var(--surface-2);border:1px solid var(--border);color:var(--text);padding:6px 4px;border-radius:6px;font:12px inherit">
+            <option value="0">Native Cores</option>
+            <option value="4">4 Cores</option>
+            <option value="8">8 Cores</option>
+            <option value="12">12 Cores</option>
+            <option value="16">16 Cores</option>
+          </select>
+          <select id="fp-memory" style="flex:1;background:var(--surface-2);border:1px solid var(--border);color:var(--text);padding:6px 4px;border-radius:6px;font:12px inherit">
+            <option value="0">Native RAM</option>
+            <option value="4">4 GB</option>
+            <option value="8">8 GB</option>
+            <option value="16">16 GB</option>
+            <option value="32">32 GB</option>
+          </select>
+        </div>
+      </div>
+      <div class="ce-form-row">
+        <label>Screen &amp; WebRTC</label>
+        <div style="display:flex;gap:4px">
+          <select id="fp-screen" style="flex:1;background:var(--surface-2);border:1px solid var(--border);color:var(--text);padding:6px 4px;border-radius:6px;font:12px inherit">
+            <option value="native">Native Screen</option>
+            <option value="1920x1080">1920×1080</option>
+            <option value="2560x1440">2560×1440</option>
+            <option value="1440x900">1440×900</option>
+            <option value="412x915">412×915</option>
+          </select>
+          <select id="fp-webrtc" style="flex:1;background:var(--surface-2);border:1px solid var(--border);color:var(--text);padding:6px 4px;border-radius:6px;font:12px inherit">
+            <option value="public-stun">WebRTC Safe STUN</option>
+            <option value="proxy-only">WebRTC Relay Only</option>
+            <option value="disabled">WebRTC Disabled</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;margin-bottom:6px;flex-wrap:wrap">
+      <div id="loc-status-msg" style="font-size:11.5px;color:var(--accent)">Location: Australia · Melbourne</div>
+      <button class="btn btn-sm" id="loc-check-ip-btn" type="button">Check IP &amp; Fingerprint</button>
+    </div>
+    <div id="loc-ip-check-box" style="display:none;font:11px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin-bottom:8px;color:var(--text)"></div>
+    <div class="row-btns">
+      <button class="btn btn-sm" id="loc-follow-proxy-btn" type="button" style="margin-right:auto">Reset</button>
+      <button class="btn" id="loc-close-btn" type="button">Close</button>
+      <button class="btn primary" id="loc-apply-btn" type="button">Apply Location</button>
+    </div>
+  </div>
+</div>
+
+<!-- Find Bar -->
+<div id="findbar">
+  <input id="find-input" type="text" placeholder="Find in page" autocomplete="off">
+  <span id="find-info"></span>
+  <button id="find-prev" title="Previous"><svg><use href="#i-up"/></svg></button>
+  <button id="find-next" title="Next"><svg><use href="#i-down"/></svg></button>
+  <button id="find-close" title="Close"><svg><use href="#i-close"/></svg></button>
+</div>
+
+<!-- Notice / Error Overlay -->
+<div id="overlay" class="overlay">
+  <div class="card">
+    <h2 id="overlay-title">Error</h2>
+    <p id="overlay-msg"></p>
+    <div class="row-btns">
+      <button class="btn" id="overlay-retry">Retry</button>
+      <button class="btn" id="overlay-ok">OK</button>
+    </div>
+  </div>
+</div>
+
+<!-- Generic Input Dialog -->
+<div id="dialog-overlay" class="overlay">
+  <div class="card">
+    <h2 id="dialog-title">Input</h2>
+    <p id="dialog-msg"></p>
+    <div class="modal-inputs" id="dialog-inputs"></div>
+    <div class="row-btns">
+      <button class="btn" id="dialog-cancel">Cancel</button>
+      <button class="btn primary" id="dialog-ok">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Save Page as ZIP / HTML Modal -->
+<div id="web2zip-modal" class="overlay">
+  <div class="card">
+    <h2>Save Page Offline</h2>
+    <p id="web2zip-status">Bundle the page's HTML, CSS, scripts, and images into an offline <code>.zip</code> archive or standalone <code>.html</code> file.</p>
+    <div class="modal-inputs">
+      <input type="text" id="web2zip-url-input" placeholder="https://example.com">
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="web2zip-prog"></div></div>
+    <div id="web2zip-log" style="font-size:11px;color:var(--text-2);max-height:90px;overflow-y:auto;font-family:ui-monospace,monospace;">Ready.</div>
+    <div class="row-btns">
+      <button class="btn" id="web2zip-close">Close</button>
+      <button class="btn" id="web2zip-singlehtml">Save .HTML</button>
+      <button class="btn primary" id="web2zip-start">Save .ZIP</button>
+    </div>
+  </div>
+</div>
+
+<!-- Media Control Modal -->
+<div id="media-modal" class="overlay">
+  <div class="card" style="max-width:580px">
+    <h2>Media Player</h2>
+    <p>Stream or download video/audio detected on the active tab or from a direct URL (MP4, WebM, HLS <code>.m3u8</code>, YouTube, Vimeo).</p>
+    <div class="cinema-video-wrap" id="cinema-container">
+      <video id="cinema-video" controls playsinline></video>
+    </div>
+    <div class="modal-inputs" style="flex-direction:row;gap:6px">
+      <input type="text" id="media-url-input" placeholder="Paste video or stream URL…" style="flex:1">
+      <button class="btn primary btn-sm" id="media-play-btn">Play</button>
+      <button class="btn btn-sm" id="media-dl-btn">Save</button>
+    </div>
+    <div style="font-size:11.5px;font-weight:600;color:var(--text-2);margin-top:4px">Detected on tab (<span id="detected-media-count">0</span>)</div>
+    <div class="detected-media-list" id="detected-media-list">
+      <div style="padding:12px;text-align:center;color:var(--text-2);font-size:11.5px">No media streams detected on this tab.</div>
+    </div>
+    <div class="row-btns">
+      <button class="btn btn-sm" id="media-pip-btn">Picture-in-Picture</button>
+      <button class="btn primary btn-sm" id="media-close-btn">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Command Palette (Ctrl+K / Cmd+K) -->
+<div id="cmd-palette" role="dialog" aria-label="Command Palette">
+  <div class="cp-box">
+    <input type="text" id="cp-input" class="cp-input" placeholder="Search tabs, bookmarks, history, or commands… (Esc to close)" autocomplete="off">
+    <div id="cp-list" class="cp-list"></div>
+  </div>
+</div>
+
+
+
+
+  <script src="./js/core/config-and-dom.js"></script>
+  <script src="./js/core/wasm-db.js"></script>
+  <script src="./js/core/state.js"></script>
+  <script src="./js/proxy/worker-transport.js"></script>
+  <script src="./js/proxy/proxy-nodes.js"></script>
+  <script src="./js/proxy/scramjet-rewriter.js"></script>
+  <script src="./js/browser/downloads-web2zip.js"></script>
+  <script src="./js/browser/media-sniffer.js"></script>
+  <script src="./js/browser/pwa-webview.js"></script>
+  <script src="./js/core/pb-registry.js"></script>
+  <script src="./js/modules/crypto.js"></script>
+  <script src="./js/modules/fingerprint.js"></script>
+  <script src="./js/modules/profiles.js"></script>
+  <script src="./js/modules/virtual-auth.js"></script>
+  <script src="./js/modules/gecko-components.js"></script>
+  <script src="./js/modules/webgpu.js"></script>
+  <script src="./js/modules/userscripts.js"></script>
+  <script src="./js/modules/lazy-libs.js"></script>
+  <script src="./js/modules/scramjet-sw.js"></script>
+  <script src="./js/modules/wisp-auto.js"></script>
+  <script src="./js/modules/auto-archive.js"></script>
+  <script src="./js/modules/s3-sessions.js"></script>
+  <script src="./js/modules/capacitor-bridge.js"></script>
+  <script src="./js/modules/android-bridge.js"></script>
+  <script src="./js/modules/rum-diagnostics.js"></script>
+  <script src="./js/modules/sync.js"></script>
+  <script src="./js/modules/split-view.js"></script>
+  <script src="./js/modules/palette.js"></script>
+  <script src="./js/browser/tabs.js"></script>
+  <script src="./js/ui/settings-and-menus.js"></script>
+  <script src="./js/ui/cookie-editor.js"></script>
+  <script src="./js/proxy/nav-injector.js"></script>
+  <script src="./js/browser/message-bus.js"></script>
+  <script src="./js/proxy/proxy-importer.js"></script>
+  <script src="./js/ui/location-studio.js"></script>
+  <script src="./js/browser/form-auth.js"></script>
+  <script src="./js/browser/deep-search.js"></script>
+  <script src="./js/browser/har-vault.js"></script>
+  <script src="./js/proxy/worker-pool.js"></script>
+  <script src="./js/browser/cache-eruda.js"></script>
+  <script src="./js/browser/pwa-android.js"></script>
+  <script src="./js/browser/self-healing.js"></script>
+  <script src="./js/modules/js-sandbox.js"></script>
+  <script src="./js/modules/urnetwork.js"></script>
+  <script src="./js/modules/popup-manager.js"></script>
+  <script src="./js/modules/ask-gemini.js"></script>
+  <script src="./js/modules/page-tools.js"></script>
+  <script src="./js/modules/platform-bridge.js"></script>
+  <script src="./js/modules/intl-polyfill.js"></script>
+  <script src="./js/modules/private-player.js"></script>
+  <script src="./js/modules/site-dashboard.js"></script>
+  <script src="./js/modules/webauthn-bridge.js"></script>
+  <script src="./js/boot.js"></script>
+
+</body>
+</html>

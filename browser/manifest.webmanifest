@@ -1,0 +1,55 @@
+{
+  "id": "./",
+  "name": "Proxy Browser",
+  "short_name": "Proxy Browser",
+  "description": "Fast in-browser web proxy powered by Scramjet Service Worker and BareMux Epoxy over Wisp.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#202124",
+  "theme_color": "#202124",
+  "categories": [
+    "utilities",
+    "productivity",
+    "navigation"
+  ],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "96x96",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "New Tab",
+      "short_name": "New Tab",
+      "url": "./?action=new-tab"
+    },
+    {
+      "name": "Export Session HAR",
+      "short_name": "Export HAR",
+      "url": "./?action=export-har"
+    }
+  ]
+}
