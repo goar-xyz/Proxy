@@ -75,12 +75,13 @@ function render() {
   $("cnt").textContent = v.length.toLocaleString() + " live";
   const slice = v.slice(0, shown);
   $("rows").innerHTML = slice.map(p => {
-    const uri = p.uri || (p.protocol || 'http') + '://' + p.ip + ':' + p.port;
+    const dsn = p.dsn || (p.uri ? p.uri.split('://').pop() : '');
+    const uri = p.uri || ((p.proto || 'http') + '://' + dsn);
     const cc = p.countryCode || '';
     const country = p.country || p.city || '';
     const ms = p.latencyMs || '';
     return `<div class="card" data-c="${uri}"><div class="fl">${flag(cc)}</div>
-      <div class="mid"><div class="ad">${p.ip}:${p.port}</div><div class="sub">${country || 'Unknown'}</div></div>
+      <div class="mid"><div class="ad">${dsn}</div><div class="sub">${country || 'Unknown'}</div></div>
       <div class="rt"><span class="tag">${p.protocol || p.proto || ''}</span>${ms ? `<span class="ms">${ms} ms</span>` : ''}</div></div>`;
   }).join('');
   $("empty").style.display = v.length ? "none" : "block";
@@ -225,7 +226,7 @@ $("fc").onchange = render;
 $("rf").onclick = load;
 $("chk").onclick = openCheck;
 $("rows").onclick = e => { const c = e.target.closest(".card"); if (c) { navigator.clipboard.writeText(c.dataset.c).catch(()=>{}); toast("Copied"); } };
-$("ex").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([view().map(p => (p.protocol||'http')+"://"+p.ip+":"+p.port).join("\\n")])); a.download = "goarxyz.txt"; a.click(); };
+$("ex").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([view().map(p => p.uri || ((p.proto||'http')+"://"+(p.dsn||''))).join("\\n")])); a.download = "goarxyz.txt"; a.click(); };
 $("modalBg").onclick = e => { if (e.target === $("modalBg")) $("modalBg").classList.remove("on"); };
 
 load();
