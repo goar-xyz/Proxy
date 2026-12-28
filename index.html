@@ -2,14 +2,14 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#000">
-<title>Proxy · Live GeoLite2 Feed</title>
+<meta name="theme-color" content="#000000">
+<title>goarxyz</title>
 <style>
-:root{--bg:#000;--s:#0c0c0c;--b:#1f1f1f;--t:#fff;--d:#8a8a8a;--r:16px;--acc:#fff}
+:root{--bg:#000;--s:#0c0c0c;--b:#1f1f1f;--t:#fff;--d:#8a8a8a;--r:16px}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{background:var(--bg)}
-body{color:var(--t);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;max-width:720px;margin:auto;padding:0 16px calc(32px + env(safe-area-inset-bottom));min-height:100vh}
-header{position:sticky;top:0;z-index:20;background:rgba(0,0,0,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:calc(14px + env(safe-area-inset-top)) 0 12px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+body{color:var(--t);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;max-width:720px;margin:auto;padding:0 16px calc(32px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:rgba(0,0,0,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:calc(14px + env(safe-area-inset-top)) 0 12px;display:flex;justify-content:space-between;align-items:center}
 h1{font-size:26px;font-weight:800;letter-spacing:-1.2px}h1 span{color:var(--d)}
 .live{font-size:13px;font-weight:600;border:1px solid var(--b);background:var(--s);padding:6px 12px;border-radius:99px;display:flex;align-items:center;gap:7px}
 .live i{width:7px;height:7px;border-radius:50%;background:var(--t);display:block}
@@ -23,8 +23,8 @@ h1{font-size:26px;font-weight:800;letter-spacing:-1.2px}h1 span{color:var(--d)}
 .seg{display:flex;background:var(--s);border:1px solid var(--b);border-radius:12px;padding:3px;margin-bottom:10px}
 .seg button{flex:1;border:0;background:none;color:var(--d);font:inherit;font-size:13px;font-weight:600;padding:9px 0;border-radius:9px;cursor:pointer}
 .seg button.on{background:var(--t);color:var(--bg)}
-.bar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
-select,input[type=search]{flex:1;min-width:120px;appearance:none;-webkit-appearance:none;background:var(--s);color:var(--t);border:1px solid var(--b);border-radius:12px;padding:11px 14px;font:inherit;font-size:14px}
+.bar{display:flex;gap:8px;margin-bottom:14px}
+select{flex:1;min-width:0;appearance:none;-webkit-appearance:none;background:var(--s) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%238a8a8a' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center;color:var(--t);border:1px solid var(--b);border-radius:12px;padding:11px 36px 11px 14px;font:inherit;font-size:14px}
 .btn{border:1px solid var(--b);background:var(--s);color:var(--t);font:inherit;font-size:14px;font-weight:600;padding:11px 16px;border-radius:12px;cursor:pointer}
 .btn.pri{background:var(--t);color:var(--bg);border-color:var(--t)}
 .btn:active{transform:scale(.97)}.btn:disabled{opacity:.45}
@@ -33,7 +33,7 @@ select,input[type=search]{flex:1;min-width:120px;appearance:none;-webkit-appeara
 .card:active{background:#151515}
 .fl{font-size:24px;width:34px;text-align:center;flex:none}
 .mid{flex:1;min-width:0}
-.ad{font:600 15px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:-.3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ad{font:600 15px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:-.3px;overflow:hidden;text-overflow:ellipsis}
 .sub{color:var(--d);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rt{text-align:right;flex:none}
 .tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;border:1px solid #333;padding:2px 8px;border-radius:99px}
@@ -41,7 +41,6 @@ select,input[type=search]{flex:1;min-width:120px;appearance:none;-webkit-appeara
 .empty{text-align:center;color:var(--d);padding:48px 0}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--t);color:var(--bg);font-weight:600;font-size:13px;padding:10px 18px;border-radius:99px;opacity:0;transition:.25s;pointer-events:none}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-/* keep modal and detail styles minimal */
 .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:40;display:none;align-items:flex-end;justify-content:center}
 .modal-bg.on{display:flex}
 .modal{background:var(--s);border:1px solid var(--b);border-radius:20px 20px 0 0;width:100%;max-width:720px;max-height:86vh;overflow:auto;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
@@ -50,765 +49,185 @@ select,input[type=search]{flex:1;min-width:120px;appearance:none;-webkit-appeara
 .row-btns{display:flex;gap:8px;align-items:center;margin:8px 0}
 .status-msg{font-size:13px;margin:8px 0;display:none}
 .status-msg.ok{color:#fff}.status-msg.err{color:#ff6b6b}
-.note-line{font-size:12px;color:var(--d);margin-top:8px}
-</style>
-</head>
-<body>
-
+</style></head><body>
 <header><h1>goar<span>xyz</span></h1><div class="live" id="live"><i></i><span id="cnt">0 live</span></div></header>
-<div class="prog" id="prog"><div class="row"><span id="ptxt">Ready</span><span id="ppct">0%</span></div><div class="track"><div class="fill" id="fill"></div></div></div>
-
-<div class="filters">
-  <select id="fc" aria-label="Country"><option value="">All countries</option></select>
-  <select id="fp" aria-label="Type"><option value="">All types</option></select>
-  <select id="fs" aria-label="Status"><option value="">All status</option></select>
-</div>
-
-<div class="search-wrap" id="searchWrap">
-  <svg class="s-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-  <input class="inp" id="fq" type="search" placeholder="Search ASN, ISP, city, region, timezone, exit IP…" autocomplete="off" spellcheck="false">
-  <span class="search-kbd">/</span>
-  <button type="button" class="search-clr" id="fqClr" aria-label="Clear search">&times;</button>
-</div>
-
-<div class="toolbar">
-  <div class="tb-left">
-    <span id="shownTxt">Loading feed…</span>
-    <button type="button" class="clr-all" id="clrAll" style="display:none">Reset filters</button>
-  </div>
-  <select id="sortSel" class="sort-sel" aria-label="Sort">
-    <option value="rank">Best first</option>
-    <option value="fast">Fastest</option>
-    <option value="cc">Country A–Z</option>
-  </select>
-</div>
-
-<div class="list" id="rows">
-  <div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>
-</div>
-<div class="more" id="moreWrap" style="display:none"><button type="button" class="btn" id="btnMore">Load more</button></div>
-<div class="empty" id="empty" style="display:none"></div>
-
-<footer class="site-foot">
-  <div class="foot-links">
-    <button type="button" class="foot-btn" id="btnApi">API</button>
-    <button type="button" class="foot-btn" id="btnStats">Stats</button>
-    <button type="button" class="foot-btn" data-modal="docs">Docs</button>
-    <button type="button" class="foot-btn" data-modal="disclaimer">Disclaimer</button>
-    <button type="button" class="foot-btn" data-modal="privacy">Privacy</button>
-    <button type="button" class="foot-btn" data-modal="terms">Terms</button>
-    <a href="https://github.com/goar-xyz/Proxy" target="_blank" rel="noopener">GitHub</a>
-  </div>
-  <p class="foot-note" id="footMeta">Free public proxies · Updated hourly · GeoLite2 City, Country &amp; ASN · Unique exit IPs</p>
-</footer>
-
-<div class="modal" id="modal" hidden>
-  <div class="modal-card">
-    <button type="button" class="modal-x" id="modalClose" aria-label="Close">&times;</button>
-    <div id="modalBody"></div>
-  </div>
-</div>
-
-<div class="modal" id="termsGate" hidden style="z-index:70">
-  <div class="modal-card" style="max-width:420px;text-align:center;padding:26px 22px 22px">
-    <h3 style="padding-right:0;margin-bottom:8px">Terms &amp; Conditions</h3>
-    <p style="margin-bottom:16px">Do you agree to the <a href="#" id="gateTermsLink">Terms and Conditions</a> of using this site?</p>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-      <button type="button" class="btn" id="gateDecline">Decline</button>
-      <button type="button" class="btn pri" id="gateAgree">Agree</button>
-    </div>
-  </div>
-</div>
-
+<div class="prog" id="prog"><div class="row"><span id="ptxt">Loading</span><span id="ppct">0%</span></div><div class="track"><div class="fill" id="fill"></div></div></div>
+<div class="seg" id="seg"><button class="on" data-p="">All</button><button data-p="http">HTTP</button><button data-p="socks4">SOCKS4</button><button data-p="socks5">SOCKS5</button></div>
+<div class="bar"><select id="fc" aria-label="Country"><option value="">All countries</option></select><button class="btn pri" id="rf">Refresh</button><button class="btn" id="chk">Check</button><button class="btn" id="ex">Export</button></div>
+<div class="list" id="rows"></div>
+<div class="empty" id="empty">Loading live proxies…</div>
 <div class="toast" id="toast">Copied</div>
+<div class="modal-bg" id="modalBg"><div class="modal" id="modal"></div></div>
 
 <script>
-(function () {
-  'use strict';
+const CDN = 'https://cdn.jsdelivr.net/gh/goar-xyz/Proxy@main';
+const $ = id => document.getElementById(id);
+let all = [], fProto = '', shown = 200;
+const flag = cc => cc ? String.fromCodePoint(...[...cc.toUpperCase()].map(c => 127397 + c.charCodeAt(0))) : '🌐';
+const prog = (pct, txt) => { $("prog").classList.add("show"); $("fill").style.width = pct + "%"; $("ppct").textContent = Math.round(pct) + "%"; if (txt) $("ptxt").textContent = txt; };
+const toast = t => { const e = $("toast"); e.textContent = t; e.classList.add("show"); setTimeout(() => e.classList.remove("show"), 1100); };
 
-  const REPO = 'goar-xyz/Proxy';
-  const BRANCH = 'main';
-  const WORKFLOW_FILE = 'daily-proxy-sync.yml';
-  // Optional external forwarder that POSTs to the repository_dispatch endpoint.
-  // Leave empty to use the built-in clean + copy + Actions path.
-  const WEBHOOK_URL = '';
-  // Client-side checker (libcurl.js workers + Wisp)
-  const LIBCURL = "https://cdn.jsdelivr.net/npm/libcurl.js@0.7/libcurl_full.js";
-  const LIBCURL_M = LIBCURL.replace(/\.js$/, ".mjs");
-  const WISP = [new URLSearchParams(location.search).get("wisp"), "wss://wisp.mercurywork.shop/"].filter(Boolean);
-  const CHECK_URL = "http://httpbin.org/ip";
-  const GEOIP = "https://get.geojs.io/v1/ip/country/";
-  const WORKERS = 3, PER = 20, CHECK_TIMEOUT = 7000;
-
-  function workerMain() {
-    let L; const SCHEME = { http: "http", socks4: "socks4a", socks5: "socks5h" }, cache = new Map();
-    const to = (p, ms) => Promise.race([p, new Promise((_, j) => setTimeout(() => j(0), ms))]);
-    const direct = async (u, ms = 9000) => (await to(L.fetch(u), ms)).json();
-    async function probe(m, proto) {
-      const ac = new AbortController(), tm = setTimeout(() => ac.abort(), m.ms); let s;
-      try {
-        s = new L.HTTPSession({ proxy: SCHEME[proto] + "://" + m.ip + ":" + m.port });
-        const j = await (await s.fetch(m.url, { signal: ac.signal })).json();
-        const ips = typeof j.origin === "string" ? j.origin.match(/\d{1,3}(?:\.\d{1,3}){3}/g) : null;
-        return ips ? ips[ips.length - 1] : null;
-      } catch { return null; } finally { clearTimeout(tm); try { s && s.close(); } catch {} }
-    }
-    async function country(ip) {
-      if (cache.has(ip)) return cache.get(ip);
-      let c = null;
-      try { const j = await direct(GEOIP + ip + ".json"); if (j.country && j.country.length === 2) c = { cc: j.country, name: j.name || j.country }; } catch {}
-      if (!c) try { const j = await direct("http://ip-api.com/json/" + ip + "?fields=status,country,countryCode"); if (j.status === "success") c = { cc: j.countryCode, name: j.country }; } catch {}
-      if (c) cache.set(ip, c);
-      return c;
-    }
-    self.onmessage = async e => {
-      const m = e.data;
-      if (m.t === "init") {
-        try { importScripts(m.lib); L = self.libcurl; if (!L) throw new Error("libcurl global missing"); await L.load_wasm(); }
-        catch (e1) {
-          try { ({ libcurl: L } = await import(m.libm)); await L.load_wasm(); }
-          catch (e2) { return postMessage({ t: "ready", ok: false, why: "load: " + ((e1 && e1.message) || e1) }); }
-        }
-        let tried = "";
-        for (const w of m.wisp) {
-          try {
-            L.set_websocket(w);
-            await Promise.any(m.probes.map(u => to(L.fetch(u), 12000).then(r => { if (!r || typeof r.status !== "number") throw 0; })));
-            return postMessage({ t: "ready", ok: true, wisp: w });
-          } catch { tried += " " + w; }
-        }
-        postMessage({ t: "ready", ok: false, why: "wisp:" + tried });
-      } else if (m.t === "chk") {
-        const t0 = performance.now(); let r = null;
-        for (const pr of m.protos) {
-          const exit = await probe(m, pr);
-          if (!exit) continue;
-          const ms = Math.round(performance.now() - t0), c = await country(exit);
-          r = { ip: m.ip, port: m.port, proto: pr, exit, cc: c ? c.cc : "", country: c ? c.name : "", ms };
-          break;
-        }
-        postMessage({ t: "res", id: m.id, r });
-      }
-    };
+function view() {
+  return all.filter(p => (!fProto || (p.protocol || p.proto) === fProto) && (!$("fc").value || p.countryCode === $("fc").value));
+}
+function render() {
+  const v = view();
+  $("cnt").textContent = v.length.toLocaleString() + " live";
+  const slice = v.slice(0, shown);
+  $("rows").innerHTML = slice.map(p => {
+    const uri = p.uri || (p.protocol || 'http') + '://' + p.ip + ':' + p.port;
+    const cc = p.countryCode || '';
+    const country = p.country || p.city || '';
+    const ms = p.latencyMs || '';
+    return `<div class="card" data-c="${uri}"><div class="fl">${flag(cc)}</div>
+      <div class="mid"><div class="ad">${p.ip}:${p.port}</div><div class="sub">${country || 'Unknown'}</div></div>
+      <div class="rt"><span class="tag">${p.protocol || p.proto || ''}</span>${ms ? `<span class="ms">${ms} ms</span>` : ''}</div></div>`;
+  }).join('');
+  $("empty").style.display = v.length ? "none" : "block";
+  $("empty").textContent = all.length ? "No proxies match" : "Could not load feed";
+}
+async function load() {
+  prog(10, "Loading feed");
+  try {
+    const r = await fetch(CDN + "/data/live/live.json", { cache: "no-store" });
+    all = await r.json();
+    const names = {};
+    all.forEach(p => { if (p.countryCode) names[p.countryCode] = p.country || p.countryCode; });
+    const ccs = Object.keys(names).sort((a,b) => (names[a]||a).localeCompare(names[b]||b));
+    $("fc").innerHTML = '<option value="">All countries</option>' + ccs.map(c => `<option value="${c}">${flag(c)} ${names[c]}</option>`).join("");
+    prog(100, "Done · " + all.length + " live");
+    setTimeout(() => $("prog").classList.remove("show"), 1500);
+  } catch (e) {
+    prog(0, "Load failed");
+    all = [];
   }
+  render();
+}
 
-  let chkPool = [], chkJid = 0; const chkPending = new Map();
-  function chkCall(w, msg, ms) {
-    return new Promise(res => {
-      const id = ++chkJid, t = setTimeout(() => { chkPending.delete(id); res(null); }, ms);
-      chkPending.set(id, m => { clearTimeout(t); res(m); });
-      w.postMessage({ ...msg, id });
-    });
-  }
-  function initChkWorker(url, wisp) {
-    return new Promise(res => {
-      let w; const t = setTimeout(() => res({ ok: false }), 40000);
-      try { w = new Worker(url); } catch { clearTimeout(t); return res({ ok: false }); }
-      w.ok = false; chkPool.push(w);
-      w.onmessage = e => { const m = e.data; if (m.t === "ready") { w.ok = m.ok; clearTimeout(t); res(m); } else { const f = chkPending.get(m.id); if (f) { chkPending.delete(m.id); f(m); } } };
-      w.postMessage({ t: "init", lib: LIBCURL, libm: LIBCURL_M, wisp, probes: [CHECK_URL, "http://example.com/"] });
-    });
-  }
-  async function ensureChkPool() {
-    if (chkPool.some(w => w.ok)) return true;
-    chkPool.forEach(w => { try { w.terminate(); } catch {} }); chkPool = [];
-    const url = URL.createObjectURL(new Blob(["(" + workerMain + ")()"], { type: "text/javascript" }));
-    const first = await initChkWorker(url, WISP);
-    if (!first.ok) return false;
-    await Promise.all(Array.from({ length: WORKERS - 1 }, () => initChkWorker(url, [first.wisp || WISP[0]])));
-    return chkPool.some(w => w.ok);
-  }
-
-  const TERMS_COOKIE = 'proxy_terms_accepted';
-  const CDN_BASE = 'https://cdn.jsdelivr.net/gh/' + REPO + '@' + BRANCH;
-  const RAW_BASE = 'https://raw.githubusercontent.com/' + REPO + '/' + BRANCH;
-  const GLOBE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>';
-  const IP_PORT_RE = /\b(\d{1,3}(?:\.\d{1,3}){3}):(\d{1,5})\b/;
-
-  const PROTOS = [
-    { v: 'http', label: 'HTTP' },
-    { v: 'socks4', label: 'SOCKS4' },
-    { v: 'socks5', label: 'SOCKS5' }
-  ];
-  const STATUSES = [
-    { v: 'residential', label: 'Residential' },
-    { v: 'mobile', label: 'Mobile' },
-    { v: 'corporate', label: 'Corporate' },
-    { v: 'elite', label: 'Elite' }
-  ];
-
-  const API_ENDPOINTS = [
-    { id: 'all', path: '/data/live/all.txt', desc: 'All live unique-exit proxies (protocol://ip:port).' },
-    { id: 'plain', path: '/data/live/plain.txt', desc: 'All live unique-exit proxies (ip:port only).' },
-    { id: 'elite', path: '/data/live/elite.txt', desc: 'Elite anonymity proxies only (zero leaked headers).' },
-    { id: 'fastest', path: '/data/live/fastest.txt', desc: 'Top 100 lowest-latency live proxies.' },
-    { id: 'livejson', path: '/data/live/live.json', desc: 'Full JSON array enriched with GeoLite2 City, Country & ASN.' },
-    { id: 'statsjson', path: '/data/live/stats.json', desc: 'Hourly network stats, top countries, cities, and ASNs.' },
-    { id: 'asntop', path: '/data/asn/top.json', desc: 'Top 100 ASNs ranked by live unique exit count.' },
-    { id: 'type', path: '/data/type/{type}.txt', desc: 'Filtered by protocol or IP class.', pick: [{ k: 'type', opts: ['http', 'socks4', 'socks5', 'residential', 'mobile', 'corporate'] }] },
-    { id: 'country', path: '/data/country/{cc}.txt', desc: 'All live protocols for one country.', pick: [{ k: 'cc', opts: ['US', 'DE', 'CA', 'GB', 'FR', 'NL', 'AU', 'SG', 'JP', 'BR', 'IN'] }] },
-    { id: 'cproto', path: '/data/country/{protocol}/{cc}.txt', desc: 'Specific protocol and country.', pick: [{ k: 'protocol', opts: ['http', 'socks4', 'socks5'] }, { k: 'cc', opts: ['US', 'DE', 'CA', 'GB', 'FR', 'NL', 'AU', 'SG', 'JP', 'BR', 'IN'] }] }
-  ];
-
-  const $ = id => document.getElementById(id);
-  let allProxies = [], statsData = null;
-  let fCountry = '', fProto = '', fStatus = '', fQuery = '', fSort = 'rank', visibleLimit = 150;
-  let apiBase = CDN_BASE;
-  const apiParams = { type: 'residential', cc: 'US', protocol: 'http' };
-
-  function esc(s) {
-    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-  }
-  function flagText(cc) {
-    if (!cc || cc.length !== 2) return '';
-    const u = cc.toUpperCase();
-    return /^[A-Z]{2}$/.test(u) ? String.fromCodePoint(127397 + u.charCodeAt(0), 127397 + u.charCodeAt(1)) : '';
-  }
-  function flagHtml(cc) { return flagText(cc) || GLOBE_SVG; }
-  function toast(t) {
-    const e = $('toast');
-    e.textContent = t;
-    e.classList.add('show');
-    setTimeout(() => e.classList.remove('show'), 1200);
-  }
-  function copyText(txt, label) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(txt).then(() => toast(label || 'Copied')).catch(() => fallbackCopy(txt, label));
-    } else fallbackCopy(txt, label);
-  }
-  function fallbackCopy(txt, label) {
-    const ta = document.createElement('textarea');
-    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); toast(label || 'Copied'); } catch { toast('Copy failed'); }
-    document.body.removeChild(ta);
-  }
-  function relTime(iso) {
-    if (!iso) return 'Hourly · GeoLite2';
-    const sec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
-    if (isNaN(sec)) return 'Hourly · GeoLite2';
-    if (sec < 60) return 'Synced just now';
-    if (sec < 3600) return 'Synced ' + Math.floor(sec / 60) + 'm ago';
-    if (sec < 86400) return 'Synced ' + Math.floor(sec / 3600) + 'h ago';
-    return 'Synced ' + Math.floor(sec / 86400) + 'd ago';
-  }
-  function fmtTime(iso) {
-    if (!iso) return '—';
-    const d = new Date(iso);
-    return isNaN(d.getTime()) ? iso : d.toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
-  }
-
-  async function fetchJson(relPath) {
-    const urls = [RAW_BASE + relPath + '?t=' + Date.now(), CDN_BASE + relPath];
-    if (location.hostname.includes('goar-xyz')) urls.unshift('.' + relPath + '?t=' + Date.now());
-    for (const u of urls) {
-      try {
-        const r = await fetch(u, { cache: 'no-store' });
-        if (r.ok) return await r.json();
-      } catch {}
-    }
-    throw new Error('Failed ' + relPath);
-  }
-
-  function normRecord(r) {
-    const protos = Array.isArray(r.protocols) && r.protocols.length
-      ? r.protocols.map(x => String(x).toLowerCase())
-      : (r.proto ? [String(r.proto).toLowerCase()] : ['http']);
-    const dsn = String(r.dsn || '').trim();
-    const uri = (Array.isArray(r.uris) && r.uris[0]) || r.uri || (protos[0] + '://' + dsn);
-    const rec = {
-      dsn, uri, protocols: protos,
-      exitIp: String(r.exitIp || ''),
-      cc: String(r.countryCode || '').toUpperCase(),
-      country: String(r.country || ''),
-      continent: String(r.continent || ''),
-      region: String(r.region || ''),
-      city: String(r.city || ''),
-      lat: typeof r.lat === 'number' ? r.lat : null,
-      lon: typeof r.lon === 'number' ? r.lon : null,
-      timezone: String(r.timezone || ''),
-      asn: String(r.asn || ''),
-      isp: String(r.isp || ''),
-      cloud: String(r.cloud || ''),
-      ipType: String(r.ipType || 'Unknown'),
-      anonymity: String(r.anonymity || ''),
-      ms: typeof r.latencyMs === 'number' ? r.latencyMs : 99999,
-      checkedAt: String(r.checkedAt || '')
-    };
-    rec._hay = [
-      rec.dsn, rec.uri, rec.exitIp, rec.cc, rec.country, rec.continent,
-      rec.region, rec.city, rec.timezone, rec.asn, rec.isp, rec.cloud,
-      rec.ipType, rec.anonymity, rec.protocols.join(' ')
-    ].join(' ').toLowerCase();
-    return rec;
-  }
-
-  function matchStatus(p, st) {
-    if (!st) return true;
-    if (st === 'elite') return p.anonymity === 'elite';
-    return p.ipType.toLowerCase() === st;
-  }
-  function matchQuery(p, q) { return !q || p._hay.includes(q); }
-
-  function syncDropdowns() {
-    const q = fQuery.trim().toLowerCase();
-    const cPool = allProxies.filter(p => (!fProto || p.protocols.includes(fProto)) && matchStatus(p, fStatus) && matchQuery(p, q));
-    const names = {}, cCounts = {};
-    for (const p of cPool) {
-      if (!p.cc || p.cc === 'UNKNOWN') continue;
-      names[p.cc] = p.country || p.cc;
-      cCounts[p.cc] = (cCounts[p.cc] || 0) + 1;
-    }
-    const ccs = Object.keys(cCounts).sort((a, b) => cCounts[b] - cCounts[a]);
-    if (fCountry && !cCounts[fCountry]) fCountry = '';
-    $('fc').innerHTML = '<option value="">All countries' + (ccs.length ? ' (' + ccs.length + ')' : '') + '</option>' +
-      ccs.map(c => '<option value="' + esc(c) + '">' + flagText(c) + ' ' + esc(names[c]) + ' (' + cCounts[c] + ')</option>').join('');
-    $('fc').value = fCountry;
-
-    const pPool = allProxies.filter(p => (!fCountry || p.cc === fCountry) && matchStatus(p, fStatus) && matchQuery(p, q));
-    const pCounts = {};
-    for (const p of pPool) for (const pr of p.protocols) pCounts[pr] = (pCounts[pr] || 0) + 1;
-    if (fProto && !pCounts[fProto]) fProto = '';
-    $('fp').innerHTML = '<option value="">All types</option>' +
-      PROTOS.map(o => '<option value="' + o.v + '">' + o.label + (allProxies.length ? ' (' + (pCounts[o.v] || 0) + ')' : '') + '</option>').join('');
-    $('fp').value = fProto;
-
-    const sPool = allProxies.filter(p => (!fCountry || p.cc === fCountry) && (!fProto || p.protocols.includes(fProto)) && matchQuery(p, q));
-    const sCounts = {};
-    for (const o of STATUSES) sCounts[o.v] = 0;
-    for (const p of sPool) for (const o of STATUSES) if (matchStatus(p, o.v)) sCounts[o.v]++;
-    if (fStatus && !sCounts[fStatus]) fStatus = '';
-    $('fs').innerHTML = '<option value="">All status</option>' +
-      STATUSES.map(o => '<option value="' + o.v + '">' + o.label + (allProxies.length ? ' (' + (sCounts[o.v] || 0) + ')' : '') + '</option>').join('');
-    $('fs').value = fStatus;
-  }
-
-  function view() {
-    const q = fQuery.trim().toLowerCase();
-    const out = allProxies.filter(p => {
-      if (fCountry && p.cc !== fCountry) return false;
-      if (fProto && !p.protocols.includes(fProto)) return false;
-      if (!matchStatus(p, fStatus)) return false;
-      if (!matchQuery(p, q)) return false;
-      return true;
-    });
-    const anonRank = { elite: 0, anonymous: 1, transparent: 2 };
-    if (fSort === 'fast') out.sort((a, b) => a.ms - b.ms);
-    else if (fSort === 'cc') out.sort((a, b) => (a.country || a.cc || 'ZZ').localeCompare(b.country || b.cc || 'ZZ') || a.ms - b.ms);
-    else out.sort((a, b) => (anonRank[a.anonymity] ?? 3) - (anonRank[b.anonymity] ?? 3) || a.ms - b.ms);
-    return out;
-  }
-
-  function render() {
-    syncDropdowns();
-    const v = view();
-    const shown = Math.min(v.length, visibleLimit);
-    $('cnt').textContent = v.length.toLocaleString() + ' live';
-    const hasFilter = !!(fCountry || fProto || fStatus || fQuery.trim());
-    $('clrAll').style.display = hasFilter ? 'inline' : 'none';
-    $('shownTxt').textContent = allProxies.length
-      ? (v.length ? ('Showing ' + shown.toLocaleString() + ' of ' + v.length.toLocaleString()) : 'No matches')
-      : 'Feed unavailable';
-
-    $('rows').innerHTML = v.slice(0, visibleLimit).map(p => {
-      const loc = [p.city, p.cc && p.cc !== 'UNKNOWN' ? (p.country || p.cc) : 'Unknown'].filter(Boolean).join(', ');
-      const net = [p.asn, p.isp ? p.isp.slice(0, 26) : ''].filter(Boolean).join(' ');
-      const entryHost = p.dsn.split(':')[0];
-      const subParts = [loc, net, (p.exitIp && p.exitIp !== entryHost) ? ('exit ' + p.exitIp) : ''].filter(Boolean);
-      const protoTag = p.protocols.map(pr => '<span class="tag">' + esc(pr) + '</span>').join('');
-      const tl = p.ipType.toLowerCase();
-      const typeLabel = p.cloud ? p.cloud : (tl === 'residential' ? 'resi' : (tl === 'corporate' ? 'corp' : tl));
-      const typeTag = p.ipType && p.ipType !== 'Unknown'
-        ? '<span class="tag ' + (tl === 'residential' ? 'res' : (tl === 'mobile' ? 'mob' : 'corp')) + '">' + esc(typeLabel) + '</span>'
-        : '';
-      const anonCls = p.anonymity === 'elite' ? 'elite' : (p.anonymity === 'anonymous' ? 'anon' : 'trans');
-      const anonTag = p.anonymity ? '<span class="tag ' + anonCls + '">' + esc(p.anonymity) + '</span>' : '';
-      const latCls = p.ms < 450 ? 'fast' : (p.ms < 1200 ? 'mid' : 'slow');
-      const coords = (p.lat !== null && p.lon !== null) ? (p.lat.toFixed(2) + ', ' + p.lon.toFixed(2)) : '—';
-      const curlCmd = 'curl -x ' + p.uri + ' https://api.ipify.org';
-      const det = [
-        ['Exit IP', p.exitIp || '—'],
-        ['ASN', p.asn || '—'],
-        ['ISP / Org', p.isp || '—'],
-        ['Location', [p.city, p.region, p.country || p.cc, p.continent].filter(Boolean).join(', ') || '—'],
-        ['Timezone', p.timezone || '—'],
-        ['Coordinates', coords],
-        ['Network Class', p.ipType + (p.cloud ? ' (' + p.cloud + ')' : '')],
-        ['Checked', fmtTime(p.checkedAt)]
-      ].map(([k, val]) => '<div class="kv"><b>' + esc(k) + '</b><span>' + esc(val) + '</span></div>').join('');
-
-      return '<div class="card">' +
-        '<div class="card-main" data-c="' + esc(p.uri) + '" title="Tap to copy ready URI">' +
-          '<div class="fl">' + flagHtml(p.cc) + '</div>' +
-          '<div class="mid"><div class="ad-row"><div class="ad">' + esc(p.dsn) + '</div></div><div class="sub">' + esc(subParts.join(' · ')) + '</div></div>' +
-          '<div class="rt">' +
-            '<div class="tags">' + protoTag + typeTag + anonTag + '</div>' +
-            '<div class="ms-row"><span class="lat-dot ' + latCls + '"></span><span class="ms">' + (p.ms < 99999 ? p.ms + ' ms' : '—') + '</span><button type="button" class="info-btn" data-info="1" title="GeoLite2 details" aria-label="Details">i</button></div>' +
-          '</div>' +
-        '</div>' +
-        '<div class="card-det">' +
-          '<div class="det-grid">' + det + '</div>' +
-          '<div class="det-actions">' +
-            '<button type="button" class="btn sm pri" data-copy="' + esc(p.uri) + '" data-lbl="URI copied">Copy URI</button>' +
-            '<button type="button" class="btn sm" data-copy="' + esc(p.dsn) + '" data-lbl="ip:port copied">Copy ip:port</button>' +
-            '<button type="button" class="btn sm" data-copy="' + esc(curlCmd) + '" data-lbl="curl copied">Copy curl</button>' +
-          '</div>' +
-        '</div>' +
-      '</div>';
-    }).join('');
-    $('moreWrap').style.display = v.length > visibleLimit ? 'block' : 'none';
-    $('empty').style.display = v.length ? 'none' : 'block';
-    $('empty').textContent = allProxies.length ? 'No proxies match these filters' : 'Could not load live proxies';
-  }
-
-  async function loadAll() {
-    $('live').classList.add('on');
+// --- client-side checker (from uploaded logic) ---
+const LIBCURL = "https://cdn.jsdelivr.net/npm/libcurl.js@0.7/libcurl_full.js";
+const LIBCURL_M = LIBCURL.replace(/\.js$/, ".mjs");
+const WISP = [new URLSearchParams(location.search).get("wisp"), "wss://wisp.mercurywork.shop/"].filter(Boolean);
+const CHECK_URL = "http://httpbin.org/ip";
+const GEOIP = "https://get.geojs.io/v1/ip/country/";
+function workerMain() {
+  let L; const SCHEME = { http: "http", socks4: "socks4a", socks5: "socks5h" }, cache = new Map();
+  const to = (p, ms) => Promise.race([p, new Promise((_, j) => setTimeout(() => j(0), ms))]);
+  const direct = async (u, ms = 9000) => (await to(L.fetch(u), ms)).json();
+  async function probe(m, proto) {
+    const ac = new AbortController(), tm = setTimeout(() => ac.abort(), m.ms); let s;
     try {
-      const [liveArr, statsRes] = await Promise.all([
-        fetchJson('/data/live/live.json'),
-        fetchJson('/data/live/stats.json').catch(() => null)
-      ]);
-      allProxies = (Array.isArray(liveArr) ? liveArr : []).map(normRecord);
-      statsData = statsRes;
-      const updatedIso = (statsData && statsData.updatedAt) || (allProxies[0] && allProxies[0].checkedAt) || '';
-      if (updatedIso) {
-        $('syncPill').textContent = relTime(updatedIso);
-        $('footMeta').textContent = 'Updated ' + fmtTime(updatedIso) + ' · Hourly sync · GeoLite2 City, Country & ASN';
+      s = new L.HTTPSession({ proxy: SCHEME[proto] + "://" + m.ip + ":" + m.port });
+      const j = await (await s.fetch(m.url, { signal: ac.signal })).json();
+      const ips = typeof j.origin === "string" ? j.origin.match(/\d{1,3}(?:\.\d{1,3}){3}/g) : null;
+      return ips ? ips[ips.length - 1] : null;
+    } catch { return null; } finally { clearTimeout(tm); try { s && s.close(); } catch {} }
+  }
+  async function country(ip) {
+    if (cache.has(ip)) return cache.get(ip);
+    let c = null;
+    try { const j = await direct(GEOIP + ip + ".json"); if (j.country && j.country.length === 2) c = { cc: j.country, name: j.name || j.country }; } catch {}
+    if (!c) try { const j = await direct("http://ip-api.com/json/" + ip + "?fields=status,country,countryCode"); if (j.status === "success") c = { cc: j.countryCode, name: j.country }; } catch {}
+    if (c) cache.set(ip, c);
+    return c;
+  }
+  self.onmessage = async e => {
+    const m = e.data;
+    if (m.t === "init") {
+      try { importScripts(m.lib); L = self.libcurl; if (!L) throw 0; await L.load_wasm(); }
+      catch { try { ({ libcurl: L } = await import(m.libm)); await L.load_wasm(); } catch { return postMessage({ t: "ready", ok: false }); } }
+      for (const w of m.wisp) {
+        try { L.set_websocket(w); await Promise.any([CHECK_URL, "http://example.com/"].map(u => to(L.fetch(u), 10000))); return postMessage({ t: "ready", ok: true, wisp: w }); } catch {}
       }
-      visibleLimit = 150;
-      render();
-    } catch {
-      $('rows').innerHTML = '';
-      $('shownTxt').textContent = 'Offline';
-      $('empty').style.display = 'block';
-      $('empty').textContent = 'Could not load live proxies';
-    } finally {
-      $('live').classList.remove('on');
+      postMessage({ t: "ready", ok: false });
+    } else if (m.t === "chk") {
+      const t0 = performance.now(); let r = null;
+      for (const pr of m.protos) {
+        const exit = await probe(m, pr);
+        if (!exit) continue;
+        const ms = Math.round(performance.now() - t0), c = await country(exit);
+        r = { ip: m.ip, port: m.port, proto: pr, exit, cc: c ? c.cc : "", country: c ? c.name : "", ms };
+        break;
+      }
+      postMessage({ t: "res", id: m.id, r });
     }
-  }
-
-  function doDownload(act, fmt) {
-    const list = view();
-    if (!list.length) { toast('No live proxies to download'); return; }
-    let body = '', ext = 'txt', mime = 'text/plain';
-    if (fmt === 'ready') body = list.map(p => p.uri).join('\n');
-    else if (fmt === 'plain') body = list.map(p => p.dsn).join('\n');
-    else if (fmt === 'json') {
-      body = JSON.stringify(list.map(({ _hay, ...rest }) => rest), null, 2);
-      ext = 'json';
-      mime = 'application/json';
-    }
-    if (act === 'copy') { copyText(body, 'Copied ' + list.length + ' proxies'); return; }
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([body], { type: mime }));
-    a.download = 'proxies-' + (fCountry || 'all') + '-' + (fProto || 'all') + '-' + list.length + '.' + ext;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    toast('Downloaded ' + list.length + ' proxies');
-  }
-
-  function openModal(html) { $('modalBody').innerHTML = html; $('modal').hidden = false; }
-  function closeModal() { $('modal').hidden = true; }
-
-  function parseSubmittedProxies(raw) {
-    const seen = new Set(), out = [];
-    for (const ln of String(raw || '').split(/\r?\n/)) {
-      let s = ln.trim();
-      if (!s || s.startsWith('#')) continue;
-      let scheme = '';
-      const ms = s.match(/^(https?|socks4a?|socks5h?):\/\/(.+)$/i);
-      if (ms) {
-        scheme = ms[1].toLowerCase().replace(/^https$/, 'http').replace(/^socks4a$/, 'socks4').replace(/^socks5h$/, 'socks5') + '://';
-        s = ms[2];
-      }
-      const m = s.match(IP_PORT_RE);
-      if (!m) continue;
-      const port = parseInt(m[2], 10);
-      if (port < 1 || port > 65535) continue;
-      const parts = m[1].split('.').map(Number);
-      if (parts.some(n => isNaN(n) || n < 0 || n > 255)) continue;
-      const uri = scheme + m[1] + ':' + port;
-      if (!seen.has(uri)) { seen.add(uri); out.push(uri); }
-    }
-    return out;
-  }
-
-  function openCheckModal() {
-    openModal(
-      '<h3>Proxy Checker</h3>' +
-      '<p>Paste proxies (<code>ip:port</code> or <code>proto://ip:port</code>) or upload a <code>.txt</code> file to queue a live HTTPS check.</p>' +
-      '<textarea id="chkInput" placeholder="1.2.3.4:8080&#10;socks5://5.6.7.8:1080&#10;http://9.10.11.12:3128"></textarea>' +
-      '<div class="row-btns">' +
-        '<label class="btn file-lbl">Upload .txt<input type="file" id="chkFile" accept=".txt,.csv,.log"></label>' +
-        '<span id="chkCount" style="font-size:12px;color:#8b8b93;margin-left:auto">0 valid unique</span>' +
-      '</div>' +
-      '<div class="row-btns">' +
-        '<button type="button" class="btn pri" id="chkRunBtn">Check Proxies</button>' +
-        '<button type="button" class="btn" id="chkCopyClean">Copy Cleaned</button>' +
-      '</div>' +
-      '<div class="status-msg" id="chkStatus"></div>' +
-      '<p class="note-line">Checks run in your browser via libcurl.js workers and a Wisp relay. Live proxies show exit country and latency. No token required.</p>'
-    );
-    const ta = $('chkInput'), cnt = $('chkCount'), st = $('chkStatus');
-    const updateCnt = () => { cnt.textContent = parseSubmittedProxies(ta.value).length.toLocaleString() + ' valid unique'; };
-    ta.oninput = updateCnt;
-    $('chkFile').onchange = e => {
-      const f = e.target.files && e.target.files[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = () => { ta.value = (ta.value ? ta.value + '\n' : '') + String(r.result || ''); updateCnt(); toast('Loaded ' + f.name); };
-      r.readAsText(f);
-    };
-    $('chkCopyClean').onclick = () => {
-      const list = parseSubmittedProxies(ta.value);
-      if (!list.length) return toast('No valid proxies');
-      copyText(list.join('\n'), 'Copied ' + list.length + ' proxies');
-    };
-    $('chkRunBtn').onclick = async () => {
-      const list = parseSubmittedProxies(ta.value);
-      st.className = 'status-msg';
-      if (!list.length) {
-        st.textContent = 'Paste or upload at least one valid ip:port proxy first.';
-        st.classList.add('err'); st.style.display = 'block'; return;
-      }
-      $('chkRunBtn').disabled = true;
-      st.textContent = 'Starting workers…';
-      st.style.display = 'block';
-      const ok = await ensureChkPool();
-      if (!ok) {
-        st.textContent = 'Could not start checker (libcurl or Wisp unreachable). Try again or use Actions / submissions.';
-        st.classList.add('err');
-        $('chkRunBtn').disabled = false;
-        return;
-      }
-      const jobs = list.slice(0, 500).map(u => {
-        const m = u.match(/(?:(https?|socks4a?|socks5h?):\/\/)?(\d{1,3}(?:\.\d{1,3}){3}):(\d{1,5})/i);
-        if (!m) return null;
-        const proto = (m[1] || 'http').toLowerCase().replace(/^https$/, 'http').replace(/^socks4a$/, 'socks4').replace(/^socks5h$/, 'socks5');
-        return { ip: m[2], port: +m[3], protos: [proto] };
-      }).filter(Boolean);
-      let done = 0, live = [];
-      const ws = chkPool.filter(w => w.ok);
-      const lane = async w => {
-        while (jobs.length) {
-          const p = jobs.shift();
-          if (!p) break;
-          const m = await chkCall(w, { t: "chk", ip: p.ip, port: p.port, protos: p.protos, ms: CHECK_TIMEOUT, url: CHECK_URL }, CHECK_TIMEOUT + 4000);
-          done++;
-          if (m && m.r) live.push(m.r);
-          st.textContent = 'Checked ' + done + ' / ' + (done + jobs.length) + ' · ' + live.length + ' live';
-        }
-      };
-      await Promise.all(ws.flatMap(w => Array.from({ length: PER }, () => lane(w))));
-      st.classList.add('ok');
-      st.textContent = 'Done · ' + live.length + ' live of ' + done + ' checked';
-      if (live.length) {
-        const lines = live.map(r => r.proto + '://' + r.ip + ':' + r.port + '  (' + (r.country || r.exit) + ', ' + r.ms + 'ms)');
-        st.innerHTML = 'Done · ' + live.length + ' live<br><textarea readonly style="width:100%;height:120px;margin-top:8px;font:12px monospace">' + lines.join('\n') + '</textarea>';
-      }
-      $('chkRunBtn').disabled = false;
-    };
-  }
-
-  function fullApiUrl(ep) {
-    return apiBase + ep.path.replace('{type}', apiParams.type).replace('{cc}', apiParams.cc).replace('{protocol}', apiParams.protocol);
-  }
-  function renderApiModal() {
-    const cards = API_ENDPOINTS.map(ep => {
-      const u = fullApiUrl(ep);
-      const selects = (ep.pick || []).map(p =>
-        '<select data-k="' + p.k + '">' + p.opts.map(o => '<option value="' + o + '"' + (apiParams[p.k] === o ? ' selected' : '') + '>' + o + '</option>').join('') + '</select>'
-      ).join('');
-      return '<div class="ep-card" data-ep="' + ep.id + '">' +
-        '<div class="ep-top"><span class="meth">GET</span><span class="ep-path">' + ep.path + '</span></div>' +
-        '<p style="margin-bottom:4px;font-size:12px">' + ep.desc + '</p>' +
-        '<div class="ep-url">' + u + '</div>' +
-        '<div class="ep-act">' + selects +
-          '<button type="button" class="btn sm pri" data-act="copy">Copy URL</button>' +
-          '<button type="button" class="btn sm" data-act="curl">curl</button>' +
-          '<button type="button" class="btn sm" data-act="try">Try</button>' +
-        '</div><pre class="pre-out"></pre></div>';
-    }).join('');
-    openModal(
-      '<h3>Open API</h3>' +
-      '<div class="seg" id="apiSrv">' +
-        '<button type="button" class="' + (apiBase === CDN_BASE ? 'on' : '') + '" data-base="' + CDN_BASE + '">jsDelivr CDN</button>' +
-        '<button type="button" class="' + (apiBase === RAW_BASE ? 'on' : '') + '" data-base="' + RAW_BASE + '">GitHub Raw</button>' +
-      '</div>' + cards +
-      '<h4>Quick Start</h4>' +
-      '<pre>curl -fsSL "' + apiBase + '/data/live/all.txt"</pre>' +
-      '<pre>const res = await fetch("' + apiBase + '/data/live/live.json");\nconst proxies = await res.json();</pre>' +
-      '<h4>JSON Schema (live.json)</h4>' +
-      '<table><thead><tr><th>Field</th><th>Description</th></tr></thead><tbody>' +
-        '<tr><td>dsn / uri</td><td>Entry ip:port and full protocol://ip:port</td></tr>' +
-        '<tr><td>exitIp</td><td>Verified unique public exit IP</td></tr>' +
-        '<tr><td>countryCode / city / region</td><td>GeoLite2 City + Country location</td></tr>' +
-        '<tr><td>timezone / lat / lon</td><td>GeoLite2 City timezone &amp; coordinates</td></tr>' +
-        '<tr><td>asn / isp</td><td>GeoLite2 ASN number &amp; ISP/org name</td></tr>' +
-        '<tr><td>ipType / cloud</td><td>Residential, Mobile, or Corporate (+ AWS/GCP/Cloudflare)</td></tr>' +
-        '<tr><td>anonymity / latencyMs</td><td>Header leak grade &amp; measured latency</td></tr>' +
-      '</tbody></table>'
-    );
-    $('apiSrv').onclick = e => {
-      const b = e.target.closest('button[data-base]');
-      if (!b) return;
-      apiBase = b.dataset.base;
-      renderApiModal();
-    };
-    $('modalBody').querySelectorAll('select[data-k]').forEach(sel => {
-      sel.onchange = () => { apiParams[sel.dataset.k] = sel.value; renderApiModal(); };
-    });
-    $('modalBody').querySelectorAll('button[data-act]').forEach(btn => {
-      btn.onclick = async () => {
-        const card = btn.closest('.ep-card');
-        const ep = API_ENDPOINTS.find(x => x.id === card.dataset.ep);
-        if (!ep) return;
-        const u = fullApiUrl(ep);
-        if (btn.dataset.act === 'copy') return copyText(u, 'URL copied');
-        if (btn.dataset.act === 'curl') return copyText('curl -fsSL "' + u + '"', 'curl copied');
-        if (btn.dataset.act === 'try') {
-          const pre = card.querySelector('.pre-out');
-          pre.style.display = 'block'; pre.textContent = 'Fetching…';
-          try {
-            const r = await fetch(u, { cache: 'no-store' });
-            const txt = await r.text();
-            const lines = txt.split('\n');
-            pre.textContent = 'HTTP ' + r.status + '\n' + lines.slice(0, 8).join('\n') + (lines.length > 8 ? '\n… (' + lines.length + ' lines)' : '');
-          } catch (err) {
-            pre.textContent = 'Error: ' + (err && err.message ? err.message : 'Request failed');
-          }
-        }
-      };
-    });
-  }
-
-  function openStatsModal() {
-    const s = statsData || (() => {
-      const pc = {}, tc = {}, cc = {}, ac = {}, cn = {};
-      for (const p of allProxies) {
-        for (const pr of p.protocols) pc[pr] = (pc[pr] || 0) + 1;
-        tc[p.ipType] = (tc[p.ipType] || 0) + 1;
-        if (p.cc && p.cc !== 'UNKNOWN') { cc[p.cc] = (cc[p.cc] || 0) + 1; cn[p.cc] = p.country || p.cc; }
-        if (p.asn) ac[p.asn] = { asn: p.asn, isp: p.isp, count: (ac[p.asn]?.count || 0) + 1 };
-      }
-      return {
-        liveUniqueExits: allProxies.length, countriesCount: Object.keys(cc).length,
-        protocols: pc, ipTypes: tc, geoDatabases: null,
-        topCountries: Object.keys(cc).sort((a, b) => cc[b] - cc[a]).slice(0, 10).map(k => ({ code: k, name: cn[k], count: cc[k] })),
-        topAsns: Object.values(ac).sort((a, b) => b.count - a.count).slice(0, 10)
-      };
-    })();
-    const total = Math.max(1, s.liveUniqueExits || 0);
-    const bars = (items, lblFn, numFn, maxVal) => items.map(it =>
-      '<div class="bar-row"><div class="bar-lbl">' + lblFn(it) + '</div><div class="bar-trk"><div class="bar-fill" style="width:' + Math.max(2, Math.round((numFn(it) / Math.max(1, maxVal)) * 100)) + '%"></div></div><div class="bar-num">' + numFn(it) + '</div></div>'
-    ).join('');
-    const dbHtml = s.geoDatabases
-      ? '<p style="font-size:12px">GeoLite2 builds — City: <code>' + esc(s.geoDatabases.city || '—') + '</code> · Country: <code>' + esc(s.geoDatabases.country || '—') + '</code> · ASN: <code>' + esc(s.geoDatabases.asn || '—') + '</code></p>'
-      : '';
-    const typeRows = Object.entries(s.ipTypes || {}).sort((a, b) => b[1] - a[1]);
-    const topC = s.topCountries || [], topA = s.topAsns || [];
-    openModal(
-      '<h3>Network Stats</h3>' +
-      '<div class="stat-grid">' +
-        '<div class="stat-box"><b>' + (s.liveUniqueExits || 0).toLocaleString() + '</b><span>Unique live exits</span></div>' +
-        '<div class="stat-box"><b>' + (s.countriesCount || 0) + '</b><span>Countries</span></div>' +
-        '<div class="stat-box"><b>' + ((s.protocols && s.protocols.http) || 0) + ' / ' + ((s.protocols && s.protocols.socks5) || 0) + '</b><span>HTTP / SOCKS5</span></div>' +
-      '</div>' + dbHtml +
-      '<h4>IP Class</h4>' + bars(typeRows, x => esc(x[0]), x => x[1], total) +
-      (topC.length ? '<h4>Top Countries</h4>' + bars(topC.slice(0, 10), x => flagText(x.code) + ' ' + esc(x.name || x.code), x => x.count, topC[0].count) : '') +
-      (topA.length ? '<h4>Top ASNs (GeoLite2-ASN)</h4>' + bars(topA.slice(0, 10), x => esc(x.asn + ' ' + (x.isp || '')), x => x.count, topA[0].count) : '')
-    );
-  }
-
-  const MODALS = {
-    docs: `<h3>Documentation</h3>
-      <p>Every hour, public proxy feeds are verified asynchronously over HTTPS across SOCKS5, HTTP, and SOCKS4, validated for public global <code>exitIp</code>, deduplicated strictly by unique exit IP, and enriched offline with all three MaxMind GeoLite2 databases (City, Country, and ASN) plus AWS, GCP, and Cloudflare CIDR lists.</p>
-      <pre>curl -fsSL "${CDN_BASE}/data/live/all.txt"</pre>
-      <p>Use <strong>Check</strong> to verify your own proxies, click any row to copy its URI, or tap <strong>i</strong> to view full GeoLite2 details and copy as <code>curl</code>.</p>`,
-    disclaimer: `<h3>Disclaimer</h3>
-      <p>This site aggregates and verifies publicly available free proxy lists automatically. The proxies themselves are operated by third parties.</p>
-      <p>Free public proxies are unstable, shared, and may log traffic. Never transmit passwords, cookies, banking details, or sensitive data through them.</p>
-      <p>Use is at your own risk with no warranty of availability or fitness for any purpose.</p>`,
-    privacy: `<h3>Privacy</h3>
-      <p>This site runs client-side on GitHub Pages with no accounts or third-party advertising trackers.</p>
-      <p>We store a first-party acceptance cookie (<code>proxy_terms_accepted</code>) for up to 1 year so returning visitors are not shown the Terms prompt again. Proxies submitted through the checker are processed by the automated verification backend as described in the Terms of Use.</p>`,
-    terms: `<h3>Terms of Use</h3>
-      <p>You may use these public lists and API endpoints for personal testing, research, and legitimate automation in compliance with applicable laws and target-site terms.</p>
-      <p><strong>Submitted proxies:</strong> By submitting any proxy addresses through the site&rsquo;s Proxy Checker, you acknowledge and agree that those entries may be verified, enriched with public GeoIP/ASN metadata, and automatically added to the public proxy database and API feeds.</p>
-      <p><strong>Cookies:</strong> Entering this site stores a functional cookie (<code>proxy_terms_accepted</code>) to remember your acceptance on return visits.</p>
-      <p>Do not use public proxies for abuse, fraud, spam, or unauthorized access. Provided as-is under the MIT license.</p>`
   };
-
-  /* Bindings */
-  $('fc').onchange = () => { fCountry = $('fc').value; visibleLimit = 150; render(); };
-  $('fp').onchange = () => { fProto = $('fp').value; visibleLimit = 150; render(); };
-  $('fs').onchange = () => { fStatus = $('fs').value; visibleLimit = 150; render(); };
-  $('sortSel').onchange = () => { fSort = $('sortSel').value; render(); };
-  $('fq').oninput = () => { fQuery = $('fq').value; $('searchWrap').classList.toggle('has-val', !!fQuery); visibleLimit = 150; render(); };
-  $('fqClr').onclick = () => { fQuery = ''; $('fq').value = ''; $('searchWrap').classList.remove('has-val'); visibleLimit = 150; render(); };
-  $('clrAll').onclick = () => { fCountry = fProto = fStatus = fQuery = ''; $('fq').value = ''; $('searchWrap').classList.remove('has-val'); visibleLimit = 150; render(); };
-  $('btnMore').onclick = () => { visibleLimit += 150; render(); };
-  $('btnCheck').onclick = openCheckModal;
-  $('btnApi').onclick = renderApiModal;
-  $('btnStats').onclick = openStatsModal;
-
-  $('rows').onclick = e => {
-    const copyBtn = e.target.closest('button[data-copy]');
-    if (copyBtn) { e.stopPropagation(); copyText(copyBtn.dataset.copy, copyBtn.dataset.lbl); return; }
-    const infoBtn = e.target.closest('button[data-info]');
-    if (infoBtn) { e.stopPropagation(); infoBtn.closest('.card').classList.toggle('open'); return; }
-    const main = e.target.closest('.card-main');
-    if (main) copyText(main.dataset.c || '', 'Copied');
-  };
-
-  $('ex').onclick = e => { e.stopPropagation(); $('exwrap').classList.toggle('open'); };
-  document.addEventListener('click', () => $('exwrap').classList.remove('open'));
-  $('exmenu').onclick = e => {
-    const b = e.target.closest('button[data-fmt]');
-    if (!b) return;
-    e.stopPropagation();
-    $('exwrap').classList.remove('open');
-    doDownload(b.dataset.act || 'dl', b.dataset.fmt || 'ready');
-  };
-
-  document.querySelectorAll('[data-modal]').forEach(btn => { btn.onclick = () => openModal(MODALS[btn.dataset.modal] || ''); });
-  $('modalClose').onclick = closeModal;
-  $('modal').onclick = e => { if (e.target === $('modal')) closeModal(); };
-
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { closeModal(); $('exwrap').classList.remove('open'); }
-    else if (e.key === '/' && $('modal').hidden && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
-      e.preventDefault(); $('fq').focus();
-    }
+}
+let pool = [], jid = 0; const pending = new Map();
+function call(w, msg, ms) {
+  return new Promise(res => {
+    const id = ++jid, t = setTimeout(() => { pending.delete(id); res(null); }, ms);
+    pending.set(id, m => { clearTimeout(t); res(m); });
+    w.postMessage({ ...msg, id });
   });
+}
+function initW(url, wisp) {
+  return new Promise(res => {
+    let w; const t = setTimeout(() => res({ ok: false }), 30000);
+    try { w = new Worker(url); } catch { clearTimeout(t); return res({ ok: false }); }
+    w.ok = false; pool.push(w);
+    w.onmessage = e => { const m = e.data; if (m.t === "ready") { w.ok = m.ok; clearTimeout(t); res(m); } else { const f = pending.get(m.id); if (f) { pending.delete(m.id); f(m); } } };
+    w.postMessage({ t: "init", lib: LIBCURL, libm: LIBCURL_M, wisp });
+  });
+}
+async function ensurePool() {
+  if (pool.some(w => w.ok)) return true;
+  pool.forEach(w => { try { w.terminate(); } catch {} }); pool = [];
+  const url = URL.createObjectURL(new Blob(["(" + workerMain + ")()"], { type: "text/javascript" }));
+  const first = await initW(url, WISP);
+  if (!first.ok) return false;
+  await Promise.all([initW(url, [first.wisp]), initW(url, [first.wisp])]);
+  return pool.some(w => w.ok);
+}
+function parseList(raw) {
+  const seen = new Set(), out = [];
+  for (const ln of String(raw||'').split(/\r?\n/)) {
+    const m = ln.trim().match(/(?:(https?|socks4a?|socks5h?):\/\/)?(\d{1,3}(?:\.\d{1,3}){3}):(\d{1,5})/i);
+    if (!m) continue;
+    const proto = (m[1]||'http').toLowerCase().replace(/^https$/,'http').replace(/^socks4a$/,'socks4').replace(/^socks5h$/,'socks5');
+    const k = proto+':'+m[2]+':'+m[3];
+    if (!seen.has(k)) { seen.add(k); out.push({ ip: m[2], port: +m[3], protos: [proto] }); }
+  }
+  return out;
+}
+function openCheck() {
+  $("modal").innerHTML = `<h3>Check Proxies</h3><p style="color:#8a8a8a;font-size:13px;margin-bottom:8px">Paste ip:port or proto://ip:port. Checked in your browser.</p>
+    <textarea id="chkIn" placeholder="1.2.3.4:8080&#10;socks5://5.6.7.8:1080"></textarea>
+    <div class="row-btns"><button class="btn pri" id="chkRun">Check</button><button class="btn" id="chkClose">Close</button></div>
+    <div class="status-msg" id="chkSt"></div>`;
+  $("modalBg").classList.add("on");
+  $("chkClose").onclick = () => $("modalBg").classList.remove("on");
+  $("chkRun").onclick = async () => {
+    const jobs = parseList($("chkIn").value).slice(0, 300);
+    const st = $("chkSt");
+    if (!jobs.length) { st.textContent = "No valid proxies"; st.className = "status-msg err"; st.style.display = "block"; return; }
+    st.className = "status-msg"; st.style.display = "block"; st.textContent = "Starting…";
+    const ok = await ensurePool();
+    if (!ok) { st.textContent = "Workers failed (libcurl/Wisp)."; st.className = "status-msg err"; return; }
+    let done = 0, live = [];
+    const ws = pool.filter(w => w.ok);
+    const lane = async w => {
+      while (jobs.length) {
+        const p = jobs.shift(); if (!p) break;
+        const m = await call(w, { t: "chk", ...p, ms: 7000, url: CHECK_URL }, 11000);
+        done++; if (m && m.r) live.push(m.r);
+        st.textContent = done + " checked · " + live.length + " live";
+      }
+    };
+    await Promise.all(ws.flatMap(w => [lane(w), lane(w)]));
+    st.className = "status-msg ok";
+    st.innerHTML = "Done · " + live.length + " live of " + done + (live.length ? "<br><textarea readonly style='height:140px;margin-top:8px'>" + live.map(r => r.proto+"://"+r.ip+":"+r.port+" ("+(r.country||r.exit)+", "+r.ms+"ms)").join("\\n") + "</textarea>" : "");
+  };
+}
 
-  /* First-visit Terms & Conditions Gate backed by a 1-year cookie */
-  function hasAcceptedTerms() {
-    if (document.cookie.split(';').some(c => c.trim().startsWith(TERMS_COOKIE + '=1'))) return true;
-    try { return localStorage.getItem(TERMS_COOKIE) === '1'; } catch { return false; }
-  }
-  function saveAcceptedTerms() {
-    document.cookie = TERMS_COOKIE + '=1; max-age=31536000; path=/; SameSite=Lax';
-    try { localStorage.setItem(TERMS_COOKIE, '1'); } catch {}
-  }
-  $('gateTermsLink').onclick = e => {
-    e.preventDefault();
-    openModal(MODALS.terms);
-  };
-  $('gateAgree').onclick = () => {
-    saveAcceptedTerms();
-    $('termsGate').hidden = true;
-  };
-  $('gateDecline').onclick = () => {
-    location.href = 'https://github.com/' + REPO;
-  };
-  if (!hasAcceptedTerms()) {
-    $('termsGate').hidden = false;
-  }
+$("seg").onclick = e => { const b = e.target.closest("button"); if (!b) return; fProto = b.dataset.p; [...$("seg").children].forEach(x => x.classList.toggle("on", x === b)); render(); };
+$("fc").onchange = render;
+$("rf").onclick = load;
+$("chk").onclick = openCheck;
+$("rows").onclick = e => { const c = e.target.closest(".card"); if (c) { navigator.clipboard.writeText(c.dataset.c).catch(()=>{}); toast("Copied"); } };
+$("ex").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([view().map(p => (p.protocol||'http')+"://"+p.ip+":"+p.port).join("\\n")])); a.download = "goarxyz.txt"; a.click(); };
+$("modalBg").onclick = e => { if (e.target === $("modalBg")) $("modalBg").classList.remove("on"); };
 
-  syncDropdowns();
-  loadAll();
-})();
+load();
 </script>
-</body>
-</html>
+</body></html>
