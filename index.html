@@ -293,7 +293,8 @@ td:last-child{color:var(--d)}
   const REPO = 'goar-xyz/Proxy';
   const BRANCH = 'main';
   const WORKFLOW_FILE = 'daily-proxy-sync.yml';
-  // Set your GitHub webhook / repository_dispatch proxy endpoint URL here:
+  // Optional external forwarder that POSTs to the repository_dispatch endpoint.
+  // Leave empty to use the built-in clean + copy + Actions path.
   const WEBHOOK_URL = '';
   const TERMS_COOKIE = 'proxy_terms_accepted';
   const CDN_BASE = 'https://cdn.jsdelivr.net/gh/' + REPO + '@' + BRANCH;
@@ -649,8 +650,8 @@ td:last-child{color:var(--d)}
       }
       if (!WEBHOOK_URL) {
         copyText(list.join('\n'), 'Copied ' + list.length + ' cleaned proxies');
-        st.textContent = 'Checker webhook is not configured yet. Configure your GitHub webhook endpoint and set WEBHOOK_URL in index.html.';
-        st.classList.add('err'); st.style.display = 'block'; return;
+        st.textContent = 'Copied. Submit via Actions → Quick Proxy Check (Webhook) or drop a .txt into data/submissions/. No token required in the page.';
+        st.classList.add('ok'); st.style.display = 'block'; return;
       }
       const payloadText = list.join('\n');
       if (payloadText.length > 60000) {
