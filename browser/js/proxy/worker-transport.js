@@ -32,7 +32,9 @@ function createWorker(){
     }catch(_){}
     function sanitizeTargetUrl(raw){
       let s = String(raw || '').trim().replace(/&amp;/gi, '&');
-      const hits = [...s.matchAll(/https?:\/\/[^\s<>"')]+/gi)];
+      const starts=[];
+      { const re=/https?:\/\//gi; let m; while((m=re.exec(s))) starts.push(m.index); }
+      const hits=starts.map(i=>{ const cut=s.slice(i).match(/^https?:\/\/(?:(?!https?:\/\/)[^\s<>"')])+/i); return cut?{0:cut[0]}:null; }).filter(Boolean);
       if(hits.length){
         const last = hits[hits.length-1][0];
         if(s.indexOf(last) > 0) s = last;

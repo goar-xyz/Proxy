@@ -31,7 +31,7 @@ select{flex:1;min-width:0;appearance:none;-webkit-appearance:none;background:var
 .list{display:flex;flex-direction:column;gap:8px}
 .card{display:flex;align-items:center;gap:12px;background:var(--s);border:1px solid var(--b);border-radius:var(--r);padding:12px 14px;cursor:pointer}
 .card:active{background:#151515}
-.fl{font-size:24px;width:34px;text-align:center;flex:none}
+.fl{font-size:24px;width:34px;text-align:center;flex:none}.flimg{width:28px;height:20px;object-fit:cover;border-radius:3px;display:block;box-shadow:0 0 0 1px #333}
 .mid{flex:1;min-width:0}
 .ad{font:600 15px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:-.3px;overflow:hidden;text-overflow:ellipsis}
 .sub{color:var(--d);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -63,7 +63,8 @@ select{flex:1;min-width:0;appearance:none;-webkit-appearance:none;background:var
 const CDN = 'https://cdn.jsdelivr.net/gh/goar-xyz/Proxy@main';
 const $ = id => document.getElementById(id);
 let all = [], fProto = '', shown = 200;
-const flag = cc => cc ? String.fromCodePoint(...[...cc.toUpperCase()].map(c => 127397 + c.charCodeAt(0))) : '🌐';
+const flagIso = cc => { let c = String(cc||'').trim().toLowerCase(); if(c==='uk') c='gb'; return /^[a-z]{2}$/.test(c) ? c : ''; };
+const flag = cc => { const c = flagIso(cc); return c ? '<img class="flimg" alt="" src="https://flagcdn.com/w80/'+c+'.png" width="28" height="20">' : '🌐'; };
 const prog = (pct, txt) => { $("prog").classList.add("show"); $("fill").style.width = pct + "%"; $("ppct").textContent = Math.round(pct) + "%"; if (txt) $("ptxt").textContent = txt; };
 const toast = t => { const e = $("toast"); e.textContent = t; e.classList.add("show"); setTimeout(() => e.classList.remove("show"), 1100); };
 
@@ -106,7 +107,7 @@ async function load() {
     const names = {};
     all.forEach(p => { if (p.countryCode) names[p.countryCode] = p.country || p.countryCode; });
     const ccs = Object.keys(names).sort((a,b) => (names[a]||a).localeCompare(names[b]||b));
-    $("fc").innerHTML = '<option value="">All countries</option>' + ccs.map(c => `<option value="${c}">${flag(c)} ${names[c]}</option>`).join("");
+    $("fc").innerHTML = '<option value="">All countries</option>' + ccs.map(c => `<option value="${c}">${names[c]}</option>`).join("");
     prog(100, "Done · " + all.length + " live");
     setTimeout(() => $("prog").classList.remove("show"), 1500);
   } catch (e) {

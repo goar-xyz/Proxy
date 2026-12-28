@@ -148,12 +148,17 @@ code{font:12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#
   function esc(s) {
     return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   }
-  function flagText(cc) {
-    if (!cc || cc.length !== 2) return '';
-    const u = cc.toUpperCase();
-    return /^[A-Z]{2}$/.test(u) ? String.fromCodePoint(127397 + u.charCodeAt(0), 127397 + u.charCodeAt(1)) : '';
+  function flagIso(cc) {
+    let c = String(cc || '').trim().toLowerCase();
+    if (c === 'uk') c = 'gb';
+    return /^[a-z]{2}$/.test(c) ? c : '';
   }
-  function flagHtml(cc) { return flagText(cc) || GLOBE_SVG; }
+  function flagText(cc) { return flagIso(cc) ? flagIso(cc).toUpperCase() : ''; }
+  function flagHtml(cc) {
+    const c = flagIso(cc);
+    if (!c) return GLOBE_SVG;
+    return '<img alt="" width="28" height="20" style="width:28px;height:20px;object-fit:cover;border-radius:3px;display:block" src="https://flagcdn.com/w80/' + c + '.png">';
+  }
 
   function toast(t) {
     const e = $('toast');

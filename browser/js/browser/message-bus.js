@@ -587,15 +587,22 @@ DOM.url.addEventListener('input',()=>updateOmniboxSuggestions(DOM.url.value));
 
 function extractEmbeddedHttp(url){
   const s=String(url||'');
-  const matches=[...s.matchAll(/https?:\/\/[^\s<>"'\\)]+/gi)];
-  if(!matches.length) return '';
-  for(const m of matches){
+  const re=/https?:\/\//gi;
+  const starts=[];
+  let m;
+  while((m=re.exec(s))) starts.push(m.index);
+  if(!starts.length) return '';
+  const parts=starts.map(i=>{
+    const cut=s.slice(i).match(/^https?:\/\/(?:(?!https?:\/\/)[^\s<>"'\\)])+/i);
+    return cut?cut[0]:'';
+  }).filter(Boolean);
+  for(const part of parts){
     try{
-      const u=new URL(m[0]);
-      if(!location.hostname || u.hostname!==location.hostname) return m[0];
+      const u=new URL(part);
+      if(!location.hostname || u.hostname!==location.hostname) return part;
     }catch(_){}
   }
-  return matches[matches.length-1][0];
+  return parts[parts.length-1]||'';
 }
 function normalizeUrl(url){
   url=(url||'').trim().replace(/&amp;/gi,'&');
