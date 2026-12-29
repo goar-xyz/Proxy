@@ -1,267 +1,267 @@
 {
-  "updatedAt": "2026-12-28T17:48:32.363706+00:00",
-  "liveUniqueExits": 2135,
+  "updatedAt": "2026-12-29T01:53:59.040930+00:00",
+  "liveUniqueExits": 1759,
   "geoDatabases": {
     "city": "2026-12-18T04:35:37Z",
     "country": "2026-12-18T04:35:37Z",
     "asn": "2026-12-21T08:15:44Z"
   },
   "protocols": {
-    "http": 1317,
-    "socks4": 457,
-    "socks5": 361
+    "http": 959,
+    "socks4": 456,
+    "socks5": 344
   },
   "ipTypes": {
-    "Corporate": 104,
-    "Mobile": 442,
-    "Residential": 1589
+    "Corporate": 108,
+    "Mobile": 385,
+    "Residential": 1266
   },
   "anonymity": {
-    "anonymous": 1414,
-    "elite": 721
+    "anonymous": 1231,
+    "elite": 528
   },
-  "countriesCount": 110,
+  "countriesCount": 109,
   "topCountries": [
     {
       "code": "ID",
       "name": "Indonesia",
-      "count": 558
+      "count": 341
     },
     {
       "code": "BR",
       "name": "Brazil",
-      "count": 95
-    },
-    {
-      "code": "MX",
-      "name": "Mexico",
-      "count": 92
+      "count": 85
     },
     {
       "code": "IN",
       "name": "India",
-      "count": 82
+      "count": 83
     },
     {
       "code": "US",
       "name": "United States",
-      "count": 79
+      "count": 82
     },
     {
       "code": "CO",
       "name": "Colombia",
-      "count": 79
-    },
-    {
-      "code": "TH",
-      "name": "Thailand",
-      "count": 79
+      "count": 72
     },
     {
       "code": "RU",
       "name": "Russia",
-      "count": 76
+      "count": 69
     },
     {
       "code": "BD",
       "name": "Bangladesh",
-      "count": 71
+      "count": 67
+    },
+    {
+      "code": "MX",
+      "name": "Mexico",
+      "count": 66
+    },
+    {
+      "code": "TH",
+      "name": "Thailand",
+      "count": 63
     },
     {
       "code": "PH",
       "name": "Philippines",
-      "count": 70
-    },
-    {
-      "code": "VE",
-      "name": "Venezuela",
-      "count": 47
+      "count": 58
     },
     {
       "code": "UA",
       "name": "Ukraine",
-      "count": 44
-    },
-    {
-      "code": "AR",
-      "name": "Argentina",
-      "count": 38
-    },
-    {
-      "code": "CN",
-      "name": "China",
-      "count": 36
-    },
-    {
-      "code": "TR",
-      "name": "Türkiye",
-      "count": 32
+      "count": 48
     },
     {
       "code": "NL",
       "name": "The Netherlands",
-      "count": 31
+      "count": 40
     },
     {
       "code": "VN",
       "name": "Vietnam",
-      "count": 29
+      "count": 34
     },
     {
-      "code": "KH",
-      "name": "Cambodia",
-      "count": 27
+      "code": "TR",
+      "name": "Türkiye",
+      "count": 33
+    },
+    {
+      "code": "VE",
+      "name": "Venezuela",
+      "count": 31
+    },
+    {
+      "code": "AR",
+      "name": "Argentina",
+      "count": 26
+    },
+    {
+      "code": "CN",
+      "name": "China",
+      "count": 25
     },
     {
       "code": "KE",
       "name": "Kenya",
-      "count": 27
+      "count": 25
     },
     {
-      "code": "PL",
-      "name": "Poland",
-      "count": 26
+      "code": "KH",
+      "name": "Cambodia",
+      "count": 24
+    },
+    {
+      "code": "NP",
+      "name": "Nepal",
+      "count": 23
     }
   ],
   "topCities": [
     {
-      "city": "Jakarta, ID",
-      "count": 33
-    },
-    {
       "city": "Bangkok, TH",
-      "count": 27
+      "count": 26
     },
     {
-      "city": "Phnom Penh, KH",
-      "count": 25
-    },
-    {
-      "city": "Nairobi, KE",
+      "city": "Jakarta, ID",
       "count": 24
     },
     {
-      "city": "Caracas, VE",
+      "city": "Phnom Penh, KH",
+      "count": 23
+    },
+    {
+      "city": "Nairobi, KE",
       "count": 21
     },
     {
-      "city": "Bekasi, ID",
-      "count": 18
-    },
-    {
-      "city": "Lima, PE",
-      "count": 16
-    },
-    {
       "city": "Kathmandu, NP",
-      "count": 15
-    },
-    {
-      "city": "Beijing, CN",
-      "count": 15
-    },
-    {
-      "city": "Bogotá, CO",
       "count": 14
     },
     {
-      "city": "Dhaka, BD",
-      "count": 12
+      "city": "Bogotá, CO",
+      "count": 13
     },
     {
-      "city": "Surabaya, ID",
-      "count": 12
+      "city": "Singapore, SG",
+      "count": 13
     },
     {
-      "city": "Phuket, TH",
-      "count": 11
+      "city": "Ho Chi Minh City, VN",
+      "count": 12
     },
     {
       "city": "Hanoi, VN",
+      "count": 12
+    },
+    {
+      "city": "Medellín, CO",
+      "count": 12
+    },
+    {
+      "city": "Caracas, VE",
+      "count": 12
+    },
+    {
+      "city": "Istanbul, TR",
       "count": 11
     },
     {
-      "city": "West Jakarta, ID",
-      "count": 11
+      "city": "Moscow, RU",
+      "count": 10
+    },
+    {
+      "city": "Guayaquil, EC",
+      "count": 9
+    },
+    {
+      "city": "Beijing, CN",
+      "count": 9
     }
   ],
   "topAsns": [
     {
-      "asn": "AS23969",
-      "isp": "TOT Public Company Limited",
-      "ipType": "Residential",
-      "count": 59,
-      "avgLatencyMs": 6229,
-      "countries": {
-        "TH": 59
-      }
-    },
-    {
       "asn": "AS216472",
       "isp": "High Speed For Internet Services L.L.C",
       "ipType": "Residential",
-      "count": 36,
-      "avgLatencyMs": 5704,
+      "count": 38,
+      "avgLatencyMs": 6780,
       "countries": {
-        "PL": 9,
-        "SY": 5,
-        "TR": 5,
-        "US": 5,
-        "GB": 4
+        "TR": 11,
+        "GB": 6,
+        "US": 6,
+        "UA": 5,
+        "SY": 3
       }
     },
     {
-      "asn": "AS9299",
-      "isp": "Philippine Long Distance Telephone Company",
+      "asn": "AS23969",
+      "isp": "TOT Public Company Limited",
       "ipType": "Residential",
-      "count": 32,
-      "avgLatencyMs": 5895,
+      "count": 38,
+      "avgLatencyMs": 6145,
       "countries": {
-        "PH": 32
-      }
-    },
-    {
-      "asn": "AS7713",
-      "isp": "PT Telekomunikasi Indonesia",
-      "ipType": "Mobile",
-      "count": 27,
-      "avgLatencyMs": 4652,
-      "countries": {
-        "ID": 27
-      }
-    },
-    {
-      "asn": "AS22884",
-      "isp": "TOTAL PLAY TELECOMUNICACIONES, S.A.P.I. DE C.V.",
-      "ipType": "Mobile",
-      "count": 20,
-      "avgLatencyMs": 5754,
-      "countries": {
-        "MX": 20
-      }
-    },
-    {
-      "asn": "AS52468",
-      "isp": "UFINET PANAMA S.A.",
-      "ipType": "Residential",
-      "count": 20,
-      "avgLatencyMs": 6750,
-      "countries": {
-        "CO": 8,
-        "PY": 4,
-        "EC": 3,
-        "GT": 2,
-        "NI": 1
+        "TH": 38
       }
     },
     {
       "asn": "AS215125",
       "isp": "Church of Cyberology",
       "ipType": "Residential",
-      "count": 19,
-      "avgLatencyMs": 3160,
+      "count": 28,
+      "avgLatencyMs": 3076,
       "countries": {
-        "NL": 19
+        "NL": 28
+      }
+    },
+    {
+      "asn": "AS52468",
+      "isp": "UFINET PANAMA S.A.",
+      "ipType": "Residential",
+      "count": 23,
+      "avgLatencyMs": 5803,
+      "countries": {
+        "CO": 14,
+        "EC": 4,
+        "HN": 2,
+        "CR": 1,
+        "PY": 1
+      }
+    },
+    {
+      "asn": "AS9299",
+      "isp": "Philippine Long Distance Telephone Company",
+      "ipType": "Residential",
+      "count": 22,
+      "avgLatencyMs": 5472,
+      "countries": {
+        "PH": 22
+      }
+    },
+    {
+      "asn": "AS22884",
+      "isp": "TOTAL PLAY TELECOMUNICACIONES, S.A.P.I. DE C.V.",
+      "ipType": "Mobile",
+      "count": 21,
+      "avgLatencyMs": 5814,
+      "countries": {
+        "MX": 21
+      }
+    },
+    {
+      "asn": "AS7713",
+      "isp": "PT Telekomunikasi Indonesia",
+      "ipType": "Mobile",
+      "count": 18,
+      "avgLatencyMs": 4959,
+      "countries": {
+        "ID": 18
       }
     },
     {
@@ -269,39 +269,23 @@
       "isp": "UNE EPM TELECOMUNICACIONES S.A.",
       "ipType": "Mobile",
       "count": 17,
-      "avgLatencyMs": 4370,
+      "avgLatencyMs": 4720,
       "countries": {
         "CO": 17
       }
     },
     {
-      "asn": "AS142386",
-      "isp": "PT JARINGAN LINTAS ARTHA",
-      "ipType": "Residential",
-      "count": 17,
-      "avgLatencyMs": 6176,
+      "asn": "AS14061",
+      "isp": "DigitalOcean, LLC",
+      "ipType": "Corporate",
+      "count": 13,
+      "avgLatencyMs": 1310,
       "countries": {
-        "ID": 17
-      }
-    },
-    {
-      "asn": "AS58821",
-      "isp": "PT Lintas Jaringan Nusantara",
-      "ipType": "Residential",
-      "count": 16,
-      "avgLatencyMs": 8814,
-      "countries": {
-        "ID": 16
-      }
-    },
-    {
-      "asn": "AS4808",
-      "isp": "China Unicom Beijing Province Network",
-      "ipType": "Mobile",
-      "count": 14,
-      "avgLatencyMs": 4747,
-      "countries": {
-        "CN": 14
+        "US": 4,
+        "SG": 3,
+        "IN": 2,
+        "CA": 1,
+        "GB": 1
       }
     },
     {
@@ -309,7 +293,7 @@
       "isp": "Airtel Networks Kenya Limited",
       "ipType": "Mobile",
       "count": 13,
-      "avgLatencyMs": 6178,
+      "avgLatencyMs": 7263,
       "countries": {
         "KE": 13
       }
@@ -319,19 +303,19 @@
       "isp": "Turk Telekom",
       "ipType": "Mobile",
       "count": 13,
-      "avgLatencyMs": 3908,
+      "avgLatencyMs": 3315,
       "countries": {
         "TR": 13
       }
     },
     {
-      "asn": "AS45899",
-      "isp": "VNPT Corp",
+      "asn": "AS147131",
+      "isp": "PT Global Sarana Elektronika",
       "ipType": "Residential",
       "count": 12,
-      "avgLatencyMs": 4844,
+      "avgLatencyMs": 5624,
       "countries": {
-        "VN": 12
+        "ID": 12
       }
     },
     {
@@ -339,9 +323,29 @@
       "isp": "Globe Telecoms",
       "ipType": "Mobile",
       "count": 12,
-      "avgLatencyMs": 7006,
+      "avgLatencyMs": 5171,
       "countries": {
         "PH": 12
+      }
+    },
+    {
+      "asn": "AS45899",
+      "isp": "VNPT Corp",
+      "ipType": "Residential",
+      "count": 11,
+      "avgLatencyMs": 5622,
+      "countries": {
+        "VN": 11
+      }
+    },
+    {
+      "asn": "AS58821",
+      "isp": "PT Lintas Jaringan Nusantara",
+      "ipType": "Residential",
+      "count": 11,
+      "avgLatencyMs": 8931,
+      "countries": {
+        "ID": 11
       }
     }
   ]
