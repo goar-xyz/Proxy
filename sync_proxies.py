@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import base64
 import ipaddress
 import json
 import os
@@ -130,6 +131,72 @@ PUBLIC_FEEDS: list[tuple[str, str, str, str]] = [
     ("jetkai", "https://raw.githubusercontent.com/jetkai/proxy-list/main/online-proxies/txt/proxies.txt", "text", "auto"),
 ]
 
+# V2Ray / VLESS / VMess / Trojan / Shadowsocks / Hysteria2 subscriptions.
+# Bodies are plain share-links or base64 (v2rayN, v2rayNG, Shadowrocket).
+SHARE_FEEDS: list[tuple[str, str]] = [
+    ("0xradikal-verified", "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/configs.txt"),
+    ("0xradikal-vless", "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/protocols/vless.txt"),
+    ("0xradikal-vmess", "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/protocols/vmess.txt"),
+    ("0xradikal-trojan", "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/protocols/trojan.txt"),
+    ("0xradikal-ss", "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/protocols/shadowsocks.txt"),
+    ("0xradikal-hy2", "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/protocols/hysteria2.txt"),
+    ("hamed-vless", "https://raw.githubusercontent.com/hamedcode/port-based-v2ray-configs/main/sub/vless.txt"),
+    ("hamed-vmess", "https://raw.githubusercontent.com/hamedcode/port-based-v2ray-configs/main/sub/vmess.txt"),
+    ("hamed-trojan", "https://raw.githubusercontent.com/hamedcode/port-based-v2ray-configs/main/sub/trojan.txt"),
+    ("hamed-ss", "https://raw.githubusercontent.com/hamedcode/port-based-v2ray-configs/main/sub/ss.txt"),
+    ("wlget", "https://raw.githubusercontent.com/WLget/V2Ray_configs_64/master/ConfigSub_list.txt"),
+    ("chaishpish", "https://raw.githubusercontent.com/chaishpish/free_server_v2ray/main/@TFMTProto"),
+    ("peasoft-raw", "https://raw.githubusercontent.com/peasoft/NoMoreWalls/master/list_raw.txt"),
+    ("peasoft", "https://raw.githubusercontent.com/peasoft/NoMoreWalls/master/list.txt"),
+    ("freefq", "https://raw.githubusercontent.com/freefq/free/master/v2"),
+    ("pawdroid", "https://raw.githubusercontent.com/Pawdroid/Free-servers/main/sub"),
+    ("ermaozi", "https://raw.githubusercontent.com/ermaozi/get_subscribe/main/subscribe/v2ray.txt"),
+    ("ripaojiedian", "https://raw.githubusercontent.com/ripaojiedian/freenode/main/sub"),
+    ("barry-far", "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/All_Configs_Sub.txt"),
+    ("mahdibland-v2", "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/sub_merge.txt"),
+    ("mahdibland-v2-b64", "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/sub_merge_base64.txt"),
+    ("mahdibland-ss", "https://raw.githubusercontent.com/mahdibland/ShadowsocksAggregator/master/sub/sub_merge.txt"),
+    ("mahdibland-ss-b64", "https://raw.githubusercontent.com/mahdibland/ShadowsocksAggregator/master/sub/sub_merge_base64.txt"),
+    ("aliilapro", "https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/server.txt"),
+    ("surfboard", "https://raw.githubusercontent.com/Surfboardv2ray/TGParse/main/configtg.txt"),
+    ("pooya", "https://raw.githubusercontent.com/MrPooyaX/VpnsFucking/main/BeVpn.txt"),
+    ("kamaji", "https://raw.githubusercontent.com/shabane/kamaji/master/hub/merged.txt"),
+    ("ts-sf", "https://raw.githubusercontent.com/ts-sf/fly/main/v2"),
+    ("awesome-vpn", "https://raw.githubusercontent.com/awesome-vpn/awesome-vpn/master/all"),
+    ("radar-vmess", "https://radarhub.top/by-protocol/vmess.txt"),
+    ("radar-vless", "https://radarhub.top/by-protocol/vless.txt"),
+    ("radar-trojan", "https://radarhub.top/by-protocol/trojan.txt"),
+    ("radar-hy2", "https://radarhub.top/by-protocol/hysteria2.txt"),
+    ("leidahub", "https://leidahub.top/v2ray.txt"),
+    ("subzio", "https://raw.githubusercontent.com/Subzio/subzio/main/WHITE_LIST_PROXY_COLLECTION.txt"),
+    ("subzio-trojan", "https://raw.githubusercontent.com/Subzio/subzio/main/TROJAN.txt"),
+    ("subzio-hy2", "https://raw.githubusercontent.com/Subzio/subzio/main/HYSTERIA2.txt"),
+    ("subzio-vless", "https://raw.githubusercontent.com/Subzio/subzio/main/VLESS.txt"),
+    ("leoncrawler-vless", "https://raw.githubusercontent.com/Leon406/SubCrawler/main/sub/share/vless"),
+    ("leoncrawler-ss", "https://raw.githubusercontent.com/Leon406/SubCrawler/main/sub/share/ss"),
+    ("koofi", "https://raw.githubusercontent.com/HosseinKoofi/GO_V2rayCollector/main/mixed_iran.txt"),
+    ("w177", "https://raw.githubusercontent.com/w1770946466/Auto_proxy/main/Long_term_subscription1"),
+    ("ruk1ng", "https://raw.githubusercontent.com/Ruk1ng001/freeSub/main/v2ray"),
+    ("3inker-sources", "https://raw.githubusercontent.com/3inker/v2ray-subscription/main/sources.txt"),
+    ("aetris-black", "https://raw.githubusercontent.com/flaafix/AetrisVPN-black-list/refs/heads/main/configs.txt"),
+    ("aetris-white", "https://raw.githubusercontent.com/flaafix/AetrisVPN-white-list-lite/refs/heads/main/AetrisVPN.txt"),
+    ("vlessforu", "https://sub.vlessfo.ru/vlessforu/working_configs.txt"),
+    ("barry-vmess", "https://raw.githubusercontent.com/barry-far/V2ray-config/main/Splitted-By-Protocol/vmess.txt"),
+    ("barry-vless", "https://raw.githubusercontent.com/barry-far/V2ray-config/main/Splitted-By-Protocol/vless.txt"),
+    ("barry-trojan", "https://raw.githubusercontent.com/barry-far/V2ray-config/main/Splitted-By-Protocol/trojan.txt"),
+    ("barry-ss", "https://raw.githubusercontent.com/barry-far/V2ray-config/main/Splitted-By-Protocol/ss.txt"),
+    ("matin-all", "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/all_sub.txt"),
+    ("matin-vless", "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/filtered/subs/vless.txt"),
+    ("matin-vmess", "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/filtered/subs/vmess.txt"),
+    ("matin-trojan", "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/filtered/subs/trojan.txt"),
+    ("matin-hy2", "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/filtered/subs/hysteria2.txt"),
+    ("zengfr-vmess", "https://raw.githubusercontent.com/zengfr/free-vpn-subscribe/main/vpn_sub_raw_vmess.txt"),
+    ("zengfr-vless", "https://raw.githubusercontent.com/zengfr/free-vpn-subscribe/main/vpn_sub_raw_vless.txt"),
+    ("zengfr-ss", "https://raw.githubusercontent.com/zengfr/free-vpn-subscribe/main/vpn_sub_raw_ss.txt"),
+    ("zengfr-trojan", "https://raw.githubusercontent.com/zengfr/free-vpn-subscribe/main/vpn_sub_raw_trojan.txt"),
+]
+SHARE_SCHEMES = ("ss", "ssr", "vmess", "vless", "trojan", "hysteria2", "tuic", "anytls")
+
 DATA_DIR = Path(os.getenv("DATA_DIR", "data"))
 MMDB_DIR = Path(os.getenv("MMDB_DIR", ".mmdb"))
 LIVE_DIR = DATA_DIR / "live"
@@ -139,6 +206,10 @@ ASN_DIR = DATA_DIR / "asn"
 ARCHIVE_DIR = DATA_DIR / "archive"
 DAILY_DIR = ARCHIVE_DIR / "daily"
 SUBMISSIONS_DIR = DATA_DIR / "submissions"
+SHARE_DIR = DATA_DIR / "share"
+SHARE_RE = re.compile(
+    r"(?i)\b((?:ss|ssr|vmess|vless|trojan-go|trojan|hysteria2|hysteria|hy2|tuic|anytls)://[^\s<>\"'`]+)"
+)
 
 CHECK_TIMEOUT = max(2.0, min(30.0, float(os.getenv("CHECK_TIMEOUT", "6") or "6")))
 CONCURRENCY = max(20, min(1000, int(os.getenv("CONCURRENCY", "400") or "400")))
@@ -743,6 +814,163 @@ def build_stats_and_asn(live_list: list[dict], db_builds: dict[str, str], now_is
     return stats, top_asns
 
 
+def _share_scheme(uri: str) -> str:
+    head = uri.split("://", 1)[0].lower()
+    if head in ("hysteria", "hy2", "hysteria2"):
+        return "hysteria2"
+    if head == "trojan-go":
+        return "trojan"
+    if head in SHARE_SCHEMES:
+        return head
+    return ""
+
+
+def _strip_share_fragment(uri: str) -> str:
+    return uri.split("#", 1)[0].rstrip(").,;]}>\"'")
+
+
+def extract_share_uris(text: str) -> list[str]:
+    if not text:
+        return []
+    found = [_strip_share_fragment(m.group(1)) for m in SHARE_RE.finditer(text)]
+    if found:
+        return found
+    compact = "".join(text.split())
+    if len(compact) < 24 or not re.fullmatch(r"[A-Za-z0-9+/=_-]+", compact[:4000] if len(compact) > 4000 else compact):
+        # Still try a full-body decode when the payload is one base64 blob with newlines already stripped.
+        if len(compact) < 24 or re.search(r"[^A-Za-z0-9+/=_-]", compact):
+            return []
+    pad = "=" * ((-len(compact)) % 4)
+    for decoder in (base64.b64decode, base64.urlsafe_b64decode):
+        try:
+            raw = decoder(compact + pad)
+        except Exception:
+            continue
+        decoded = raw.decode("utf-8", "ignore")
+        if "://" not in decoded:
+            continue
+        return [_strip_share_fragment(m.group(1)) for m in SHARE_RE.finditer(decoded)]
+    return []
+
+
+def _b64_sub(lines: list[str]) -> str:
+    blob = ("\n".join(lines) + "\n").encode("utf-8") if lines else b""
+    return base64.b64encode(blob).decode("ascii")
+
+
+async def publish_share_feeds(session: aiohttp.ClientSession) -> dict:
+    """Scrape V2Ray, Shadowsocks, Trojan, Hysteria2 and Shadowrocket subscriptions.
+
+    These are share-links, not HTTP/SOCKS exits. They are not run through the
+    GeoLite2 exit-IP checker. Dead feeds are skipped. One extra hop follows
+    raw GitHub and gist URLs named inside a feed.
+    """
+    seen_urls: set[str] = set()
+    by_proto: dict[str, list[str]] = {k: [] for k in SHARE_SCHEMES}
+    dedup: set[str] = set()
+    source_stats: list[dict] = []
+    gist_urls: list[str] = []
+    queue: list[tuple[str, str, int]] = [(n, u, 0) for n, u in SHARE_FEEDS]
+
+    def take(uri: str) -> None:
+        scheme = _share_scheme(uri)
+        if not scheme or uri in dedup:
+            return
+        if sum(len(v) for v in by_proto.values()) >= 80000:
+            return
+        dedup.add(uri)
+        by_proto[scheme].append(uri)
+
+    while queue:
+        name, url, depth = queue.pop(0)
+        if url in seen_urls:
+            continue
+        seen_urls.add(url)
+        txt = await fetch_text(session, url, timeout=25.0)
+        uris = extract_share_uris(txt) if txt else []
+        before = len(dedup)
+        for uri in uris:
+            take(uri)
+        added = len(dedup) - before
+        source_stats.append({"name": name, "url": url, "added": added, "ok": bool(txt)})
+        if "gist.githubusercontent.com" in url and txt:
+            gist_urls.append(url)
+        if depth == 0 and txt:
+            gist_extra = raw_extra = 0
+            for m in re.finditer(r"https?://[^\s<>\"'`]+", txt):
+                nxt = m.group(0).rstrip(").,;")
+                if "://" not in nxt:
+                    continue
+                host = nxt.split("/")[2].lower()
+                is_gist = "gist.githubusercontent.com" in host
+                is_raw = host.endswith("raw.githubusercontent.com") or host.endswith("cdn.jsdelivr.net")
+                if not (is_gist or is_raw):
+                    continue
+                if is_gist:
+                    gist_urls.append(nxt)
+                if nxt in seen_urls:
+                    continue
+                if is_gist and gist_extra < 25:
+                    gist_extra += 1
+                    queue.append((name + ":gist", nxt, 1))
+                elif is_raw and raw_extra < 6:
+                    raw_extra += 1
+                    queue.append((name + ":linked", nxt, 1))
+        log(f"Share {name}: +{added} ({'ok' if txt else 'empty'})")
+
+    for key in by_proto:
+        by_proto[key] = sorted(set(by_proto[key]))
+    mixed = sorted(dedup)
+    v2ray = sorted(set(by_proto["vmess"] + by_proto["vless"] + by_proto["trojan"]))
+
+    reset_dir(SHARE_DIR)
+    write_lines(SHARE_DIR / "all.txt", mixed)
+    write_lines(SHARE_DIR / "v2ray.txt", v2ray)
+    write_lines(SHARE_DIR / "ss.txt", by_proto["ss"])
+    write_lines(SHARE_DIR / "ssr.txt", by_proto["ssr"])
+    write_lines(SHARE_DIR / "vmess.txt", by_proto["vmess"])
+    write_lines(SHARE_DIR / "vless.txt", by_proto["vless"])
+    write_lines(SHARE_DIR / "trojan.txt", by_proto["trojan"])
+    write_lines(SHARE_DIR / "hysteria2.txt", by_proto["hysteria2"])
+    write_lines(SHARE_DIR / "tuic.txt", by_proto["tuic"])
+    write_lines(SHARE_DIR / "anytls.txt", by_proto["anytls"])
+    # Shadowrocket imports one base64 blob. v2rayN / v2rayNG take the plain files.
+    write_lines(SHARE_DIR / "shadowrocket.txt", [_b64_sub(mixed)])
+    write_lines(SHARE_DIR / "v2ray-base64.txt", [_b64_sub(v2ray)])
+
+    counts = {k: len(v) for k, v in by_proto.items()}
+    counts["all"] = len(mixed)
+    counts["v2ray"] = len(v2ray)
+    gist_urls = sorted(set(gist_urls))
+    write_lines(SHARE_DIR / "gists.txt", gist_urls)
+    now_iso = datetime.now(timezone.utc).isoformat()
+    index = {
+        "updatedAt": now_iso,
+        "note": "Scraped share links for V2Ray, Shadowsocks, Trojan, Hysteria2 and Shadowrocket. Not exit-IP checked.",
+        "counts": counts,
+        "endpoints": {
+            "all": "data/share/all.txt",
+            "v2ray": "data/share/v2ray.txt",
+            "v2rayBase64": "data/share/v2ray-base64.txt",
+            "shadowrocket": "data/share/shadowrocket.txt",
+            "shadowsocks": "data/share/ss.txt",
+            "shadowsocksr": "data/share/ssr.txt",
+            "vmess": "data/share/vmess.txt",
+            "vless": "data/share/vless.txt",
+            "trojan": "data/share/trojan.txt",
+            "hysteria2": "data/share/hysteria2.txt",
+            "tuic": "data/share/tuic.txt",
+            "anytls": "data/share/anytls.txt",
+            "gists": "data/share/gists.txt",
+        },
+        "gistCount": len(gist_urls),
+    }
+    write_json(SHARE_DIR / "index.json", index)
+    write_json(SHARE_DIR / "sources.json", {"updatedAt": now_iso, "feeds": source_stats})
+    log(f"Share publish: {counts} gists={len(gist_urls)} feeds={len(source_stats)}")
+    return index
+
+
 async def async_main(args: argparse.Namespace) -> int:
     today_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     now_iso = datetime.now(timezone.utc).isoformat()
@@ -752,11 +980,21 @@ async def async_main(args: argparse.Namespace) -> int:
 
     log(f"Config: mode={mode} CONCURRENCY={CONCURRENCY} TIMEOUT={CHECK_TIMEOUT}s MAX_ARCHIVES={MAX_ARCHIVES} MAX_PROXIES={MAX_PROXIES}")
 
+    if mode == "share":
+        async with aiohttp.ClientSession(headers={"User-Agent": UA}) as session:
+            await publish_share_feeds(session)
+        return 0
+
     candidates: dict[str, set[str]] = {}
     provider_counts: dict[str, int] = defaultdict(int)
     raw_pulled = 0
 
     async with aiohttp.ClientSession(headers={"User-Agent": UA}) as session:
+        if mode != "merge_only":
+            try:
+                await publish_share_feeds(session)
+            except Exception as e:
+                log(f"Share scrape failed: {type(e).__name__}: {e}", "WARN")
         mmdb_paths = await ensure_mmdb_files(session)
         cloud_cidrs = await load_cloud_cidrs(session)
         enricher = GeoLite2Enricher(mmdb_paths, cloud_cidrs)
@@ -891,7 +1129,7 @@ async def async_main(args: argparse.Namespace) -> int:
 def parse_args() -> argparse.Namespace:
     ap = argparse.ArgumentParser(description="Async proxy verifier with offline GeoLite2 (.mmdb) enrichment")
     ap.add_argument("--input", help="Path to a text file of custom proxies to check & auto-add")
-    ap.add_argument("--mode", choices=["full", "merge_only"], default=None)
+    ap.add_argument("--mode", choices=["full", "merge_only", "share"], default=None)
     return ap.parse_args()
 
 

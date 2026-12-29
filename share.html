@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>goarxyz · share links</title>
+<style>
+:root{--bg:#000;--s:#0c0c0c;--b:#1f1f1f;--t:#fff;--d:#8a8a8a;--r:16px}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg)}
+body{color:var(--t);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;max-width:720px;margin:auto;padding:0 16px calc(28px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:rgba(0,0,0,.82);backdrop-filter:blur(14px);padding:calc(14px + env(safe-area-inset-top)) 0 12px;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:26px;font-weight:800;letter-spacing:-1.2px}h1 span{color:var(--d)}
+a.back{color:var(--t);text-decoration:none;font-size:13px;font-weight:600;border:1px solid var(--b);background:var(--s);padding:6px 12px;border-radius:99px}
+.sub{color:var(--d);font-size:14px;margin:6px 0 14px}
+.grid{display:flex;flex-direction:column;gap:8px}
+.card{background:var(--s);border:1px solid var(--b);border-radius:var(--r);padding:12px 14px}
+.card .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card b{font-size:16px}
+.card .n{font-variant-numeric:tabular-nums;color:var(--d);font-size:13px}
+.card code{display:block;margin-top:8px;font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#ddd;word-break:break-all}
+.row{display:flex;gap:8px;margin-top:10px}
+button{border:1px solid var(--b);background:#000;color:var(--t);font:inherit;font-size:13px;font-weight:600;padding:8px 12px;border-radius:10px;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:#fff;color:#000;font-weight:600;font-size:13px;padding:8px 14px;border-radius:99px;opacity:0;transition:.2s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style></head><body>
+<header><h1>goar<span>xyz</span></h1><a class="back" href="./">Home</a></header>
+<p class="sub">V2Ray, VLESS, VMess, Shadowsocks, Trojan, Hysteria2, and a Shadowrocket subscription. Scraped from public lists. These are not the HTTP/SOCKS exits on the main list, and they are not exit-IP checked.</p>
+<div class="grid" id="grid"></div>
+<div class="toast" id="toast">Copied</div>
+<script>
+const CDN = "https://cdn.jsdelivr.net/gh/goar-xyz/Proxy@main/";
+const FILES = [
+  ["All share links", "data/share/all.txt", "all"],
+  ["V2Ray plain (VLESS + VMess + Trojan)", "data/share/v2ray.txt", "v2ray"],
+  ["V2Ray base64", "data/share/v2ray-base64.txt", "v2ray"],
+  ["Shadowrocket", "data/share/shadowrocket.txt", "all"],
+  ["VLESS", "data/share/vless.txt", "vless"],
+  ["VMess", "data/share/vmess.txt", "vmess"],
+  ["Shadowsocks", "data/share/ss.txt", "ss"],
+  ["ShadowsocksR", "data/share/ssr.txt", "ssr"],
+  ["Trojan", "data/share/trojan.txt", "trojan"],
+  ["Hysteria2", "data/share/hysteria2.txt", "hysteria2"],
+  ["TUIC", "data/share/tuic.txt", "tuic"]
+];
+const $ = id => document.getElementById(id);
+function toast(t){ const e=$("toast"); e.textContent=t; e.classList.add("on"); setTimeout(()=>e.classList.remove("on"), 900); }
+async function copy(text){
+  try{ await navigator.clipboard.writeText(text); toast("Copied"); }
+  catch(e){ toast("Copy failed"); }
+}
+function card(label, path, count){
+  const url = location.origin + location.pathname.replace(/[^/]+$/, "") + path;
+  const cdn = CDN + path;
+  const el = document.createElement("div");
+  el.className = "card";
+  el.innerHTML = '<div class="top"><b></b><span class="n"></span></div><code></code><div class="row"><button type="button" data-c="page">Copy page URL</button><button type="button" data-c="cdn">Copy CDN URL</button></div>';
+  el.querySelector("b").textContent = label;
+  el.querySelector(".n").textContent = count == null ? "" : Number(count).toLocaleString();
+  el.querySelector("code").textContent = cdn;
+  el.querySelector('[data-c="page"]').onclick = () => copy(url);
+  el.querySelector('[data-c="cdn"]').onclick = () => copy(cdn);
+  return el;
+}
+async function main(){
+  let counts = {};
+  try{
+    const r = await fetch("data/share/index.json", {cache:"no-store"});
+    if(r.ok) counts = (await r.json()).counts || {};
+  }catch(e){}
+  const grid = $("grid");
+  FILES.forEach(([label, path, key]) => grid.appendChild(card(label, path, counts[key])));
+}
+main();
+</script>
+</body></html>

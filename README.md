@@ -22,6 +22,7 @@ The list and the files are the product. The [browser](browser/) is an optional c
 | **Scraper** | Hourly GitHub Action. Rebuilds the live zones. Archive is append-only. |
 | **Quick check** | `repository_dispatch` workflow. Verifies a list you send and merges survivors. |
 | **Browser** | Optional. Loads `data/live/live.json` and opens pages through a Wisp relay. |
+| **Share links** | V2Ray, VLESS, VMess, Shadowsocks, Trojan, Hysteria2, and a Shadowrocket subscription. Separate files. Not exit-IP checked. |
 
 ---
 
@@ -56,6 +57,29 @@ Most free lists are a stale paste. This one:
 | `/data/archive/live-master.txt` | Every URI that ever passed |
 
 Text files are one entry per line.
+
+### Share links
+
+Scraped from public V2Ray, Shadowsocks, Trojan, and Shadowrocket subscriptions (plain text and base64). A link is kept when the URI parses. It is not run through the HTTP/SOCKS exit check, and it does not get a GeoLite2 record.
+
+| Path | Content |
+| --- | --- |
+| `/data/share/all.txt` | Every parsed share link |
+| `/data/share/v2ray.txt` | VLESS + VMess + Trojan, one per line |
+| `/data/share/v2ray-base64.txt` | Same set, base64 subscription |
+| `/data/share/shadowrocket.txt` | Base64 of every share link (Shadowrocket / 小火箭) |
+| `/data/share/vless.txt` | VLESS |
+| `/data/share/vmess.txt` | VMess |
+| `/data/share/ss.txt` | Shadowsocks (`ss://`) |
+| `/data/share/ssr.txt` | ShadowsocksR |
+| `/data/share/trojan.txt` | Trojan |
+| `/data/share/hysteria2.txt` | Hysteria2 |
+| `/data/share/tuic.txt` | TUIC |
+| `/data/share/index.json` | Counts |
+| `/data/share/sources.json` | Which feeds answered |
+| `/data/share/gists.txt` | Gist URLs discovered inside those feeds |
+
+Page: [share.html](https://goar-xyz.github.io/Proxy/share.html)
 
 ```bash
 curl -fsSL "https://cdn.jsdelivr.net/gh/goar-xyz/Proxy@main/data/live/all.txt"
@@ -113,6 +137,7 @@ GitHub Pages serves the `main` branch from `/`.
 | --- | --- |
 | `/` | Landing page |
 | `/list.html` | Live list and in-browser checker |
+| `/share.html` | V2Ray, Shadowsocks, Trojan, Shadowrocket files |
 | `/browser/` | Optional proxy browser |
 | `/openapi.json` | API spec |
 

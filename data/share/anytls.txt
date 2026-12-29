@@ -1,0 +1,3 @@
+anytls://05e07026-0e23-408e-bb70-aad38c6a7a66@hk.huidu51.com:51307?security=tls&type=tcp&allowInsecure=1&sni=huiduzl892.com&insecure=1&udp=1
+anytls://05e07026-0e23-408e-bb70-aad38c6a7a66@hk.huidu51.com:51308?security=tls&type=tcp&allowInsecure=1&sni=huiduzl892.com&insecure=1&udp=1
+anytls://afacef5b14b6e315f63a996d@72.249.200.68:8443?security=tls&type=tcp&packetEncoding=none&sni=72.249.200.68&sub_tag=B006-260618&udp=1&username=afacef5b14b6e315f63a996d&disable_sni=true

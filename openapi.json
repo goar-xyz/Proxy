@@ -20,50 +20,265 @@
     }
   ],
   "tags": [
-    { "name": "Live", "description": "Verified live proxies renewed every run" },
-    { "name": "Type", "description": "Live proxies grouped by protocol and IP type" },
-    { "name": "Country", "description": "Live proxies grouped by ISO 3166-1 alpha-2 country code" }
+    {
+      "name": "Live",
+      "description": "Verified live proxies renewed every run"
+    },
+    {
+      "name": "Type",
+      "description": "Live proxies grouped by protocol and IP type"
+    },
+    {
+      "name": "Country",
+      "description": "Live proxies grouped by ISO 3166-1 alpha-2 country code"
+    },
+    {
+      "name": "Share",
+      "description": "Scraped V2Ray, Shadowsocks, Trojan, Hysteria2 and Shadowrocket share links. Not exit-IP checked."
+    }
   ],
   "paths": {
+    "/data/share/all.txt": {
+      "get": {
+        "tags": [
+          "Share"
+        ],
+        "summary": "All scraped share links",
+        "responses": {
+          "200": {
+            "description": "All scraped share links"
+          }
+        }
+      }
+    },
+    "/data/share/v2ray.txt": {
+      "get": {
+        "tags": [
+          "Share"
+        ],
+        "summary": "VLESS + VMess + Trojan",
+        "responses": {
+          "200": {
+            "description": "VLESS + VMess + Trojan"
+          }
+        }
+      }
+    },
+    "/data/share/v2ray-base64.txt": {
+      "get": {
+        "tags": [
+          "Share"
+        ],
+        "summary": "V2Ray base64 subscription",
+        "responses": {
+          "200": {
+            "description": "V2Ray base64 subscription"
+          }
+        }
+      }
+    },
+    "/data/share/shadowrocket.txt": {
+      "get": {
+        "tags": [
+          "Share"
+        ],
+        "summary": "Shadowrocket base64 subscription",
+        "responses": {
+          "200": {
+            "description": "Shadowrocket base64 subscription"
+          }
+        }
+      }
+    },
+    "/data/share/ss.txt": {
+      "get": {
+        "tags": [
+          "Share"
+        ],
+        "summary": "Shadowsocks",
+        "responses": {
+          "200": {
+            "description": "Shadowsocks"
+          }
+        }
+      }
+    },
+    "/data/share/ssr.txt": {
+      "get": {
+        "tags": [
+          "Share"
+        ],
+        "summary": "ShadowsocksR",
+        "responses": {
+          "200": {
+            "description": "ShadowsocksR"
+          }
+        }
+      }
+    },
+    "/data/share/vmess.txt": {
+      "get": {
+        "tags": [
+          "Share"
+        ],
+        "summary": "VMess",
+        "responses": {
+          "200": {
+            "description": "VMess"
+          }
+        }
+      }
+    },
+    "/data/share/vless.txt": {
+      "get": {
+        "tags": [
+          "Share"
+        ],
+        "summary": "VLESS",
+        "responses": {
+          "200": {
+            "description": "VLESS"
+          }
+        }
+      }
+    },
+    "/data/share/trojan.txt": {
+      "get": {
+        "tags": [
+          "Share"
+        ],
+        "summary": "Trojan",
+        "responses": {
+          "200": {
+            "description": "Trojan"
+          }
+        }
+      }
+    },
+    "/data/share/hysteria2.txt": {
+      "get": {
+        "tags": [
+          "Share"
+        ],
+        "summary": "Hysteria2",
+        "responses": {
+          "200": {
+            "description": "Hysteria2"
+          }
+        }
+      }
+    },
+    "/data/share/tuic.txt": {
+      "get": {
+        "tags": [
+          "Share"
+        ],
+        "summary": "TUIC",
+        "responses": {
+          "200": {
+            "description": "TUIC"
+          }
+        }
+      }
+    },
+    "/data/share/index.json": {
+      "get": {
+        "tags": [
+          "Share"
+        ],
+        "summary": "Share-link counts",
+        "responses": {
+          "200": {
+            "description": "Share-link counts"
+          }
+        }
+      }
+    },
     "/data/live/all.txt": {
       "get": {
-        "tags": ["Live"],
+        "tags": [
+          "Live"
+        ],
         "summary": "All live proxies (protocol://ip:port)",
         "responses": {
-          "200": { "description": "Newline-delimited proxy URIs", "content": { "text/plain": { "schema": { "type": "string" } } } }
+          "200": {
+            "description": "Newline-delimited proxy URIs",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
         }
       }
     },
     "/data/live/plain.txt": {
       "get": {
-        "tags": ["Live"],
+        "tags": [
+          "Live"
+        ],
         "summary": "All live proxies (ip:port only)",
         "responses": {
-          "200": { "description": "Newline-delimited ip:port list", "content": { "text/plain": { "schema": { "type": "string" } } } }
+          "200": {
+            "description": "Newline-delimited ip:port list",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
         }
       }
     },
     "/data/live/elite.txt": {
       "get": {
-        "tags": ["Live"],
+        "tags": [
+          "Live"
+        ],
         "summary": "Elite anonymity live proxies (zero leaked headers)",
         "responses": {
-          "200": { "description": "Newline-delimited elite proxy URIs", "content": { "text/plain": { "schema": { "type": "string" } } } }
+          "200": {
+            "description": "Newline-delimited elite proxy URIs",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
         }
       }
     },
     "/data/live/fastest.txt": {
       "get": {
-        "tags": ["Live"],
+        "tags": [
+          "Live"
+        ],
         "summary": "Top 100 lowest-latency live proxies",
         "responses": {
-          "200": { "description": "Newline-delimited fastest proxy URIs", "content": { "text/plain": { "schema": { "type": "string" } } } }
+          "200": {
+            "description": "Newline-delimited fastest proxy URIs",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
         }
       }
     },
     "/data/live/live.json": {
       "get": {
-        "tags": ["Live"],
+        "tags": [
+          "Live"
+        ],
         "summary": "Full structured metadata for all live unique-exit proxies",
         "responses": {
           "200": {
@@ -72,7 +287,9 @@
               "application/json": {
                 "schema": {
                   "type": "array",
-                  "items": { "$ref": "#/components/schemas/ProxyItem" }
+                  "items": {
+                    "$ref": "#/components/schemas/ProxyItem"
+                  }
                 }
               }
             }
@@ -82,7 +299,9 @@
     },
     "/data/type/{type}.txt": {
       "get": {
-        "tags": ["Type"],
+        "tags": [
+          "Type"
+        ],
         "summary": "Live proxies filtered by protocol or IP class",
         "parameters": [
           {
@@ -91,27 +310,56 @@
             "required": true,
             "schema": {
               "type": "string",
-              "enum": ["http", "socks4", "socks5", "residential", "mobile", "corporate"]
+              "enum": [
+                "http",
+                "socks4",
+                "socks5",
+                "residential",
+                "mobile",
+                "corporate"
+              ]
             }
           }
         ],
         "responses": {
-          "200": { "description": "Newline-delimited proxy URIs", "content": { "text/plain": { "schema": { "type": "string" } } } }
+          "200": {
+            "description": "Newline-delimited proxy URIs",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
         }
       }
     },
     "/data/type/index.json": {
       "get": {
-        "tags": ["Type"],
+        "tags": [
+          "Type"
+        ],
         "summary": "Per-type proxy counts",
         "responses": {
-          "200": { "description": "JSON counts by protocol and IP type", "content": { "application/json": { "schema": { "type": "object" } } } }
+          "200": {
+            "description": "JSON counts by protocol and IP type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
         }
       }
     },
     "/data/country/{cc}.txt": {
       "get": {
-        "tags": ["Country"],
+        "tags": [
+          "Country"
+        ],
         "summary": "All live proxies for a country (mixed protocols)",
         "parameters": [
           {
@@ -119,43 +367,87 @@
             "in": "path",
             "required": true,
             "description": "Uppercase 2-letter ISO country code (e.g. US, DE, CA, SG)",
-            "schema": { "type": "string", "example": "US" }
+            "schema": {
+              "type": "string",
+              "example": "US"
+            }
           }
         ],
         "responses": {
-          "200": { "description": "Newline-delimited proxy URIs", "content": { "text/plain": { "schema": { "type": "string" } } } }
+          "200": {
+            "description": "Newline-delimited proxy URIs",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
         }
       }
     },
     "/data/country/{protocol}/{cc}.txt": {
       "get": {
-        "tags": ["Country"],
+        "tags": [
+          "Country"
+        ],
         "summary": "Live proxies for a specific country and protocol",
         "parameters": [
           {
             "name": "protocol",
             "in": "path",
             "required": true,
-            "schema": { "type": "string", "enum": ["http", "socks4", "socks5"] }
+            "schema": {
+              "type": "string",
+              "enum": [
+                "http",
+                "socks4",
+                "socks5"
+              ]
+            }
           },
           {
             "name": "cc",
             "in": "path",
             "required": true,
-            "schema": { "type": "string", "example": "US" }
+            "schema": {
+              "type": "string",
+              "example": "US"
+            }
           }
         ],
         "responses": {
-          "200": { "description": "Newline-delimited proxy URIs", "content": { "text/plain": { "schema": { "type": "string" } } } }
+          "200": {
+            "description": "Newline-delimited proxy URIs",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
         }
       }
     },
     "/data/country/index.json": {
       "get": {
-        "tags": ["Country"],
+        "tags": [
+          "Country"
+        ],
         "summary": "Per-country proxy counts",
         "responses": {
-          "200": { "description": "JSON counts by country code", "content": { "application/json": { "schema": { "type": "object" } } } }
+          "200": {
+            "description": "JSON counts by country code",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
         }
       }
     }
@@ -165,17 +457,63 @@
       "ProxyItem": {
         "type": "object",
         "properties": {
-          "dsn": { "type": "string", "example": "193.202.11.126:20000" },
-          "uri": { "type": "string", "example": "http://193.202.11.126:20000" },
-          "proto": { "type": "string", "enum": ["http", "socks4", "socks5"] },
-          "exitIp": { "type": "string", "example": "178.94.191.253" },
-          "anonymity": { "type": "string", "enum": ["elite", "anonymous", "transparent"] },
-          "countryCode": { "type": "string", "example": "CA" },
-          "country": { "type": "string", "example": "Canada" },
-          "city": { "type": "string", "example": "Shannon" },
-          "ipType": { "type": "string", "enum": ["Residential", "Mobile", "Corporate", "Unknown"] },
-          "latencyMs": { "type": "integer", "example": 420 },
-          "checkedAt": { "type": "string", "format": "date-time" }
+          "dsn": {
+            "type": "string",
+            "example": "193.202.11.126:20000"
+          },
+          "uri": {
+            "type": "string",
+            "example": "http://193.202.11.126:20000"
+          },
+          "proto": {
+            "type": "string",
+            "enum": [
+              "http",
+              "socks4",
+              "socks5"
+            ]
+          },
+          "exitIp": {
+            "type": "string",
+            "example": "178.94.191.253"
+          },
+          "anonymity": {
+            "type": "string",
+            "enum": [
+              "elite",
+              "anonymous",
+              "transparent"
+            ]
+          },
+          "countryCode": {
+            "type": "string",
+            "example": "CA"
+          },
+          "country": {
+            "type": "string",
+            "example": "Canada"
+          },
+          "city": {
+            "type": "string",
+            "example": "Shannon"
+          },
+          "ipType": {
+            "type": "string",
+            "enum": [
+              "Residential",
+              "Mobile",
+              "Corporate",
+              "Unknown"
+            ]
+          },
+          "latencyMs": {
+            "type": "integer",
+            "example": 420
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
         }
       }
     }
