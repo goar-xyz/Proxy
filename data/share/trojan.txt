@@ -1,10 +1,12 @@
 trojan://---------BanV2ray------------@179.237.74.104:361?mode=gun&amp;security=reality&amp;pbk=STMSSr7TuNNj8icCvugzrXFg_OCQz7EinmUnSl8__yE&amp;fp=firefox&amp;spx=%2F0741da572c9d4fe&amp;type=grpc&amp;sni=world.yahoo.com%3A443&amp;sid=c9d8
 trojan://---------BanV2ray------------@179.237.74.104:584?mode=gun&amp;security=reality&amp;pbk=STMSSr7TuNNj8icCvugzrXFg_OCQz7EinmUnSl8__yE&amp;fp=firefox&amp;spx=%2F0741da572c9d4fe&amp;type=grpc&amp;sni=world.yahoo.com%3A443&amp;sid=a385e5ea
 trojan://-40f9-475c-bf46-e3883ee7da5c2b60d6a-a2f5-40ff-b7f9-f7658abcbf26@67.21.93.242:443?security=tls&sni=upay.com&type=tcp&headerType=none
+trojan://-bFSFvWp66LNtqKMsSbZg9RCfFyBhC@37.18.15.239:443?security=tls&alpn=h2%2Chttp%2F1.1&insecure=0&headerType=&fp=firefox&type=tcp&allowInsecure=0&sni=node229.overgroup.cloud
 trojan://01bb2e90-b0a3-8fea-2e5e-111cea1e3e7a@http.dev:443?path=/eyJqdW5rIjoiU1lRWEQyblRrSGUiLCJwcm90b2NvbCI6InRyIiwibW9kZSI6InByb3h5aXAiLCJwYW5lbElQcyI6W10sInJlbGF5SWR4Ijo0fQ==&security=tls&host=d1.charlie4871.workers.dev&fp=chrome&type=ws&allowInsecure=0&sni=d1.charlie4871.workers.dev
 trojan://02e653c9-7c93-46a9-999d-11834bd0c577@132.145.51.172:443?security=tls
 trojan://02e79dc6-40ed-41f6-b810-1c59980da3fe@152.175.12.244:55619?allowInsecure=1&sni=www.biliimg.com
 trojan://02e79dc6-40ed-41f6-b810-1c59980da3fe@152.175.12.244:55619?security=tls&sni=www.biliimg.com
+trojan://02e79dc6-40ed-41f6-b810-1c59980da3fe@152.175.12.244:55619?type=tcp&sni=www.biliimg.com&security=tls&allowInsecure=1
 trojan://05742120-ce23-4cc8-88f5-6d221ce45bf4@129.146.242.130:443?security=tls
 trojan://06898f03-c1d6-40cb-ab76-8f110f5ca0e3@3a4u0k01.mcfront.xyz:31811?type=tcp&headerType=none
 trojan://08964210-e7b8-11ec-95aa-1239d0255272@w12.udpgw.com:443?security=tls
@@ -26,6 +28,7 @@ trojan://0ab6c98dae3b48e8b9c4a776b6c9c19a@193.108.119.15:443?security=tls&insecu
 trojan://0ab6c98dae3b48e8b9c4a776b6c9c19a@193.108.119.78:443?security=tls&amp;insecure=0&amp;headerType=none&amp;fp=chrome&amp;type=tcp&amp;allowInsecure=0&amp;sni=www.iloverussia2026.com
 trojan://0ab6c98dae3b48e8b9c4a776b6c9c19a@193.108.119.78:443?security=tls&amp;insecure=0&amp;headerType=none&amp;type=tcp&amp;allowInsecure=0&amp;sni=www.iloverussia2026.com
 trojan://0ab6c98dae3b48e8b9c4a776b6c9c19a@208.69.78.19:443?security=tls&amp;insecure=0&amp;headerType=none&amp;type=tcp&amp;allowInsecure=0&amp;sni=www.yourultimateprofessionalcareerhub.com
+trojan://0ab6c98dae3b48e8b9c4a776b6c9c19a@208.69.78.33:443?security=tls
 trojan://0ab6c98dae3b48e8b9c4a776b6c9c19a@216.106.186.46:443?security=tls&amp;insecure=0&amp;headerType=none&amp;fp=firefox&amp;type=tcp&amp;allowInsecure=0&amp;sni=cdn.findlocaljobnetworkandbuildcommunityconnections.com
 trojan://0ab6c98dae3b48e8b9c4a776b6c9c19a@216.152.147.152:443?security=tls&amp;insecure=0&amp;headerType=none&amp;type=tcp&amp;allowInsecure=0&amp;sni=learn.connectingpeoplewithgreatjobs.com
 trojan://0ab6c98dae3b48e8b9c4a776b6c9c19a@216.152.147.48:443?security=tls&amp;insecure=0&amp;headerType=none&amp;fp=chrome&amp;type=tcp&amp;allowInsecure=0&amp;sni=courses.connectingpeoplewithgreatjobs.com
@@ -64,6 +67,13 @@ trojan://0b65bb06-6b28-487a-8e3c-820dda51e977@104.21.12.87:443?security=tls&sni=
 trojan://0b65bb06-6b28-487a-8e3c-820dda51e977@series-v1.samanehha.co:443?security=tls&sni=series-v1.samanehha.co&type=ws&path=/43xf5zgeApzDAfhOHq&Host=series-v1.samanehha.co
 trojan://0bb3b49a-7573-4d28-bf0c-d3f7777d8f9b@152.175.12.244:55619?allowInsecure=1&sni=www.biliimg.com
 trojan://0bb3b49a-7573-4d28-bf0c-d3f7777d8f9b@152.175.12.244:55619?security=tls&sni=www.biliimg.com
+trojan://0c075281-23c1-4e73-b52f-86e6991a537c@171.22.114.64:8443?Telegram=@GozargahAzad,@GozargahAzad,@GozargahAzad,@GozargahAzad,@GozargahAzad,@GozargahAzad,@GozargahAzad&host=k5acb.jtpy.bwj.8g.edush.ccwu.cc&path=/pg/li8571-f86256e9bb5299f2&sni=k5acb.jtpy.bwj.8g.edush.ccwu.cc&type=ws
+trojan://0c075281-23c1-4e73-b52f-86e6991a537c@171.22.114.64:8443?host=k5acb.jtpy.bwj.8g.edush.ccwu.cc&path=%2Fpg%2Fli8571-f86256e9bb5299f2&sni=k5acb.jtpy.bwj.8g.edush.ccwu.cc&type=ws
+trojan://0c075281-23c1-4e73-b52f-86e6991a537c@171.22.114.64:8443?host=k5acb.jtpy.bwj.8g.edush.ccwu.cc&path=/pg/li8571-f86256e9bb5299f2&sni=k5acb.jtpy.bwj.8g.edush.ccwu.cc&type=ws
+trojan://0c075281-23c1-4e73-b52f-86e6991a537c@178.105.105.182:8443?host=k5acb.jtpy.bwj.8g.edush.ccwu.cc&path=%2Fpg%2Fli8571-f86256e9bb5299f2&sni=k5acb.jtpy.bwj.8g.edush.ccwu.cc&type=ws
+trojan://0c075281-23c1-4e73-b52f-86e6991a537c@178.105.105.182:8443?host=k5acb.jtpy.bwj.8g.edush.ccwu.cc&path=/pg/li8571-f86256e9bb5299f2&sni=k5acb.jtpy.bwj.8g.edush.ccwu.cc&type=ws
+trojan://0c075281-23c1-4e73-b52f-86e6991a537c@91.228.155.198:443?host=a6lcn.d1pu.3vx.yg.250602.cc.cd&path=/pg/li8571-f86256e9bb5299f2&sni=a6lcn.d1pu.3vx.yg.250602.cc.cd&type=ws
+trojan://0c075281-23c1-4e73-b52f-86e6991a537c@91.228.155.198:8443?host=62edj.njxo.xha.6a.10081.cc.cd&path=/pg/li8571-f86256e9bb5299f2&sni=62edj.njxo.xha.6a.10081.cc.cd&type=ws
 trojan://0c355515-b1e5-4c0a-b843-e1defbe7c0fa@trny.ballistics.top:443?security=tls&type=tcp&headerType=none
 trojan://0c6a3341e8d5ab17@103.172.116.196:3389?security=tls
 trojan://0c6a3341e8d5ab17@5.44.249.42:3389?security=tls&type=tcp&headerType=none
@@ -184,7 +194,6 @@ trojan://2f8b959c-6b33-48ad-9ca6-0622c2de705b@vpnpool.stablize.top:443?security=
 trojan://2fadf1dc-f401-4225-ac95-da030118eaef@falungong.19890604.day:10823?type=tcp&sni=cloudflare.node-ssl.cdn-alibaba.com&allowInsecure=1
 trojan://31591f6d-a620-4d78-80c1-a2c1625f8192@3.38.185.207:443?allowInsecure=0&sni=3.38.185.207
 trojan://31591f6d-a620-4d78-80c1-a2c1625f8192@43.200.1.210:443?allowInsecure=0&sni=43.200.1.210
-trojan://31591f6d-a620-4d78-80c1-a2c1625f8192@43.200.1.210:443?allowInsecure=1&sni=43.200.1.210
 trojan://31591f6d-a620-4d78-80c1-a2c1625f8192@43.200.1.210:443?security=tls&amp;sni=43.200.1.210
 trojan://31591f6d-a620-4d78-80c1-a2c1625f8192@43.200.1.210:443?security=tls&headerType=none&type=tcp&allowInsecure=0&sni=43.200.1.210
 trojan://31591f6d-a620-4d78-80c1-a2c1625f8192@43.200.1.210:443?security=tls&sni=43.200.1.210
@@ -257,6 +266,7 @@ trojan://4bacb8f1a089763b@5.44.249.53:3306?security=tls&type=tcp&headerType=none
 trojan://4bacb8f1a089763b@60.248.114.182:3306?security=tls&type=tcp&headerType=none
 trojan://4bacb8f1a089763b@60.249.3.126:3389?security=tls&type=tcp&headerType=none
 trojan://4bd8ab61-7e87-4ee6-be58-fe14fc62e6c0@ca1.trojanvh.xyz:80?security=tls
+trojan://4bd8ab61-7e87-4ee6-be58-fe14fc62e6c0@ca1.trojanvh.xyz:80?security=tls&sni=ca1.trojanvh.xyz
 trojan://4d111af8-5078-37e0-a583-34155f60b32c@129.146.175.86:44302?security=tls&sni=phxv001.jd0001.top
 trojan://4d111af8-5078-37e0-a583-34155f60b32c@152.70.143.228:44302?security=tls
 trojan://4d706727-996f-4427-930d-60f3bd414cf9@cnamemk.ciscocdn1.live:443?security=tls&sni=c2mk.ciscocdn1.live&type=ws&host=c2mk.ciscocdn1.live&path=%2FrDCYQta83d0oPABKBhcIX
@@ -385,6 +395,7 @@ trojan://718c4ef4-9f65-496c-9547-f27e4226c4f5@jp1.downloadvip.cfd:443?security=t
 trojan://718c4ef4-9f65-496c-9547-f27e4226c4f5@sg1.downloadvip.cfd:443?security=tls&sni=jssg1.xn--mes358acgm99l.com&type=tcp&headerType=none
 trojan://718c4ef4-9f65-496c-9547-f27e4226c4f5@sg2.downloadvip.cfd:443?security=tls&sni=jssg1.xn--mes358acgm99l.com&type=tcp&headerType=none
 trojan://73658d71-be45-4495-bc3e-e69d36ce73b5@103.234.53.23:50014?security=tls&sni=telewebion.com
+trojan://736cd94d-7b94-3e44-8106-3419f64eaf09@a12.taipeicitygovernment.org.ua:3462?security=tls
 trojan://750a29bf-0a40-437f-b120-38de74ae7eaf@141.147.191.85:28443?security=tls
 trojan://750a29bf-0a40-437f-b120-38de74ae7eaf@155.248.172.87:28443?security=tls
 trojan://750a29bf-0a40-437f-b120-38de74ae7eaf@168.138.189.17:28443?security=tls
@@ -397,6 +408,7 @@ trojan://750a29bf-0a40-437f-b120-38de74ae7eaf@89.163.220.99:28443?security=tls
 trojan://76c37acb-6637-4d7e-826e-0a2e15370d2f@8r5u01.abzoones.xyz:36851?type=tcp&headerType=none
 trojan://7791bb300c8e7840b29e95b062148425@154.23.160.126:8444?allowInsecure=1&amp%3Bfp=chrome
 trojan://7791bb300c8e7840b29e95b062148425@154.23.160.126:8444?allowInsecure=1&fp=chrome
+trojan://7791bb300c8e7840b29e95b062148425@154.23.160.126:8444?allowInsecure=1&sni=154.23.160.126
 trojan://784d5c1f-69d8-4967-bc61-426983744ee5@t2.google.bforward2.uk:443?sni=t2.google.bforward2.uk
 trojan://789deb40-7e9a-11ed-8512-1239d0255272@51.222.86.136:443?security=tls&sni=google.com&type=tcp&headerType=none
 trojan://790c6741-ea40-4af2-99e5-8eaf193d8acc@159.69.25.32:2053?allowInsecure=1&sni=wEb-50b051-Fd1a77.KInGneT7dMN.Biz.id&alpn=http/1.1&type=ws&host=wEb-50b051-Fd1a77.KInGneT7dMN.Biz.id&path=/tr/xgIpW572ghv1vWk0aW9?ed=2560
@@ -624,7 +636,6 @@ trojan://9bd9f0da-cb8b-4bd3-9f80-efa1be67daa0@naiu-hk.05vr9nyqg5.download:13007?
 trojan://9c822f05-cfdc-479a-9534-60f3d4127435@138.2.113.248:443?security=tls
 trojan://9cf656d0-6283-4a69-a64c-3806529ba2cd@svip.88de.hongxingdl.vip:18147?security=tls&amp;sni=mm2.redapricotcloud.com&amp;type=tcp&amp;headerType=none
 trojan://9d3b1e0e-252a-4c67-9628-8b62e77197e7@pl.mjt001.com:443?security=tls&type=tcp&headerType=none
-trojan://9efd3f19-c7cb-4fa9-8d66-0598043597dc@zhilegelian444.bpca2026.top:443?security=tls&sni=zhilegelian444.bpca2026.top
 trojan://9efd3f19-c7cb-4fa9-8d66-0598043597dc@zhilegelian444.bpca2026.top:443?security=tls&sni=zhilegelian444.bpca2026.top&type=ws&path=%2Fimages&Host=zhilegelian444.bpca2026.top
 trojan://9efd3f19-c7cb-4fa9-8d66-0598043597dc@zhilegelian444.bpca2026.top:443?security=tls&sni=zhilegelian444.bpca2026.top&type=ws&path=/images&Host=zhilegelian444.bpca2026.top
 trojan://9f0ae767-0156-460c-acd6-67cb3000faf1@bgroup.node1.t.nodelist-gfwairport1.download:50001?security=tls&type=tcp&headerType=none
@@ -652,11 +663,10 @@ trojan://F1V7MhBl382cAjQnT8MJ9y9DUSQ1uN2J@ssl-ger.zorfel.ir:8443?security=realit
 trojan://F1V7MhBl382cAjQnT8MJ9y9DUSQ1uN2J@ssl-ger.zorfel.ir:8443?security=reality&pqv=F3kr2Uor51L1CfCqPzrbNFPCeeLbECDN35aFbGfi1TYNYy3DZoBnVgi5e4GUV_u2_CcMSQRxrOPXMd-i4fPA-2hsnLQNGrJiLVsLMuY5ofTCcnyc4mQMjoVPGJQ22jf4CIbeBoHgpfJShJpUNM7ridDdq1618mh6Ljv4Jm1Wml5PhQfw_gS1V9X3qCQkPm88Sti7_aPp0Cr0ZdoFNxyxzgyr-TWy21d82rQeBKCzrgfemCiq00Vv2AfKAr2zZs1VsqZAwpxEspyCjgLmtQwlk7E_5krxIyvPa0as3td0R6wB_DaSfAYfDJo8nCyiGmY3RJOIQol4QJ_TMgf8CwnOf8M-HVTZUdZ6BsDmp2Q05FRqtDsr_WEAnxhsuFrRw9KOba6g3fzeUqPbAUh4B8FSFsdJpC7UneaYFaASDSCtOj54Ez8yAlneTiC8720FbNQ1V-tDmsjW79I-V96cgspPxWnzmO38KsfQIZ0q9CSB7MJw_MMg1NCEd79eHDztF5CcESnf-ciiFPu-kyS6pavXOTaL-lNmX-eRLXHGCj-QQREhVI6nOSCov5XjtZ3V95vEnIId5R50UYEii9rbsxvqXDcSsHvVfHqF78ogB_1hDaWqRLalHIsG8BndkqZ0md5RZneuREcElFNX3QBG_2Oqrj87Ru9PcusyYlN6wKW7vtG7Ke7c9Aa8N9MsEGhxd56rkYKpvgcgPdVNwUVAndPOCdepc6moUyEWxgYlXCkGsgpmaKf63SmuArKIjYa1KzHfrO4PpTcJoAdDMrxCDf02AUkxgh4_7V04dC3rlMCIylW-3ULtZPV8XF0OgrPbcIbJxTwntpelp6yNJg4BQT0onEsOdilAb8mb013I5fYLLoPyF-zo-MHoSqJBP2AchlyMMEdijYvAH_uaQWmNljAcoPg_7W_fPTUcZNzu8B1VVE6d4uaep-W90i07upU_VycOUolR-kvMsUQCIVZ99zZH6tnHEkITgT3FTJ7ksZ2l-TtpRyQ-T0S-aDqzK0uzb_NhlndE-15AwzAfv1Fu9qga5C4AifuYvkRiI2CN5YQI4YvoNk3bJWMWi5QjjdXRVYn8PiBGfZ3CKjY_aMR2FCdjVhifbz6K-hV2MUqLYswV6kFXrWfsRUMkkEbUaPBXylvGK6cO8KsNegvsMSP5EYJz9g0Nj9Qzf9yh6MYwCPfFTRF8UPbp0XSPcbqvawgvijYLbsawqjLD9QZ5Tjjf5bx0eWWq0LT1v-a8N3eGGU7Nn6cEvt15IIG1kM3BK21YgDdHsLx5HH_UQikkcJY4KQk9GmtVsLVDJ5vQfnCb9P--m1bk_q669U0-AXK7hCpjXKEry7TyQtK_5HwF6m6YhR_TcWxan87vYAYTFJmZLrGQs87rEPuNa5sW-LqxFObZFb4CxXMxj_LVYft_JHAUQC9G-8WwRVks1FYL4CzNA7LbV273z44isSUhTE53NeTfo-ZlccwbYWMT3mGCZ_Y1ur7a7XxH5prBwjPTZdHMyK6ijXO72iNDQQjUdtoCiz5ttozGRbJUJAy5hBG0K1DnRBfdOpSTr9lbM3EgeabjbG1g1vKTd2U50xnxUutEe6VgEIPuwY7PxnB-Ko8wFXra8wIO3_4GII3LHkMWbWJybuclRT89U_ia9xuVvDqgODzIQ7I7NNFK8Z3tUOlIT_FlnH7G1imcbThTOtxlXt9_XlR1_dlXjMOEnTpwP58JOo_fHIMI9sYng2YsNxPaxu1Wbg2ItP6ty3VH-UjGftdYuCPpLLYdnBsyv1N01qJ9LRj9B5gTLDOMv2Ku5CsWkDUwMB4qwu9ysnBZUWQWYniMYIB058qvU5gm_Z5F0ObVZ5glWzTQNMnSiY7SoUx5TqRFT_yfaBufBBzDQUIDHvOLqhX38vzHrN6RxXfna7Z21PRGwXurDx5eKu3fR9Wj1_iBWT0IrfwX4KCXU3Kevfkf-_47XL761s3F-x52zU6X6HY6cQLu7WtYBo5h9et3sE3tim6owWTQyF987fyzBgI9nnWFZyKRGRfNWRLMy7JgAXv7PO4UA2T9qy21436YORuzPJHPnV92VdbPsASPfLT5EicjM6a9o9z1tgJ8oqBXMzNGGg2JCdebxy9XY4wPjutOiAeRx7f0f3Mw-OG9fS5p7rusl435eyoOvmhLEUu8ZUwZVVCMVBZ-5uVIXOU1Me8VbNWdtvc8cYydmZq_LZ8oEaIjCT06dqV_Ashg0N9k_KPOIW2vKR1gqzp7idIQQk7w05o5s9hKhCYNWSQUrl1R5rd3tgoLnfcuyu7oEaANUtE992C-UU91HjMd9gYvdd6TeCfQRjwC05H6gdUGmVoUbJu4QRYQ4pNTvtqQf7h66YXkV7Q7-tiKNk1fKzD0cMMk2Nf3jbARHkE74-s2sD229eMlo5x5DcIK3BnkTuMICXMZQdYBiVRck3CfK7iGloFJePr1ez4mKYwRTrmyEFHDyxLD-XvH6FM8WAu6d19RAZE6P-Kpdon8ZQE0EDeCDJoDfdbsC6BsUi3HpCpBSsjuX_algs214eU60_8RgUhBXuamrHIGBAR19sn1JkWzCzR6cBk2-fZWvt1KlPQmu52n3iWFA1Q&pbk=VEWqkVrE8xDGgnYuFuRnprmgV0u5UQiExEQciJr8piE&headerType=none&fp=chrome&type=tcp&sni=play.google.com&sid=95ee3fed069cb99c
 trojan://F3CSSRxD8uljgF73IAn34C3aE9wSqAzZDp5ZOCpxDBRacNYelOYayKTe826Xy0@219.76.13.180:443?security=tls&sni=stutter.freetrade.link
 trojan://F3CSSRxD8uljgF73IAn34C3aE9wSqAzZDp5ZOCpxDBRacNYelOYayKTe826Xy0@45.64.22.55:443?security=tls&sni=stutter.freetrade.link
-trojan://F3NzMNuYnG7akU2mSlBY@193.123.160.109:8443?allowInsecure=1&type=tcp
 trojan://F3NzMNuYnG7akU2mSlBY@193.123.160.109:8443?security=tls
-trojan://F3NzMNuYnG7akU2mSlBY@193.123.160.109:8443?sni=www.microsoft.com&allowInsecure=1&type=tcp&fp=chrome
 trojan://FDIypSwe64a3DA7un2R8DFjYXZO3NS05gKZTTOC8SxO0Fy3cqYg3EaFDA3ABaEYKNx39D@kuame.missionsec.us:443?security=tls&amp;headerType=none&amp;type=tcp&amp;sni=kuame.missionsec.us
 trojan://FLpONjB2Lb@139.162.45.139:443?security=tls
+trojan://FkQH0Q5EFneySv20Qj3yoArD2GSb2XZF@95.143.196.32:443?security=tls
 trojan://FkQH0Q5EFneySv20Qj3yoArD2GSb2XZF@95.143.196.97:443?security=tls&amp;alpn=h2%2Chttp%2F1.1&amp;insecure=0&amp;headerType=none&amp;fp=chrome&amp;type=tcp&amp;allowInsecure=0&amp;sni=connect-se.mimowhat.online
 trojan://G0qdIpSMbEuknfkNxW7VujZ229kvyuRs@46.203.233.127:8447?mode=gun&amp;security=tls&amp;alpn=h2&amp;insecure=0&amp;fp=firefox&amp;type=grpc&amp;serviceName=grpc&amp;allowInsecure=0&amp;sni=dl3560.static.tv-av.fun
 trojan://GBEqN2BggZfFExc5pTTHUA@ipfast.kingmna.com:443?pcs=cd6e838b9bfe31cab8b3d5c858b0d6223fe84ece236c1fdb281be93c302e1e6e&amp;path=%2FTELEGRAM-%40N%55FiLTER-TELEGRAM-%40N%55FiLTER-TELEGRAM-%40N%55FiLTER-TELEGRAM-%40N%55FiLTER-TELEGRAM-%40N%55FiLTER-TELEGRAM-%40N%55FiLTER-TELEGRAM-%40N%55FiLTER-TELEGRAM-%40N%55FiLTER&amp;security=tls&amp;insecure=0&amp;host=copy_az_channel_N%55FiLTER_10i.global.ssl.fastly.net.&amp;type=ws&amp;allowInsecure=0&amp;sni=cdn.akamai.steamstatic.com
@@ -694,6 +704,7 @@ trojan://Ixtv9_2nDz2YYxxiM3Q7Xncf1OZRHSDF@46.203.233.127:8446?security=tls&alpn=
 trojan://Ixtv9_2nDz2YYxxiM3Q7Xncf1OZRHSDF@46.203.233.127:8446?security=tls&amp;alpn=http%2F1.1&amp;insecure=0&amp;headerType=none&amp;fp=chrome&amp;type=tcp&amp;allowInsecure=0&amp;sni=filesf1c9.static.tv-av.fun
 trojan://JeSDlzqBCKqUCmDskZDSIvgscdvOYWbd@gkifo-8-tr-0.tw-tpe-hinet-0-0.o-two.xyz:889?security=tls&sni=o-two.bond
 trojan://KLF0qOU0ZZGw5Tnu@121.78.213.3:443?security=tls&sni=swift.protocolbuffer.com
+trojan://LSS6HLnp7IeEEJUcox@nl-1.tr202607.com:443?security=tls
 trojan://LYaEYwjN8LjWTRJdCCTzW7V6gK7atJVu@94.103.173.70:9443?security=tls&amp;insecure=0&amp;headerType=none&amp;type=tcp&amp;allowInsecure=0&amp;sni=de-1.hysteria.ltd
 trojan://LcICDcp%21jD9TFV%24NbH@172.67.150.22:443?path=%2Ftr%2Fpg4wM48V9O859nmqsJg22EOFKN4S570y%3Fed%3D2560&security=tls&alpn=http%2F1.1&insecure=0&host=dl2uf-ivdezilz3e86rk18.hhvt37tjm2xbosql5hxogn-y.workers.dev&fp=chrome&type=ws&allowInsecure=0&sni=dl2uF-iVdeZILZ3E86rK18.Hhvt37tjm2XBOsQL5HXogN-Y.woRKERS.dEv
 trojan://LcICDcp%21jD9TFV%24NbH@dl2uf-ivdezilz3e86rk18.hhvt37tjm2xbosql5hxogn-y.workers.dev:443?path=%2Ftr%2Fpg4wM48V9O859nmqsJg22EOFKN4S570y%3Fed%3D2560&security=tls&alpn=http%2F1.1&insecure=0&host=dl2uf-ivdezilz3e86rk18.hhvt37tjm2xbosql5hxogn-y.workers.dev&fp=chrome&type=ws&allowInsecure=0&sni=dl2uF-iVdeZILZ3E86rK18.Hhvt37tjm2XBOsQL5HXogN-Y.woRKERS.dEv
@@ -739,7 +750,9 @@ trojan://MITIVpN@167.82.76.7:443?security=tls&amp;alpn=http%2F1.1&amp;insecure=0
 trojan://MITIVpN@199.232.78.101:443?path=/---@Tarkshodeh---@Tarkshodeh/---@Tarkshodeh---@Tarkshodeh/---@Tarkshodeh---@Tarkshodeh/NLSus---@Tarkshodeh---@Tarkshodeh/---@Tarkshodeh---@Tarkshodeh/---@Tarkshodeh---@Tarkshodeh&security=tls&alpn=http/1.1&insecure=0&host=mitivpn---ss--s---mitivpn-11e.global.ssl.fastly.net&fp=chrome&type=ws&allowInsecure=0&sni=ssl.fastly.com
 trojan://MITIVpN@199.232.78.160:443?path=/&security=tls&alpn=http/1.1&insecure=0&host=mitivpn---ss--s---mitivpn-44e.global.ssl.fastly.net&fp=chrome&type=ws&allowInsecure=0&sni=ssl.fastly.com
 trojan://MITIVpN@199.232.78.160:443?path=/---@Tarkshodeh---@Tarkshodeh/---@Tarkshodeh---@Tarkshodeh/---@Tarkshodeh---@Tarkshodeh/NLSus---@Tarkshodeh---@Tarkshodeh/---@Tarkshodeh---@Tarkshodeh/---@Tarkshodeh---@Tarkshodeh&security=tls&alpn=http/1.1&insecure=0&host=mitivpn---ss--s---mitivpn-44e.global.ssl.fastly.net&fp=chrome&type=ws&allowInsecure=0&sni=ssl.fastly.com
+trojan://MItIVPN@199.232.78.101:443?security=tls&alpn=http/1.1&insecure=0&host=mitivpn---ss--s---mitivpn-11e.global.ssl.fastly.net&fp=chrome&type=ws&allowInsecure=0&sni=ssl.fastly.com
 trojan://MItIVPN@199.232.78.101:443?security=tls&amp;alpn=http%2F1.1&amp;insecure=0&amp;host=mitivpn---ss--s---mitivpn-11e.global.ssl.fastly.net&amp;fp=chrome&amp;type=ws&amp;allowInsecure=0&amp;sni=ssl.fastly.com
+trojan://MItIVPN@199.232.78.160:443?security=tls&alpn=http/1.1&insecure=0&host=mitivpn---ss--s---mitivpn-55e.global.ssl.fastly.net&fp=chrome&type=ws&allowInsecure=0&sni=ssl.fastly.com
 trojan://MItIVPN@199.232.78.160:443?security=tls&amp;alpn=http%2F1.1&amp;insecure=0&amp;host=mitivpn---ss--s---mitivpn-55e.global.ssl.fastly.net&amp;fp=chrome&amp;type=ws&amp;allowInsecure=0&amp;sni=ssl.fastly.com
 trojan://Masir_Sefid@37.156.46.29:2053?security=reality&pbk=w0XepGv1Hk0gBh1Apiw-nvn8SfzjWcDuxdxN1mpaF3g&headerType=none&fp=chrome&spx=/W8svbYrFok2DfFx&type=tcp&sni=store.steampowered.com&sid=20b301df70
 trojan://Masir_Sefid@83.228.225.220:1040?security=reality&pbk=w0XepGv1Hk0gBh1Apiw-nvn8SfzjWcDuxdxN1mpaF3g&headerType=none&fp=chrome&spx=/aRBYGa427aKKE16&type=tcp&sni=store.steampowered.com&sid=84e87fdcdf2ea9e8
@@ -822,6 +835,7 @@ trojan://MiTiVPN@91.193.58.201:443?path=%2FMiTiVPN%3DNL&amp;security=tls&amp;alp
 trojan://MiTiVPN@91.193.58.201:443?path=%2FMiTiVPN%3DfL&amp;security=tls&amp;alpn=http%2F1.1&amp;insecure=0&amp;host=Fl.App-Cloud.ir&amp;fp=firefox&amp;type=ws&amp;allowInsecure=0&amp;sni=fl.App-Cloud.ir
 trojan://MiTiVPN@91.193.58.201:443?path=%2FMiTiVPN%3DfL&amp;security=tls&amp;alpn=http%2F1.1&amp;insecure=0&amp;host=PioHosting.ir&amp;fp=firefox&amp;type=ws&amp;allowInsecure=0&amp;sni=PioHosting.ir
 trojan://MiTiVPN@PioHosting.ir:443?security=tls&amp;sni=PioHosting.ir&amp;fp=firefox&amp;allowInsecure=0&amp;alpn=http/1.1&amp;type=ws&amp;path=/MiTiVPN%3DfL
+trojan://MiTiVPN@celestara.biz:443?security=tls
 trojan://MiTiVPN@wwww.qarvian.ir:443?pcs=cd6e838b9bfe31cab8b3d5c858b0d6223fe84ece236c1fdb281be93c302e1e6e&amp;security=tls&amp;alpn=http%2F1.1&amp;insecure=0&amp;host=mitivpn--mitivpn.ac.ir&amp;fp=chrome&amp;type=ws&amp;allowInsecure=0&amp;sni=firefox.com
 trojan://MiTiVPN@wwww.qarvian.ir:443?pcs=cd6e838b9bfe31cab8b3d5c858b0d6223fe84ece236c1fdb281be93c302e1e6e&security=tls&alpn=http/1.1&insecure=0&host=mitivpn--mitivpn.ac.ir&fp=chrome&type=ws&allowInsecure=0&sni=firefox.com
 trojan://Mitivpn@151.101.110.219:443?path=%2Fde%3Dmitivpn&amp;security=tls&amp;alpn=http%2F1.1&amp;insecure=0&amp;host=3-mitivpn.global.ssl.fastly.net&amp;fp=chrome&amp;type=ws&amp;allowInsecure=0&amp;sni=ssl.fastly.com
@@ -851,7 +865,6 @@ trojan://PCwWDa@183.213.200.225:28132?security=tls&type=tcp&headerType=none
 trojan://PD07395842@optimum-bull.rooster465.autos:443?security=tls&amp;insecure=0&amp;headerType=none&amp;fp=chrome&amp;type=tcp&amp;allowInsecure=0
 trojan://PZ21Lf0lOv43ISp3wWtpOg@90.98.22.173:443?mode=auto&amp;pcs=cd6e838b9bfe31cab8b3d5c858b0d6223fe84ece236c1fdb281be93c302e1e6e&amp;path=%2F&amp;security=tls&amp;insecure=0&amp;host=0yh5fx0h24pv.global.ssl.fastly.net&amp;fp=chrome&amp;type=xhttp&amp;allowInsecure=0&amp;sni=office.net
 trojan://PZ21Lf0lOv43ISp3wWtpOg@90.98.22.173:443?mode=auto&pcs=cd6e838b9bfe31cab8b3d5c858b0d6223fe84ece236c1fdb281be93c302e1e6e&path=/&security=tls&insecure=0&host=0yh5fx0h24pv.global.ssl.fastly.net&fp=chrome&type=xhttp&allowInsecure=0&sni=office.net
-trojan://Puj01Rc8UcA9IzcFcYOs8KMOhCz6aX2Q@104.21.71.115:443?security=tls&allowInsecure=1&sni=libredhistoirechinois.nl.eu.org&type=ws&host=libredhistoirechinois.nl.eu.org&path=%2FtjwsLhx0SFASG4l9FERJ1g&fp=&alpn=
 trojan://Q2N72BKBByXWys3xXi2BKv-VwSEpPypQ@ir8.jetpingnet.com:2104?mode=stream-up&path=/&security=tls&alpn=h2&insecure=0&fp=chrome&type=xhttp&allowInsecure=0&sni=dl.jetpingnet.com
 trojan://QzVKeGlc2qYRxyzWb3xZFjHbqY2JmOfZ@gta.xelviro.ir:2087?path=%2Fwss&amp;security=tls&amp;alpn=http%2F1.1&amp;insecure=0&amp;host=gtavi.xelviro.ir&amp;fp=firefox&amp;type=ws&amp;allowInsecure=0&amp;sni=gtavi.xelviro.ir
 trojan://R3jyS309IFXY1Ta0NKZO_EC5@spider-mohsen-production.up.railway.app:443?path=/live/dc853641-4531-46d4-93d2-fc5eabfabfa9?ed=2560&security=tls&alpn=http/1.1&insecure=1&host=spider-mohsen-production.up.railway.app&fp=chrome&type=ws&allowInsecure=1&sni=spider-mohsen-production.up.railway.app
@@ -859,7 +872,6 @@ trojan://RYu8qCUwDP80Ts6d36977u6o0ea1qb0U@132.243.223.7:443?mode=gun&amp;securit
 trojan://RYu8qCUwDP80Ts6d36977u6o0ea1qb0U@132.243.223.7:443?security=tls&amp;alpn=h2&amp;insecure=0&amp;fp=firefox&amp;type=grpc&amp;serviceName=ajv&amp;allowInsecure=0&amp;sni=fl.global-cdn.org
 trojan://Sp3eDVp@185.212.200.75:443?security=tls
 trojan://Sp3eDVp@51.77.71.131:443?security=tls
-trojan://SvCfTrojanbcdd0a945ddc@104.21.13.111:443?allowInsecure=1&host=proxy.csctvawtfagent.com&path=%2Ftrojan-cf&sni=proxy.csctvawtfagent.com&type=ws
 trojan://SvCfTrojanbcdd0a945ddc@104.21.13.111:443?cs=TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384%3ATLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384%3ATLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256%3ATLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256%3ATLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256%3ATLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256%3ATLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA%3ATLS_ECDHE_RSA_WITH_AES_256_CBC_SHA%3ATLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256%3ATLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256&fm=%7B%0A++%22tcp%22%3A+%5B%0A++++%7B%22type%22%3A+%22fragment%22%2C+%22settings%22%3A+%7B%22packets%22%3A+%22tlshello%22%2C+%22lengths%22%3A+%5B%220%22%2C+%22104%22%2C+%221%22%5D%2C+%22delays%22%3A+%5B%220%22%5D%2C+%22maxSplit%22%3A+%220%22%7D%7D%2C%0A++++%7B%22type%22%3A+%22fragment%22%2C+%22settings%22%3A+%7B%22packets%22%3A+%221-1%22%2C+%22lengths%22%3A+%5B%22114%22%2C+%221%22%5D%2C+%22delays%22%3A+%5B%221%22%5D%2C+%22maxSplit%22%3A+%2211%22%7D%7D%0A++%5D%0A%7D&fp=unsafe&host=proxy.csctvawtfagent.com&path=%2Ftrojan-cf&security=tls&sni=proxy.csctvawtfagent.com&type=ws
 trojan://SvCfTrojanbcdd0a945ddc@104.21.13.111:443?path=/trojan-cf&security=tls&insecure=0&host=proxy.csctvawtfagent.com&fp=chrome&type=ws&allowInsecure=0&sni=proxy.csctvawtfagent.com
 trojan://SvCfTrojanbcdd0a945ddc@104.21.13.111:443?security=tls&sni=proxy.csctvawtfagent.com&fp=&type=ws&path=/trojan-cf&host=proxy.csctvawtfagent.com
@@ -871,6 +883,7 @@ trojan://SvCfTrojanbcdd0a945ddc@[2606:4700:4408::ac40:9bd1]:443?path=%2Ftrojan-c
 trojan://SvCfTrojanbcdd0a945ddc@[2606:4700:4408::ac40:9bd1]:443?path=/trojan-cf&security=tls&alpn=http/1.1&insecure=0&host=proxy.csctvawtfagent.com&fp=chrome&type=ws&allowInsecure=0&sni=proxy.csctvawtfagent.com
 trojan://SvCfTrojanbcdd0a945ddc@[2a06:98c1:3120::7]:443?path=%2Ftrojan-cf&amp;security=tls&amp;alpn=http%2F1.1&amp;insecure=0&amp;host=proxy.csctvawtfagent.com&amp;type=ws&amp;allowInsecure=0&amp;sni=proxy.csctvawtfagent.com
 trojan://SvCfTrojanbcdd0a945ddc@[2a06:98c1:3120::7]:443?path=/trojan-cf&security=tls&alpn=http/1.1&insecure=0&host=proxy.csctvawtfagent.com&type=ws&allowInsecure=0&sni=proxy.csctvawtfagent.com
+trojan://SvCfTrojanbcdd0a945ddc@proxy.csctvawtfagent.com:443?allowInsecure=1&insecure=1&security=tls&sni=proxy.csctvawtfagent.com&type=ws&host=proxy.csctvawtfagent.com&path=%2Ftrojan-cf
 trojan://SvCfTrojanbcdd0a945ddc@proxy.csctvawtfagent.com:443?path=%2Ftrojan-cf&amp;security=tls&amp;insecure=0&amp;host=proxy.csctvawtfagent.com&amp;fp=chrome&amp;type=ws&amp;allowInsecure=0&amp;sni=proxy.csctvawtfagent.com
 trojan://SvCfTrojanbcdd0a945ddc@proxy.csctvawtfagent.com:443?path=/trojan-cf&security=tls&insecure=0&host=proxy.csctvawtfagent.com&fp=chrome&type=ws&allowInsecure=0&sni=proxy.csctvawtfagent.com
 trojan://SvCfTrojanbcdd0a945ddc@proxy.csctvawtfagent.com:443?path=/trojan-cf&security=tls&insecure=0&type=ws&allowInsecure=0&sni=proxy.csctvawtfagent.com
@@ -899,6 +912,8 @@ trojan://TvBypqQJ9b@bdvasxmahl.injafarvpnwebelieve.gq:443?security=tls&type=tcp&
 trojan://UX82473651@185.14.47.138:443?security=tls&insecure=0&headerType=none&type=tcp&allowInsecure=0&sni=peaceful-lamprey.otter826.click
 trojan://UX82473651@45.135.228.80:443?allowInsecure=0&sni=faithful-lemming.otter826.click
 trojan://UX82473651@45.135.228.80:443?allowInsecure=1&sni=faithful-lemming.otter826.click
+trojan://UX82473651@45.135.228.80:443?allowInsecure=1&sni=faithful-lemming.otter826.click&type=tcp
+trojan://UX82473651@45.135.228.80:443?security=tls&fp=chrome&sni=faithful-lemming.otter826.click
 trojan://UX82473651@45.135.228.80:443?sni=faithful-lemming.otter826.click
 trojan://UX82473651@45.135.228.80:443?sni=faithful-lemming.otter826.click&peer=faithful-lemming.otter826.click&security=tls
 trojan://UX82473651@45.135.228.80:443?sni=faithful-lemming.otter826.click&type=tcp
@@ -1167,6 +1182,7 @@ trojan://cd41b9d7-df15-46ad-a778-257b0851525a@sg01.trojanyyds.xyz:443?security=t
 trojan://cd41b9d7-df15-46ad-a778-257b0851525a@sg02.trojanyyds.xyz:443?security=tls&type=tcp&headerType=none
 trojan://cd41b9d7-df15-46ad-a778-257b0851525a@uk01.trojanyyds.xyz:443?security=tls&type=tcp&headerType=none
 trojan://cd41b9d7-df15-46ad-a778-257b0851525a@us01.trojanyyds.xyz:443?security=tls&type=tcp&headerType=none
+trojan://cdca9247-c6c5-4521-a782-d888a4565065@84.252.121.218:443?security=tls&sni=vzwzasc.cn
 trojan://cdyB1Q@183.213.200.225:28113?security=tls&sni=183.213.200.225&type=tcp&headerType=none
 trojan://cdyB1Q@183.213.200.225:28114?security=tls&sni=download.windowsupdate.com&type=tcp&headerType=none
 trojan://ceaea123-1b4b-469b-8358-bcd5f5529305@104.208.100.101:443?security=tls&sni=uk.liangyuandian.top
@@ -1248,9 +1264,8 @@ trojan://e9e6f86b-d4fe-4f3a-9d4a-d2cf7e0febc1@152.175.12.244:55619?allowInsecure
 trojan://e9f9014a-5c7e-4110-92bf-3823df3d1398@152.175.12.244:55619?allowInsecure=1&sni=www.biliimg.com
 trojan://ea39fa94f1ee00999337ea1fd3318e69@160.16.81.84:3161?security=tls&amp;headerType=none&amp;type=tcp&amp;sni=www.baidu.com
 trojan://ea39fa94f1ee00999337ea1fd3318e69@203.198.122.144:443?security=tls&amp;headerType=none&amp;type=tcp&amp;sni=www.nintendogames.net
-trojan://eabf1999fefbb7d2@172.67.205.222:2087?alpn=http%2F1.1&ed=2560&eh=Sec-WebSocket-Protocol&fp=ios&host=waysi.waysi6688.workers.dev&path=%2Ftr%2FsMpzOZ0eWEt6jbZ1jjN3BaM7LLoQ&sni=WaYSi.wAYsI6688.WOrkeRS.deV&type=ws
+trojan://eabf1999fefbb7d2@104.21.42.129:2087?alpn=http%2F1.1&ed=2560&eh=Sec-WebSocket-Protocol&fp=ios&host=waysi.waysi6688.workers.dev&path=%2Ftr%2FsMpzOZ0eWEt6jbZ1jjN3BaM7LLoQ&sni=WaYSi.wAYsI6688.WOrkeRS.deV&type=ws
 trojan://eabf1999fefbb7d2@waysi.waysi6688.workers.dev:2087?alpn=http%2F1.1&ed=2560&eh=Sec-WebSocket-Protocol&fp=ios&host=waysi.waysi6688.workers.dev&path=%2Ftr%2FsMpzOZ0eWEt6jbZ1jjN3BaM7LLoQ&sni=WaYSi.wAYsI6688.WOrkeRS.deV&type=ws
-trojan://eadc39f6-48cf-4f35-b786-7d8606bb01a8@152.175.12.244:55619?security=tls&sni=www.biliimg.com
 trojan://eafd508e-0aa5-44e8-9e85-b33871f66cae@hk2.downloadvip.cfd:443?security=tls&sni=download.xn--mes358a9urctx.com&type=tcp&headerType=none
 trojan://eafd508e-0aa5-44e8-9e85-b33871f66cae@jp2.downloadvip.cfd:443?security=tls&sni=download.xn--mes358a9urctx.com&type=tcp&headerType=none
 trojan://eb80128b-aa4d-4741-a87f-62ab98f01157@fscuk.fscloud123456789.com:443?security=tls&type=tcp&headerType=none
@@ -1271,6 +1286,7 @@ trojan://ed83529e-1866-3d84-8722-c56ab1fda65c@scloud59.jafiyun.world:22059?secur
 trojan://ed83529e-1866-3d84-8722-c56ab1fda65c@scloud60.jafiyun.world:22060?security=tls&sni=scloud60.jafiyun.world&type=tcp&headerType=none
 trojan://ee20db28-0e13-4936-96b1-37bfa5244854@my01.trojanyyds.xyz:443?security=tls&type=tcp&headerType=none
 trojan://ee2bccd3-0f30-42d4-86d6-3d393ad230bd@135.148.148.4:80?security=tls&sni=us3.trojanvh.xyz
+trojan://eeb6823c-b926-4ea2-866a-5542edd26e59@83.229.121.78:8443?security=tls
 trojan://f0b09670-9e9a-48f2-acd5-5b6cc33c83c5@cdir-0303.wlfvip.shop:443?path=%2Ftrojanws%3Fed%3D2048&security=tls&host=cdir-0303.wlfvip.shop&type=ws&sni=cdir-0303.wlfvip.shop
 trojan://f0eb8c92ce8946aaba856569cff1a16b@216.106.186.33:443?security=tls&amp;insecure=0&amp;headerType=none&amp;fp=chrome&amp;type=tcp&amp;allowInsecure=0&amp;sni=resources.findlocaljobnetworkandbuildcommunityconnections.com
 trojan://f0eb8c92ce8946aaba856569cff1a16b@resources.findlocaljobnetworkandbuildcommunityconnections.com:443?security=tls
@@ -1341,6 +1357,7 @@ trojan://h3ilje76tkhrajug@172.67.182.229:2083?path=%2F&amp;security=tls&amp;alpn
 trojan://hgjkkjk66-vpnjantit.com@13.143.171.36:8443?security=tls&sni=be1.vpnjantit.com
 trojan://hgjkkjk66-vpnjantit.com@13.143.171.36:8443?security=tls&sni=be1.vpnjantit.com&type=tcp&headerType=none
 trojan://hgjkkjk66-vpnjantit.com@be1.vpnjantit.com:8443
+trojan://hgjkkjk66-vpnjantit.com@be1.vpnjantit.com:8443?
 trojan://hgjkkjk66-vpnjantit.com@be1.vpnjantit.com:8443?security=tls&sni=be1.vpnjantit.com&type=tcp&headerType=none
 trojan://humanity@104.16.174.12:443?path=%2Fassignment&amp;security=tls&amp;insecure=0&amp;host=www.ignitelimit.com&amp;type=ws&amp;allowInsecure=0&amp;sni=www.ignitelimit.com
 trojan://humanity@104.18.152.219:443?security=tls&amp;sni=www.ignitelimit.com&amp;type=ws&amp;path=/assignment&amp;Host=www.ignitelimit.com
@@ -1366,6 +1383,7 @@ trojan://humanity@172.67.149.60:443?path=%2Fassignment&amp;security=tls&amp;inse
 trojan://humanity@172.67.149.60:443?path=%2Fassignment&amp;security=tls&amp;insecure=0&amp;host=www.ignitelimit.com&amp;ech=ip.gs%2Budp%3A%2F%2F8.8.8.8&amp;type=ws&amp;allowInsecure=0&amp;sni=www.ignitelimit.com
 trojan://humanity@172.67.180.92:443?security=tls&amp;sni=www.multiplydose.com&amp;type=ws&amp;host=www.multiplydose.com&amp;path=%2Fassignment
 trojan://humanity@173.242.51.189:443?security=tls&sni=www.cordweave.com
+trojan://humanity@179.255.132.69:443?security=tls&sni=www.cordweave.com
 trojan://humanity@185.18.250.252:443?insecure=0&amp;type=ws&amp;sni=www.calmlunch.com&amp;fp=chrome&amp;path=%2Fassignment&amp;allowInsecure=0&amp;security=tls
 trojan://humanity@185.18.250.252:443?security=tls&amp;sni=www.calmlunch.com&amp;type=ws&amp;host=www.calmlunch.com&amp;path=%2Fassignment
 trojan://humanity@185.225.68.232:443?path=/assignment&security=tls&insecure=0&host=www.calmlunch.com&type=ws&allowInsecure=0&sni=www.calmlunch.com
@@ -1464,6 +1482,7 @@ trojan://mainssh-ddoejfv14@95.179.254.136:443?security=tls&sni=frtgrpc.mainssh.x
 trojan://mainssh-niwrhf87@108.61.171.167:443?security=tls&sni=getgrpc.mainssh.xyz&type=grpc&serviceName=trojangrpc
 trojan://mainssh-niwrhf87@140.82.32.17:443?security=tls&sni=getgrpc.mainssh.xyz&type=grpc&serviceName=trojangrpc
 trojan://mainssh-niwrhf87@95.179.246.122:443?security=tls&sni=getgrpc.mainssh.xyz&type=grpc&serviceName=trojangrpc
+trojan://miTivpn@151.101.56.90:443?security=tls&alpn=http/1.1&insecure=0&host=mitivpn---ss--s---mitivpn-66e.global.ssl.fastly.net&fp=chrome&type=ws&allowInsecure=0&sni=ssl.fastly.com
 trojan://miTivpn@151.101.56.90:443?security=tls&amp;alpn=http%2F1.1&amp;insecure=0&amp;host=mitivpn---ss--s---mitivpn-66e.global.ssl.fastly.net&amp;fp=chrome&amp;type=ws&amp;allowInsecure=0&amp;sni=ssl.fastly.com
 trojan://mitivpn@104.16.72.70:443?path=%2Findex.php%2Fed%3Dmitivpn&amp;security=tls&amp;alpn=http%2F1.1&amp;insecure=0&amp;host=gamingdll.ir&amp;fp=chrome&amp;type=ws&amp;allowInsecure=0&amp;sni=gamingdll.ir
 trojan://mitivpn@104.16.72.70:443?path=/index.php/ed=mitivpn&security=tls&alpn=http/1.1&insecure=0&host=gamingdll.ir&fp=chrome&type=ws&allowInsecure=0&sni=gamingdll.ir
@@ -1537,6 +1556,7 @@ trojan://q9870219@181.214.99.54:2035?security=tls&sni=ht.lljllj.buzz
 trojan://qj1Dz1CJmFQRhWr1SP80aA@172.67.204.84:443?security=tls&sni=cdn-21.gsmxreality.com&type=grpc&serviceName=443trojan
 trojan://qpbw_r_Ykr5EZTGKX3mNZSVTj9liEAL3@186.241.106.5:443?allowInsecure=1&sni=186.241.106.5&type=tcp
 trojan://qpbw_r_Ykr5EZTGKX3mNZSVTj9liEAL3@186.241.106.5:443?security=tls
+trojan://qpbw_r_Ykr5EZTGKX3mNZSVTj9liEAL3@186.241.106.5:443?security=tls&sni=186.241.106.5
 trojan://r-_YbwF.j0TtHVewoFIppramjAnmSfqYzJ@172.238.120.124:443?security=tls&insecure=0&headerType=none&fp=chrome&type=tcp&allowInsecure=0
 trojan://rtnh-WQg1NoSn3w5Wgvat_w1bbVKXz7n@nl42.x8lab.org:9443?security=tls
 trojan://s_WEN9lMmufG+qDIsn-4C7JOVAnDdbS3Ui@172.236.220.10:443?security=tls&insecure=0&headerType=none&fp=chrome&type=tcp&allowInsecure=0&sni=172.236.220.10
@@ -1545,9 +1565,7 @@ trojan://share.mjj-home.com@tw.softbank.mjj-home.com:443?security=tls&type=tcp&h
 trojan://sharecentre@awssg3.sharecentre.xyz:443?security=tls&type=tcp&headerType=none
 trojan://sharecentre@sgp.sharecentre.xyz:443?security=tls&type=tcp&headerType=none
 trojan://shenmegui@185.49.33.47:8461?security=tls&sni=$jp.swiftfalcon.app
-trojan://sshs8_6481354771@86.38.247.109:2087?allowInsecure=1&type=tcp&security=tls&fp=chrome&sni=ul-singapore1.09vpn.com&host=?telegram---planb_net---planb_net---planb_net---planb_net
 trojan://sshs8_6481354771@86.38.247.109:2087?security=tls&sni=ul-singapore1.09vpn.com&fp=&type=tcp
-trojan://sshs8_6481354771@86.38.247.109:2087?security=tls&sni=ul-singapore1.09vpn.com&type=tcp
 trojan://sshs8_6481354771@86.38.247.109:2087?sni=ul-singapore1.09vpn.com&type=tcp
 trojan://t5ZTZ0bYgRLNmJKv-Wg2wmsMx21s6RhX@78.17.171.140:2053?path=/2fc2ec03a65d451dffa4592d68c43a29?&security=tls&alpn=http/1.1&insecure=0&host=ra-p1.victorycloud.ru&type=ws&allowInsecure=0&sni=ra-p1.victorycloud.ru
 trojan://telegram-id-directvpn@13.39.112.204:22222?security=tls&sni=trj.rollingnext.co.uk
@@ -1628,9 +1646,6 @@ trojan://uAr_Uq9D-o_fL-WLtpNPJA@ipfaast4.kingmna.com:443?mode=auto&pcs=cd6e838b9
 trojan://uAr_Uq9D-o_fL-WLtpNPJA@ipfaast4.kingmna.com:443?mode=auto&pcs=cd6e838b9bfe31cab8b3d5c858b0d6223fe84ece236c1fdb281be93c302e1e6e&path=/?Telegram---PLANB_NET---PLANB_NET---PLANB_NET---PLANB_NET&security=tls&insecure=0&host=w6ztt3rt1uzl.global.ssl.fastly.net&fp=chrome&type=xhttp&allowInsecure=0&sni=office.net
 trojan://uAr_Uq9D-o_fL-WLtpNPJA@ipfaast4.kingmna.com:443?type=xhttp&security=tls&path=/&host=w6ztt3rt1uzl.global.ssl.fastly.net&mode=auto&sni=office.net&fp=chrome&pinSHA256=cd6e838b9bfe31cab8b3d5c858b0d6223fe84ece236c1fdb281be93c302e1e6e&pcs=cd6e838b9bfe31cab8b3d5c858b0d6223fe84ece236c1fdb281be93c302e1e6e
 trojan://vGWCNNfBHwSY6m6M@185.253.46.40:443?security=tls&sni=185.253.46.40&type=tcp&headerType=none
-trojan://vP%21XvZBNdw.e%2AddSgmH%21@104.18.0.181:2096?alpn=http/1.1&fp=chrome&host=n0q4xprj2d4x4prcq29l8jkczd0.pages.dev&path=/tr/ZFttmjSqvda5ohOQ%3Fed%3D2560&security=tls&sni=n0q4XPrJ2D4X4PRCQ29L8JKCZd0.pAGES.dev&type=ws
-trojan://vP%21XvZBNdw.e%2AddSgmH%21@188.114.96.0:2096?path=%2Ftr%2FlqCTAonDgcErIZylZuNyy%3Fed%3D2560&security=tls&alpn=http%2F1.1&insecure=0&host=n0q4xprj2d4x4prcq29l8jkczd0.pages.dev&fp=chrome&type=ws&allowInsecure=0&sni=N0Q4xprJ2d4X4pRCQ29l8JkcZd0.paGES.DeV
-trojan://vP%21XvZBNdw.e%2AddSgmH%21@188.114.96.3:2096?path=%2Ftr%2FZFttmjSqvda5ohOQ%3Fed%3D2560&security=tls&alpn=http%2F1.1&insecure=0&host=n0q4xprj2d4x4prcq29l8jkczd0.pages.dev&fp=chrome&type=ws&allowInsecure=0&sni=n0q4XPrJ2D4X4PRCQ29L8JKCZd0.pAGES.dev
 trojan://vvip-periantara@38.9.140.66:443?security=tls&sni=id3tr.jagoan.vip
 trojan://wczsjd7JJitMfGASCiRrQg%3D%3D@43.174.246.31:443?security=tls&type=ws&sni=i.jiecs.top&path=%2Fws
 trojan://wmE07TDrSE4z1-c6weJurQP827HLp6wQ@31.77.138.59:443?security=tls&amp;alpn=h2&amp;insecure=0&amp;fp=firefox&amp;type=grpc&amp;serviceName=ajv&amp;allowInsecure=0&amp;sni=fl.global-cdn.org
@@ -1654,8 +1669,6 @@ trojan://xxoo@us.blazeppn.info:443?security=tls&sni=telewebion.com
 trojan://ypDt8RkT7J@31.172.67.242:43118?security=tls&amp;alpn=http/1.1&amp;headerType=none&amp;fp=random&amp;type=tcp&amp;sni=tpmwh.phooeyunfold.com
 trojan://ysStXdjqZJ@linux.seatech.ir:8080?security=tls&headerType=none&type=tcp
 trojan://zPpJHO23ws2rYPh102xWv9D6SGGwv5GxlIklVORjbEtUvXJemqU8coZJqZfJ0b76n/p1nVB04mK8uwfGbN94f+MAdx8GqUYcHbM+RUi35Z2Ca+I/zc2Rv0EOqKB+YKv20pKriod9OoJ0AktE1mg7ugsWGqf7+SsVDUDrIe8ZN/m0fZ442QA+OIbWsXK3GWtEca3xmu9o67Yktkboqr0EHg==⛳️New
-trojan://zhs000666@104.17.187.57:443?host=666-4sd.pages.dev&path=%2F%3Fed%3D2560%26proxyip%3Dts.hpc.tw&security=tls&sni=666-4sd.pages.dev&type=ws&fp=firefox
-trojan://zhs000666@104.17.22.231:443?security=tls&sni=666-4sd.pages.dev&type=ws&host=666-4sd.pages.dev&path=%2F%3Fed%3D2560%26proxyip%3Dts.hpc.tw
 trojan://zhs000666@104.17.22.231:443?security=tls&sni=666-4sd.pages.dev&type=ws&host=666-4sd.pages.dev&path=%2F%3Fed%3D2560%26proxyip%3Dts.hpc.tw&fp=ios
 trojan://zhs000666@172.66.0.118:443?host=666-4sd.pages.dev&insecure=0&path=%2F%3Fed%3D2560%26proxyip%3Dts.hpc.tw&security=tls&sni=666-4sd.pages.dev&type=ws&fp=chrome
 trojan://zhs000666@172.66.0.118:443?host=666-4sd.pages.dev&insecure=0&path=%2F%3Fed%3D2560%26proxyip%3Dts.hpc.tw&security=tls&sni=666-4sd.pages.dev&type=ws&fp=ios

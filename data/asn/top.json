@@ -1,131 +1,132 @@
 {
-  "updatedAt": "2026-12-30T15:09:47.263341+00:00",
+  "updatedAt": "2026-12-30T21:23:37.424587+00:00",
   "asns": [
     {
-      "asn": "AS9299",
-      "isp": "Philippine Long Distance Telephone Company",
+      "asn": "AS216472",
+      "isp": "High Speed For Internet Services L.L.C",
       "ipType": "Residential",
-      "count": 33,
-      "avgLatencyMs": 5755,
+      "count": 41,
+      "avgLatencyMs": 6676,
       "countries": {
-        "PH": 33
+        "PL": 16,
+        "TR": 7,
+        "UA": 6,
+        "US": 4,
+        "NL": 3
       }
     },
     {
       "asn": "AS23969",
       "isp": "TOT Public Company Limited",
       "ipType": "Residential",
-      "count": 32,
-      "avgLatencyMs": 5749,
+      "count": 33,
+      "avgLatencyMs": 6841,
       "countries": {
-        "TH": 32
+        "TH": 33
       }
     },
     {
-      "asn": "AS216472",
-      "isp": "High Speed For Internet Services L.L.C",
+      "asn": "AS9299",
+      "isp": "Philippine Long Distance Telephone Company",
       "ipType": "Residential",
-      "count": 31,
-      "avgLatencyMs": 7220,
+      "count": 29,
+      "avgLatencyMs": 6121,
       "countries": {
-        "PL": 12,
-        "TR": 7,
-        "US": 5,
-        "GB": 3,
-        "UA": 2
-      }
-    },
-    {
-      "asn": "AS22884",
-      "isp": "TOTAL PLAY TELECOMUNICACIONES, S.A.P.I. DE C.V.",
-      "ipType": "Mobile",
-      "count": 24,
-      "avgLatencyMs": 4460,
-      "countries": {
-        "MX": 24
+        "PH": 29
       }
     },
     {
       "asn": "AS7713",
       "isp": "PT Telekomunikasi Indonesia",
       "ipType": "Mobile",
-      "count": 23,
-      "avgLatencyMs": 5173,
+      "count": 24,
+      "avgLatencyMs": 6672,
       "countries": {
-        "ID": 23
-      }
-    },
-    {
-      "asn": "AS55836",
-      "isp": "Reliance Jio Infocomm Limited",
-      "ipType": "Mobile",
-      "count": 18,
-      "avgLatencyMs": 7286,
-      "countries": {
-        "IN": 18
-      }
-    },
-    {
-      "asn": "AS13489",
-      "isp": "UNE EPM TELECOMUNICACIONES S.A.",
-      "ipType": "Mobile",
-      "count": 17,
-      "avgLatencyMs": 4977,
-      "countries": {
-        "CO": 17
-      }
-    },
-    {
-      "asn": "AS215125",
-      "isp": "Church of Cyberology",
-      "ipType": "Residential",
-      "count": 16,
-      "avgLatencyMs": 4286,
-      "countries": {
-        "NL": 16
-      }
-    },
-    {
-      "asn": "AS36926",
-      "isp": "Airtel Networks Kenya Limited",
-      "ipType": "Mobile",
-      "count": 15,
-      "avgLatencyMs": 6619,
-      "countries": {
-        "KE": 15
-      }
-    },
-    {
-      "asn": "AS142386",
-      "isp": "PT JARINGAN LINTAS ARTHA",
-      "ipType": "Residential",
-      "count": 14,
-      "avgLatencyMs": 5511,
-      "countries": {
-        "ID": 14
+        "ID": 24
       }
     },
     {
       "asn": "AS52468",
       "isp": "UFINET PANAMA S.A.",
       "ipType": "Residential",
-      "count": 14,
-      "avgLatencyMs": 7040,
+      "count": 19,
+      "avgLatencyMs": 5492,
       "countries": {
-        "GT": 5,
-        "CO": 4,
-        "EC": 3,
-        "PY": 2
+        "EC": 7,
+        "GT": 4,
+        "CO": 3,
+        "PY": 2,
+        "CR": 1
+      }
+    },
+    {
+      "asn": "AS22884",
+      "isp": "TOTAL PLAY TELECOMUNICACIONES, S.A.P.I. DE C.V.",
+      "ipType": "Mobile",
+      "count": 18,
+      "avgLatencyMs": 4727,
+      "countries": {
+        "MX": 18
+      }
+    },
+    {
+      "asn": "AS13489",
+      "isp": "UNE EPM TELECOMUNICACIONES S.A.",
+      "ipType": "Mobile",
+      "count": 16,
+      "avgLatencyMs": 4750,
+      "countries": {
+        "CO": 16
+      }
+    },
+    {
+      "asn": "AS36926",
+      "isp": "Airtel Networks Kenya Limited",
+      "ipType": "Mobile",
+      "count": 16,
+      "avgLatencyMs": 6037,
+      "countries": {
+        "KE": 16
+      }
+    },
+    {
+      "asn": "AS37963",
+      "isp": "Hangzhou Alibaba Advertising Co.,Ltd.",
+      "ipType": "Corporate",
+      "count": 16,
+      "avgLatencyMs": 2915,
+      "countries": {
+        "CN": 16
       }
     },
     {
       "asn": "AS7552",
       "isp": "Viettel Group",
       "ipType": "Residential",
-      "count": 14,
-      "avgLatencyMs": 3642,
+      "count": 16,
+      "avgLatencyMs": 2220,
       "countries": {
-        "VN": 14
+        "VN": 16
+      }
+    },
+    {
+      "asn": "AS215125",
+      "isp": "Church of Cyberology",
+      "ipType": "Residential",
+      "count": 15,
+      "avgLatencyMs": 3486,
+      "countries": {
+        "NL": 15
+      }
+    },
+    {
+      "asn": "AS58821",
+      "isp": "PT Lintas Jaringan Nusantara",
+      "ipType": "Residential",
+      "count": 15,
+      "avgLatencyMs": 5852,
+      "countries": {
+        "ID": 15
       }
     },
     {
@@ -133,143 +134,133 @@
       "isp": "SURF B.V.",
       "ipType": "Residential",
       "count": 13,
-      "avgLatencyMs": 781,
+      "avgLatencyMs": 1149,
       "countries": {
         "NL": 13
-      }
-    },
-    {
-      "asn": "AS138089",
-      "isp": "PT.Global Media Data Prima",
-      "ipType": "Residential",
-      "count": 13,
-      "avgLatencyMs": 6183,
-      "countries": {
-        "ID": 13
-      }
-    },
-    {
-      "asn": "AS17501",
-      "isp": "WorldLink Communications Pvt Ltd",
-      "ipType": "Residential",
-      "count": 12,
-      "avgLatencyMs": 4955,
-      "countries": {
-        "NP": 12
-      }
-    },
-    {
-      "asn": "AS4775",
-      "isp": "Globe Telecoms",
-      "ipType": "Mobile",
-      "count": 12,
-      "avgLatencyMs": 5606,
-      "countries": {
-        "PH": 12
-      }
-    },
-    {
-      "asn": "AS29256",
-      "isp": "Syrian Telecommunication Private Closed Joint Stock Company",
-      "ipType": "Mobile",
-      "count": 11,
-      "avgLatencyMs": 5864,
-      "countries": {
-        "SY": 11
-      }
-    },
-    {
-      "asn": "AS4808",
-      "isp": "China Unicom Beijing Province Network",
-      "ipType": "Mobile",
-      "count": 11,
-      "avgLatencyMs": 5802,
-      "countries": {
-        "CN": 11
-      }
-    },
-    {
-      "asn": "AS9121",
-      "isp": "Turk Telekom",
-      "ipType": "Mobile",
-      "count": 11,
-      "avgLatencyMs": 2896,
-      "countries": {
-        "TR": 11
-      }
-    },
-    {
-      "asn": "AS132199",
-      "isp": "Globe Telecom Inc.",
-      "ipType": "Mobile",
-      "count": 10,
-      "avgLatencyMs": 5891,
-      "countries": {
-        "PH": 10
-      }
-    },
-    {
-      "asn": "AS147131",
-      "isp": "PT Global Sarana Elektronika",
-      "ipType": "Residential",
-      "count": 10,
-      "avgLatencyMs": 5827,
-      "countries": {
-        "ID": 10
-      }
-    },
-    {
-      "asn": "AS262186",
-      "isp": "TV AZTECA SUCURSAL COLOMBIA",
-      "ipType": "Residential",
-      "count": 10,
-      "avgLatencyMs": 6250,
-      "countries": {
-        "CO": 10
-      }
-    },
-    {
-      "asn": "AS37963",
-      "isp": "Hangzhou Alibaba Advertising Co.,Ltd.",
-      "ipType": "Corporate",
-      "count": 10,
-      "avgLatencyMs": 4256,
-      "countries": {
-        "CN": 10
-      }
-    },
-    {
-      "asn": "AS58821",
-      "isp": "PT Lintas Jaringan Nusantara",
-      "ipType": "Residential",
-      "count": 10,
-      "avgLatencyMs": 7106,
-      "countries": {
-        "ID": 10
-      }
-    },
-    {
-      "asn": "AS14061",
-      "isp": "DigitalOcean, LLC",
-      "ipType": "Corporate",
-      "count": 9,
-      "avgLatencyMs": 721,
-      "countries": {
-        "US": 4,
-        "CA": 1,
-        "GB": 1,
-        "SG": 1,
-        "IN": 1
       }
     },
     {
       "asn": "AS45899",
       "isp": "VNPT Corp",
       "ipType": "Residential",
-      "count": 9,
-      "avgLatencyMs": 4908,
+      "count": 13,
+      "avgLatencyMs": 6187,
       "countries": {
-        "VN": 9
+        "VN": 13
+      }
+    },
+    {
+      "asn": "AS9121",
+      "isp": "Turk Telekom",
+      "ipType": "Mobile",
+      "count": 13,
+      "avgLatencyMs": 4006,
+      "countries": {
+        "TR": 13
+      }
+    },
+    {
+      "asn": "AS14061",
+      "isp": "DigitalOcean, LLC",
+      "ipType": "Corporate",
+      "count": 11,
+      "avgLatencyMs": 892,
+      "countries": {
+        "US": 3,
+        "SG": 2,
+        "IN": 2,
+        "CA": 1,
+        "GB": 1
+      }
+    },
+    {
+      "asn": "AS2514",
+      "isp": "NTT PC Communications, Inc.",
+      "ipType": "Residential",
+      "count": 11,
+      "avgLatencyMs": 5208,
+      "countries": {
+        "JP": 11
+      }
+    },
+    {
+      "asn": "AS4775",
+      "isp": "Globe Telecoms",
+      "ipType": "Mobile",
+      "count": 11,
+      "avgLatencyMs": 5629,
+      "countries": {
+        "PH": 11
+      }
+    },
+    {
+      "asn": "AS17501",
+      "isp": "WorldLink Communications Pvt Ltd",
+      "ipType": "Residential",
+      "count": 10,
+      "avgLatencyMs": 6227,
+      "countries": {
+        "NP": 10
+      }
+    },
+    {
+      "asn": "AS4007",
+      "isp": "Subisu Cablenet (Pvt) Ltd, Baluwatar, Kathmandu, Nepal",
+      "ipType": "Residential",
+      "count": 10,
+      "avgLatencyMs": 6566,
+      "countries": {
+        "NP": 10
+      }
+    },
+    {
+      "asn": "AS4808",
+      "isp": "China Unicom Beijing Province Network",
+      "ipType": "Mobile",
+      "count": 9,
+      "avgLatencyMs": 7071,
+      "countries": {
+        "CN": 9
+      }
+    },
+    {
+      "asn": "AS55836",
+      "isp": "Reliance Jio Infocomm Limited",
+      "ipType": "Mobile",
+      "count": 9,
+      "avgLatencyMs": 9470,
+      "countries": {
+        "IN": 9
+      }
+    },
+    {
+      "asn": "AS17639",
+      "isp": "Converge ICT Solutions Inc.",
+      "ipType": "Residential",
+      "count": 8,
+      "avgLatencyMs": 4926,
+      "countries": {
+        "PH": 8
+      }
+    },
+    {
+      "asn": "AS18403",
+      "isp": "FPT Telecom Company",
+      "ipType": "Mobile",
+      "count": 8,
+      "avgLatencyMs": 3997,
+      "countries": {
+        "VN": 8
+      }
+    },
+    {
+      "asn": "AS262186",
+      "isp": "TV AZTECA SUCURSAL COLOMBIA",
+      "ipType": "Residential",
+      "count": 8,
+      "avgLatencyMs": 6640,
+      "countries": {
+        "CO": 8
       }
     },
     {
@@ -277,9 +268,19 @@
       "isp": "THUNDERNET, C.A.",
       "ipType": "Residential",
       "count": 8,
-      "avgLatencyMs": 4109,
+      "avgLatencyMs": 8357,
       "countries": {
         "VE": 8
+      }
+    },
+    {
+      "asn": "AS28252",
+      "isp": "WorldNet Telecom Comercio e Servicos de Telecomuni",
+      "ipType": "Mobile",
+      "count": 8,
+      "avgLatencyMs": 4875,
+      "countries": {
+        "BR": 8
       }
     },
     {
@@ -287,203 +288,153 @@
       "isp": "IENTC S DE RL DE CV",
       "ipType": "Residential",
       "count": 8,
-      "avgLatencyMs": 6143,
+      "avgLatencyMs": 5889,
       "countries": {
         "MX": 8
       }
     },
     {
-      "asn": "AS4007",
-      "isp": "Subisu Cablenet (Pvt) Ltd, Baluwatar, Kathmandu, Nepal",
-      "ipType": "Residential",
-      "count": 8,
-      "avgLatencyMs": 4279,
-      "countries": {
-        "NP": 8
-      }
-    },
-    {
-      "asn": "AS55701",
-      "isp": "PT. Usaha Adisanggoro",
-      "ipType": "Residential",
-      "count": 8,
-      "avgLatencyMs": 3965,
-      "countries": {
-        "ID": 8
-      }
-    },
-    {
-      "asn": "AS58224",
-      "isp": "Iran Telecommunication Company PJS",
+      "asn": "AS45326",
+      "isp": "Broad Band Telecom Services Ltd",
       "ipType": "Mobile",
       "count": 8,
-      "avgLatencyMs": 4582,
+      "avgLatencyMs": 3057,
       "countries": {
-        "IR": 8
-      }
-    },
-    {
-      "asn": "AS140457",
-      "isp": "PT Ikhlas Cipta Teknologi",
-      "ipType": "Residential",
-      "count": 7,
-      "avgLatencyMs": 5387,
-      "countries": {
-        "ID": 7
-      }
-    },
-    {
-      "asn": "AS141065",
-      "isp": "PT Arozak Bima Yudho Sangkara",
-      "ipType": "Residential",
-      "count": 7,
-      "avgLatencyMs": 4538,
-      "countries": {
-        "ID": 7
-      }
-    },
-    {
-      "asn": "AS17995",
-      "isp": "PT iForte Global Internet",
-      "ipType": "Residential",
-      "count": 7,
-      "avgLatencyMs": 5363,
-      "countries": {
-        "ID": 7
-      }
-    },
-    {
-      "asn": "AS18403",
-      "isp": "FPT Telecom Company",
-      "ipType": "Mobile",
-      "count": 7,
-      "avgLatencyMs": 5941,
-      "countries": {
-        "VN": 7
-      }
-    },
-    {
-      "asn": "AS23673",
-      "isp": "Cogetel Online, Cambodia, ISP",
-      "ipType": "Residential",
-      "count": 7,
-      "avgLatencyMs": 6456,
-      "countries": {
-        "KH": 7
-      }
-    },
-    {
-      "asn": "AS34984",
-      "isp": "Superonline Iletisim Hizmetleri A.S.",
-      "ipType": "Residential",
-      "count": 7,
-      "avgLatencyMs": 6363,
-      "countries": {
-        "TR": 7
-      }
-    },
-    {
-      "asn": "AS63859",
-      "isp": "PT. Eka Mas Republik",
-      "ipType": "Residential",
-      "count": 7,
-      "avgLatencyMs": 6935,
-      "countries": {
-        "ID": 7
-      }
-    },
-    {
-      "asn": "AS8359",
-      "isp": "MTS PJSC",
-      "ipType": "Mobile",
-      "count": 7,
-      "avgLatencyMs": 4492,
-      "countries": {
-        "RU": 7
-      }
-    },
-    {
-      "asn": "AS12389",
-      "isp": "Rostelecom",
-      "ipType": "Mobile",
-      "count": 6,
-      "avgLatencyMs": 7494,
-      "countries": {
-        "RU": 6
+        "BD": 8
       }
     },
     {
       "asn": "AS131111",
       "isp": "PT Mora Telematika Indonesia",
       "ipType": "Residential",
-      "count": 6,
-      "avgLatencyMs": 4031,
+      "count": 7,
+      "avgLatencyMs": 5003,
       "countries": {
-        "ID": 6
+        "ID": 7
       }
     },
     {
-      "asn": "AS13999",
-      "isp": "Mega Cable, S.A. de C.V.",
+      "asn": "AS138089",
+      "isp": "PT.Global Media Data Prima",
       "ipType": "Residential",
-      "count": 6,
-      "avgLatencyMs": 7188,
+      "count": 7,
+      "avgLatencyMs": 6830,
       "countries": {
-        "MX": 6
+        "ID": 7
       }
     },
     {
       "asn": "AS142393",
       "isp": "PT Media Solusi Sukses",
       "ipType": "Residential",
-      "count": 6,
-      "avgLatencyMs": 6715,
+      "count": 7,
+      "avgLatencyMs": 7126,
       "countries": {
-        "ID": 6
+        "ID": 7
       }
     },
     {
       "asn": "AS14593",
       "isp": "Space Exploration Technologies Corporation",
       "ipType": "Residential",
-      "count": 6,
-      "avgLatencyMs": 8773,
+      "count": 7,
+      "avgLatencyMs": 3825,
       "countries": {
-        "NE": 2,
-        "NG": 1,
-        "KE": 1,
+        "NE": 4,
         "MX": 1,
-        "SB": 1
+        "CO": 1,
+        "AR": 1
       }
     },
     {
-      "asn": "AS21003",
-      "isp": "General Post and Telecommunication Company (GPTC)",
-      "ipType": "Mobile",
-      "count": 6,
-      "avgLatencyMs": 5102,
+      "asn": "AS396982",
+      "isp": "Google LLC",
+      "ipType": "Corporate",
+      "count": 7,
+      "avgLatencyMs": 1845,
       "countries": {
-        "LY": 6
+        "US": 2,
+        "GB": 1,
+        "MX": 1,
+        "SG": 1,
+        "TW": 1
       }
     },
     {
-      "asn": "AS2514",
-      "isp": "NTT PC Communications, Inc.",
+      "asn": "AS45102",
+      "isp": "Alibaba (US) Technology Co., Ltd.",
+      "ipType": "Corporate",
+      "count": 7,
+      "avgLatencyMs": 2039,
+      "countries": {
+        "HK": 3,
+        "KR": 2,
+        "US": 1,
+        "SG": 1
+      }
+    },
+    {
+      "asn": "AS55701",
+      "isp": "PT. Usaha Adisanggoro",
+      "ipType": "Residential",
+      "count": 7,
+      "avgLatencyMs": 6606,
+      "countries": {
+        "ID": 7
+      }
+    },
+    {
+      "asn": "AS132203",
+      "isp": "Tencent Building, Kejizhongyi Avenue",
+      "ipType": "Corporate",
+      "count": 6,
+      "avgLatencyMs": 1478,
+      "countries": {
+        "SG": 3,
+        "JP": 1,
+        "US": 1,
+        "HK": 1
+      }
+    },
+    {
+      "asn": "AS142386",
+      "isp": "PT JARINGAN LINTAS ARTHA",
       "ipType": "Residential",
       "count": 6,
-      "avgLatencyMs": 5510,
+      "avgLatencyMs": 5084,
       "countries": {
-        "JP": 6
+        "ID": 6
       }
     },
     {
-      "asn": "AS28252",
-      "isp": "WorldNet Telecom Comercio e Servicos de Telecomuni",
+      "asn": "AS152032",
+      "isp": "PT Putra Garsel Interkoneksi",
+      "ipType": "Residential",
+      "count": 6,
+      "avgLatencyMs": 8415,
+      "countries": {
+        "ID": 6
+      }
+    },
+    {
+      "asn": "AS18678",
+      "isp": "INTERNEXA S.A. E.S.P",
+      "ipType": "Residential",
+      "count": 6,
+      "avgLatencyMs": 3851,
+      "countries": {
+        "CO": 5,
+        "PE": 1
+      }
+    },
+    {
+      "asn": "AS29256",
+      "isp": "Syrian Telecommunication Private Closed Joint Stock Company",
       "ipType": "Mobile",
       "count": 6,
-      "avgLatencyMs": 5607,
+      "avgLatencyMs": 3903,
       "countries": {
-        "BR": 6
+        "SY": 6
       }
     },
     {
@@ -491,30 +442,119 @@
       "isp": "LLC Eksintech",
       "ipType": "Residential",
       "count": 6,
-      "avgLatencyMs": 5718,
+      "avgLatencyMs": 5622,
       "countries": {
         "UA": 6
       }
     },
     {
-      "asn": "AS11172",
-      "isp": "Alestra, S. de R.L. de C.V.",
+      "asn": "AS34984",
+      "isp": "Superonline Iletisim Hizmetleri A.S.",
       "ipType": "Residential",
-      "count": 5,
-      "avgLatencyMs": 3659,
+      "count": 6,
+      "avgLatencyMs": 4205,
       "countries": {
-        "MX": 5
+        "TR": 6
       }
     },
     {
-      "asn": "AS132203",
-      "isp": "Tencent Building, Kejizhongyi Avenue",
-      "ipType": "Corporate",
-      "count": 5,
-      "avgLatencyMs": 1549,
+      "asn": "AS37403",
+      "isp": "Info-Gro (PTY) Ltd",
+      "ipType": "Residential",
+      "count": 6,
+      "avgLatencyMs": 5057,
       "countries": {
-        "SG": 4,
-        "KR": 1
+        "ZA": 6
+      }
+    },
+    {
+      "asn": "AS38511",
+      "isp": "PT Remala Abadi",
+      "ipType": "Residential",
+      "count": 6,
+      "avgLatencyMs": 6577,
+      "countries": {
+        "ID": 6
+      }
+    },
+    {
+      "asn": "AS38623",
+      "isp": "ISP/IXP IN CAMBODIA WITH THE BEST VERVICE IN THERE.",
+      "ipType": "Residential",
+      "count": 6,
+      "avgLatencyMs": 3718,
+      "countries": {
+        "KH": 6
+      }
+    },
+    {
+      "asn": "AS4766",
+      "isp": "Korea Telecom",
+      "ipType": "Mobile",
+      "count": 6,
+      "avgLatencyMs": 1972,
+      "countries": {
+        "KR": 6
+      }
+    },
+    {
+      "asn": "AS60729",
+      "isp": "Stiftung Erneuerbare Freiheit",
+      "ipType": "Residential",
+      "count": 6,
+      "avgLatencyMs": 2604,
+      "countries": {
+        "DE": 6
+      }
+    },
+    {
+      "asn": "AS63859",
+      "isp": "PT. Eka Mas Republik",
+      "ipType": "Residential",
+      "count": 6,
+      "avgLatencyMs": 7111,
+      "countries": {
+        "ID": 6
+      }
+    },
+    {
+      "asn": "AS8359",
+      "isp": "MTS PJSC",
+      "ipType": "Mobile",
+      "count": 6,
+      "avgLatencyMs": 7085,
+      "countries": {
+        "RU": 6
+      }
+    },
+    {
+      "asn": "AS9341",
+      "isp": "PT INDONESIA COMNETS PLUS",
+      "ipType": "Residential",
+      "count": 6,
+      "avgLatencyMs": 5959,
+      "countries": {
+        "ID": 6
+      }
+    },
+    {
+      "asn": "AS12389",
+      "isp": "Rostelecom",
+      "ipType": "Mobile",
+      "count": 5,
+      "avgLatencyMs": 7714,
+      "countries": {
+        "RU": 5
+      }
+    },
+    {
+      "asn": "AS12975",
+      "isp": "Palestine Telecommunications Company (PALTEL)",
+      "ipType": "Mobile",
+      "count": 5,
+      "avgLatencyMs": 3397,
+      "countries": {
+        "PS": 5
       }
     },
     {
@@ -522,12 +562,12 @@
       "isp": "Cloudflare, Inc.",
       "ipType": "Corporate",
       "count": 5,
-      "avgLatencyMs": 6874,
+      "avgLatencyMs": 1875,
       "countries": {
         "DE": 2,
-        "US": 1,
-        "KR": 1,
-        "RO": 1
+        "CA": 1,
+        "RO": 1,
+        "BR": 1
       }
     },
     {
@@ -535,7 +575,7 @@
       "isp": "Country Online Services PVT LTD",
       "ipType": "Residential",
       "count": 5,
-      "avgLatencyMs": 4341,
+      "avgLatencyMs": 6833,
       "countries": {
         "IN": 5
       }
@@ -545,37 +585,57 @@
       "isp": "MEGADATA-ISP",
       "ipType": "Residential",
       "count": 5,
-      "avgLatencyMs": 6419,
+      "avgLatencyMs": 6860,
       "countries": {
         "ID": 5
       }
     },
     {
-      "asn": "AS141077",
-      "isp": "RSTNET",
+      "asn": "AS138524",
+      "isp": "Triple T Broadband Public Company Limited",
       "ipType": "Residential",
       "count": 5,
-      "avgLatencyMs": 6325,
+      "avgLatencyMs": 7887,
+      "countries": {
+        "TH": 5
+      }
+    },
+    {
+      "asn": "AS14080",
+      "isp": "Telmex Colombia S.A.",
+      "ipType": "Residential",
+      "count": 5,
+      "avgLatencyMs": 4698,
+      "countries": {
+        "CO": 5
+      }
+    },
+    {
+      "asn": "AS141071",
+      "isp": "PT Jembatan Data Pangrango",
+      "ipType": "Residential",
+      "count": 5,
+      "avgLatencyMs": 3860,
       "countries": {
         "ID": 5
       }
     },
     {
-      "asn": "AS142370",
-      "isp": "PT Master Star Network",
+      "asn": "AS147131",
+      "isp": "PT Global Sarana Elektronika",
       "ipType": "Residential",
       "count": 5,
-      "avgLatencyMs": 7474,
+      "avgLatencyMs": 6752,
       "countries": {
         "ID": 5
       }
     },
     {
-      "asn": "AS151006",
-      "isp": "PT Nesta Indo Media",
+      "asn": "AS153135",
+      "isp": "PT Netindo Persada Nusantara",
       "ipType": "Residential",
       "count": 5,
-      "avgLatencyMs": 7534,
+      "avgLatencyMs": 6060,
       "countries": {
         "ID": 5
       }
@@ -585,146 +645,93 @@
       "isp": "Amazon.com, Inc.",
       "ipType": "Corporate",
       "count": 5,
-      "avgLatencyMs": 2211,
+      "avgLatencyMs": 3578,
       "countries": {
-        "US": 3,
-        "AU": 1,
-        "IN": 1
+        "IN": 3,
+        "US": 2
       }
     },
     {
-      "asn": "AS18678",
-      "isp": "INTERNEXA S.A. E.S.P",
+      "asn": "AS17995",
+      "isp": "PT iForte Global Internet",
       "ipType": "Residential",
       "count": 5,
-      "avgLatencyMs": 7180,
+      "avgLatencyMs": 7106,
       "countries": {
-        "CO": 5
+        "ID": 5
       }
     },
     {
-      "asn": "AS270062",
-      "isp": "FIBERNET TV SAS",
+      "asn": "AS212238",
+      "isp": "Datacamp Limited",
       "ipType": "Residential",
       "count": 5,
-      "avgLatencyMs": 7285,
-      "countries": {
-        "CO": 5
-      }
-    },
-    {
-      "asn": "AS31898",
-      "isp": "Oracle Corporation",
-      "ipType": "Corporate",
-      "count": 5,
-      "avgLatencyMs": 4834,
+      "avgLatencyMs": 3793,
       "countries": {
         "US": 2,
-        "JP": 2,
-        "KR": 1
+        "NL": 1,
+        "AT": 1,
+        "CA": 1
       }
     },
     {
-      "asn": "AS37403",
-      "isp": "Info-Gro (PTY) Ltd",
+      "asn": "AS263703",
+      "isp": "VIGINET C.A",
       "ipType": "Residential",
       "count": 5,
-      "avgLatencyMs": 4185,
+      "avgLatencyMs": 7664,
       "countries": {
-        "ZA": 5
+        "VE": 5
       }
     },
     {
-      "asn": "AS38156",
-      "isp": "PT. Union Routelink Communication",
+      "asn": "AS264668",
+      "isp": "NEGOCIOS Y TELEFONIA NEDETEL S.A.",
       "ipType": "Residential",
       "count": 5,
-      "avgLatencyMs": 3689,
+      "avgLatencyMs": 7001,
+      "countries": {
+        "EC": 5
+      }
+    },
+    {
+      "asn": "AS272405",
+      "isp": "Jair Lozano",
+      "ipType": "Residential",
+      "count": 5,
+      "avgLatencyMs": 7048,
+      "countries": {
+        "MX": 5
+      }
+    },
+    {
+      "asn": "AS45305",
+      "isp": "Lintas Data Prima, PT",
+      "ipType": "Residential",
+      "count": 5,
+      "avgLatencyMs": 4920,
       "countries": {
         "ID": 5
       }
     },
     {
-      "asn": "AS38264",
-      "isp": "National WiMAX/IMS environment",
-      "ipType": "Residential",
-      "count": 5,
-      "avgLatencyMs": 7251,
-      "countries": {
-        "PK": 5
-      }
-    },
-    {
-      "asn": "AS38623",
-      "isp": "ISP/IXP IN CAMBODIA WITH THE BEST VERVICE IN THERE.",
-      "ipType": "Residential",
-      "count": 5,
-      "avgLatencyMs": 5455,
-      "countries": {
-        "KH": 5
-      }
-    },
-    {
-      "asn": "AS45102",
-      "isp": "Alibaba (US) Technology Co., Ltd.",
-      "ipType": "Corporate",
-      "count": 5,
-      "avgLatencyMs": 10307,
-      "countries": {
-        "SG": 2,
-        "JP": 1,
-        "US": 1,
-        "HK": 1
-      }
-    },
-    {
-      "asn": "AS45326",
-      "isp": "Broad Band Telecom Services Ltd",
+      "asn": "AS7303",
+      "isp": "Telecom Argentina S.A.",
       "ipType": "Mobile",
       "count": 5,
-      "avgLatencyMs": 5221,
+      "avgLatencyMs": 5073,
       "countries": {
-        "BD": 5
+        "AR": 5
       }
     },
     {
-      "asn": "AS45458",
-      "isp": "SBN-ISP/AWN-ISP and SBN-NIX/AWN-NIX",
+      "asn": "AS8866",
+      "isp": "Vivacom Bulgaria EAD",
       "ipType": "Residential",
       "count": 5,
-      "avgLatencyMs": 6546,
+      "avgLatencyMs": 4188,
       "countries": {
-        "TH": 5
-      }
-    },
-    {
-      "asn": "AS6147",
-      "isp": "INTEGRATEL PERU S.A.A.",
-      "ipType": "Residential",
-      "count": 5,
-      "avgLatencyMs": 5879,
-      "countries": {
-        "PE": 5
-      }
-    },
-    {
-      "asn": "AS9341",
-      "isp": "PT INDONESIA COMNETS PLUS",
-      "ipType": "Residential",
-      "count": 5,
-      "avgLatencyMs": 4162,
-      "countries": {
-        "ID": 5
-      }
-    },
-    {
-      "asn": "AS9484",
-      "isp": "Mobinet LLC. AS Mobinet Internet Service Provider",
-      "ipType": "Residential",
-      "count": 5,
-      "avgLatencyMs": 3928,
-      "countries": {
-        "MN": 5
+        "BG": 5
       }
     },
     {
@@ -732,19 +739,19 @@
       "isp": "National Telecom Public Company Limited",
       "ipType": "Mobile",
       "count": 4,
-      "avgLatencyMs": 5261,
+      "avgLatencyMs": 7337,
       "countries": {
         "TH": 4
       }
     },
     {
-      "asn": "AS131706",
-      "isp": "PT SELARAS CITRA TERABIT",
-      "ipType": "Residential",
+      "asn": "AS132199",
+      "isp": "Globe Telecom Inc.",
+      "ipType": "Mobile",
       "count": 4,
-      "avgLatencyMs": 5682,
+      "avgLatencyMs": 8718,
       "countries": {
-        "ID": 4
+        "PH": 4
       }
     },
     {
@@ -752,37 +759,17 @@
       "isp": "Infinivan Incorporated",
       "ipType": "Residential",
       "count": 4,
-      "avgLatencyMs": 6440,
+      "avgLatencyMs": 6768,
       "countries": {
         "PH": 4
       }
     },
     {
-      "asn": "AS139967",
-      "isp": "PT. Yasmin Amanah Media",
+      "asn": "AS149360",
+      "isp": "PT Indo Telemedia Solusi",
       "ipType": "Residential",
       "count": 4,
-      "avgLatencyMs": 3245,
-      "countries": {
-        "ID": 4
-      }
-    },
-    {
-      "asn": "AS141673",
-      "isp": "PT Mamura Inter Media",
-      "ipType": "Residential",
-      "count": 4,
-      "avgLatencyMs": 4718,
-      "countries": {
-        "ID": 4
-      }
-    },
-    {
-      "asn": "AS147122",
-      "isp": "PT Uliz Netmedia Solusindo",
-      "ipType": "Residential",
-      "count": 4,
-      "avgLatencyMs": 5568,
+      "avgLatencyMs": 6786,
       "countries": {
         "ID": 4
       }
@@ -792,27 +779,7 @@
       "isp": "PT Link Data Sumber Barokah",
       "ipType": "Residential",
       "count": 4,
-      "avgLatencyMs": 6370,
-      "countries": {
-        "ID": 4
-      }
-    },
-    {
-      "asn": "AS152014",
-      "isp": "PT. Mitra Kita Brilian",
-      "ipType": "Residential",
-      "count": 4,
-      "avgLatencyMs": 10261,
-      "countries": {
-        "ID": 4
-      }
-    },
-    {
-      "asn": "AS154503",
-      "isp": "PT Trimafa Computindo Networking",
-      "ipType": "Residential",
-      "count": 4,
-      "avgLatencyMs": 9375,
+      "avgLatencyMs": 2152,
       "countries": {
         "ID": 4
       }
@@ -822,39 +789,29 @@
       "isp": "BIZNET NETWORKS",
       "ipType": "Residential",
       "count": 4,
-      "avgLatencyMs": 6323,
+      "avgLatencyMs": 6103,
       "countries": {
         "ID": 4
       }
     },
     {
-      "asn": "AS214095",
-      "isp": "E Sim international LLC",
-      "ipType": "Residential",
+      "asn": "AS21003",
+      "isp": "General Post and Telecommunication Company (GPTC)",
+      "ipType": "Mobile",
       "count": 4,
-      "avgLatencyMs": 4899,
+      "avgLatencyMs": 4713,
       "countries": {
-        "TR": 4
+        "LY": 4
       }
     },
     {
-      "asn": "AS23688",
-      "isp": "Link3 Technologies Ltd.",
+      "asn": "AS23673",
+      "isp": "Cogetel Online, Cambodia, ISP",
       "ipType": "Residential",
       "count": 4,
-      "avgLatencyMs": 8634,
+      "avgLatencyMs": 6030,
       "countries": {
-        "BD": 4
-      }
-    },
-    {
-      "asn": "AS25369",
-      "isp": "Hydra Communications Ltd",
-      "ipType": "Residential",
-      "count": 4,
-      "avgLatencyMs": 1046,
-      "countries": {
-        "RS": 4
+        "KH": 4
       }
     },
     {
@@ -862,9 +819,19 @@
       "isp": "ACESSOLINE TELECOMUNICACOES LTDA",
       "ipType": "Mobile",
       "count": 4,
-      "avgLatencyMs": 4627,
+      "avgLatencyMs": 8311,
       "countries": {
         "BR": 4
+      }
+    },
+    {
+      "asn": "AS270062",
+      "isp": "FIBERNET TV SAS",
+      "ipType": "Residential",
+      "count": 4,
+      "avgLatencyMs": 6007,
+      "countries": {
+        "CO": 4
       }
     },
     {
@@ -872,79 +839,19 @@
       "isp": "SUPER REDES S.A.S",
       "ipType": "Residential",
       "count": 4,
-      "avgLatencyMs": 3189,
+      "avgLatencyMs": 7122,
       "countries": {
         "CO": 4
       }
     },
     {
-      "asn": "AS272405",
-      "isp": "Jair Lozano",
+      "asn": "AS45700",
+      "isp": "PT. NAP Info Lintas Nusa",
       "ipType": "Residential",
       "count": 4,
-      "avgLatencyMs": 6128,
-      "countries": {
-        "MX": 4
-      }
-    },
-    {
-      "asn": "AS272882",
-      "isp": "BITNET DOMINICANA, S.R.L.",
-      "ipType": "Residential",
-      "count": 4,
-      "avgLatencyMs": 5432,
-      "countries": {
-        "DO": 4
-      }
-    },
-    {
-      "asn": "AS37061",
-      "isp": "Safaricom Limited",
-      "ipType": "Residential",
-      "count": 4,
-      "avgLatencyMs": 5785,
-      "countries": {
-        "KE": 4
-      }
-    },
-    {
-      "asn": "AS38511",
-      "isp": "PT Remala Abadi",
-      "ipType": "Residential",
-      "count": 4,
-      "avgLatencyMs": 7083,
+      "avgLatencyMs": 4958,
       "countries": {
         "ID": 4
-      }
-    },
-    {
-      "asn": "AS45305",
-      "isp": "Lintas Data Prima, PT",
-      "ipType": "Residential",
-      "count": 4,
-      "avgLatencyMs": 3375,
-      "countries": {
-        "ID": 4
-      }
-    },
-    {
-      "asn": "AS45758",
-      "isp": "Triple T Broadband Public Company Limited",
-      "ipType": "Residential",
-      "count": 4,
-      "avgLatencyMs": 5406,
-      "countries": {
-        "TH": 4
-      }
-    },
-    {
-      "asn": "AS4766",
-      "isp": "Korea Telecom",
-      "ipType": "Mobile",
-      "count": 4,
-      "avgLatencyMs": 1455,
-      "countries": {
-        "KR": 4
       }
     },
     {
@@ -952,49 +859,100 @@
       "isp": "Telecomunikatsiina Companiya Ltd",
       "ipType": "Mobile",
       "count": 4,
-      "avgLatencyMs": 6308,
+      "avgLatencyMs": 3924,
       "countries": {
         "UA": 4
       }
     },
     {
-      "asn": "AS7303",
-      "isp": "Telecom Argentina S.A.",
-      "ipType": "Mobile",
+      "asn": "AS51167",
+      "isp": "Contabo GmbH",
+      "ipType": "Corporate",
       "count": 4,
-      "avgLatencyMs": 5376,
+      "avgLatencyMs": 2140,
+      "countries": {
+        "FR": 3,
+        "GB": 1
+      }
+    },
+    {
+      "asn": "AS52361",
+      "isp": "Empresa Argentina de Soluciones Satelitales S.A.",
+      "ipType": "Residential",
+      "count": 4,
+      "avgLatencyMs": 9691,
       "countries": {
         "AR": 4
       }
     },
     {
-      "asn": "AS8151",
-      "isp": "UNINET",
+      "asn": "AS58224",
+      "isp": "Iran Telecommunication Company PJS",
+      "ipType": "Mobile",
+      "count": 4,
+      "avgLatencyMs": 3978,
+      "countries": {
+        "IR": 4
+      }
+    },
+    {
+      "asn": "AS58495",
+      "isp": "PT Parsaoran Global Datatrans",
       "ipType": "Residential",
       "count": 4,
-      "avgLatencyMs": 3248,
+      "avgLatencyMs": 8194,
       "countries": {
-        "MX": 4
+        "ID": 4
       }
     },
     {
-      "asn": "AS12252",
-      "isp": "America Movil Peru S.A.C.",
+      "asn": "AS60404",
+      "isp": "The Infrastructure Group B.V.",
+      "ipType": "Residential",
+      "count": 4,
+      "avgLatencyMs": 3537,
+      "countries": {
+        "NL": 4
+      }
+    },
+    {
+      "asn": "AS6147",
+      "isp": "INTEGRATEL PERU S.A.A.",
+      "ipType": "Residential",
+      "count": 4,
+      "avgLatencyMs": 5028,
+      "countries": {
+        "PE": 4
+      }
+    },
+    {
+      "asn": "AS6821",
+      "isp": "Makedonski Telekom AD-Skopje",
+      "ipType": "Mobile",
+      "count": 4,
+      "avgLatencyMs": 8068,
+      "countries": {
+        "MK": 4
+      }
+    },
+    {
+      "asn": "AS6866",
+      "isp": "Cyprus Telecommunications Authority",
+      "ipType": "Mobile",
+      "count": 4,
+      "avgLatencyMs": 3943,
+      "countries": {
+        "CY": 4
+      }
+    },
+    {
+      "asn": "AS133676",
+      "isp": "Precious netcom pvt ltd",
       "ipType": "Residential",
       "count": 3,
-      "avgLatencyMs": 5196,
+      "avgLatencyMs": 7039,
       "countries": {
-        "PE": 3
-      }
-    },
-    {
-      "asn": "AS12975",
-      "isp": "Palestine Telecommunications Company (PALTEL)",
-      "ipType": "Mobile",
-      "count": 3,
-      "avgLatencyMs": 974,
-      "countries": {
-        "PS": 3
+        "IN": 3
       }
     },
     {
@@ -1002,29 +960,78 @@
       "isp": "UCLOUD INFORMATION TECHNOLOGY (HK) LIMITED",
       "ipType": "Corporate",
       "count": 3,
-      "avgLatencyMs": 2802,
+      "avgLatencyMs": 3955,
       "countries": {
-        "HK": 1,
-        "JP": 1,
+        "JP": 2,
         "US": 1
       }
     },
     {
-      "asn": "AS135477",
-      "isp": "PT. Java Digital Nusantara",
+      "asn": "AS138296",
+      "isp": "Juweriyah Networks Private Limited",
       "ipType": "Residential",
       "count": 3,
-      "avgLatencyMs": 10201,
+      "avgLatencyMs": 7067,
+      "countries": {
+        "IN": 3
+      }
+    },
+    {
+      "asn": "AS140457",
+      "isp": "PT Ikhlas Cipta Teknologi",
+      "ipType": "Residential",
+      "count": 3,
+      "avgLatencyMs": 6898,
       "countries": {
         "ID": 3
       }
     },
     {
-      "asn": "AS136121",
-      "isp": "PT Digital Media Telematika",
+      "asn": "AS141921",
+      "isp": "PT Jaringan Keluarga Bersama",
       "ipType": "Residential",
       "count": 3,
-      "avgLatencyMs": 6948,
+      "avgLatencyMs": 6452,
+      "countries": {
+        "ID": 3
+      }
+    },
+    {
+      "asn": "AS142201",
+      "isp": "PT Axindo Infinitas Network",
+      "ipType": "Residential",
+      "count": 3,
+      "avgLatencyMs": 4564,
+      "countries": {
+        "ID": 3
+      }
+    },
+    {
+      "asn": "AS142488",
+      "isp": "Nextia Broadband Pvt Ltd",
+      "ipType": "Residential",
+      "count": 3,
+      "avgLatencyMs": 3728,
+      "countries": {
+        "IN": 3
+      }
+    },
+    {
+      "asn": "AS149374",
+      "isp": "PT Alam Media Data",
+      "ipType": "Residential",
+      "count": 3,
+      "avgLatencyMs": 3280,
+      "countries": {
+        "ID": 3
+      }
+    },
+    {
+      "asn": "AS151006",
+      "isp": "PT Nesta Indo Media",
+      "ipType": "Residential",
+      "count": 3,
+      "avgLatencyMs": 5506,
       "countries": {
         "ID": 3
       }

@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-30T15:09:47.263341+00:00",
+  "updatedAt": "2026-12-30T21:23:37.424587+00:00",
   "types": {
-    "corporate": 78,
-    "http": 1115,
-    "mobile": 451,
-    "residential": 1458,
-    "socks4": 568,
-    "socks5": 304
+    "corporate": 114,
+    "http": 1097,
+    "mobile": 446,
+    "residential": 1470,
+    "socks4": 620,
+    "socks5": 313
   }
 }
