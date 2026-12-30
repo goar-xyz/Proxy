@@ -1,17 +1,17 @@
 {
-  "updatedAt": "2026-12-29T23:38:11.969609+00:00",
+  "updatedAt": "2026-12-30T06:25:28.050753+00:00",
   "note": "Scraped share links for V2Ray, Shadowsocks, Trojan, Hysteria2 and Shadowrocket. Not exit-IP checked.",
   "counts": {
-    "ss": 12760,
+    "ss": 12788,
     "ssr": 90,
-    "vmess": 15817,
-    "vless": 41665,
-    "trojan": 1667,
-    "hysteria2": 613,
-    "tuic": 0,
+    "vmess": 14136,
+    "vless": 42115,
+    "trojan": 1696,
+    "hysteria2": 588,
+    "tuic": 1,
     "anytls": 0,
-    "all": 72612,
-    "v2ray": 59149
+    "all": 71414,
+    "v2ray": 57947
   },
   "endpoints": {
     "all": "data/share/all.txt",
