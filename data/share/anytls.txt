@@ -1,0 +1,1 @@
+anytls://dongtaiwang.com@ip5.934618.xyz:55001?security=tls&type=tcp&allowInsecure=1&sni=ip5.934618.xyz&insecure=1
