@@ -25,22 +25,15 @@ class Tab{
 
     this.iframe.addEventListener('load',()=>{
       if(this.mediaMode)return;
-      try{
-        const live=this.iframe.contentWindow.location.href;
-        const decoded=unwrapBrowserUrl(live);
-        if(decoded && /^https?:\/\//i.test(decoded) && decoded!==this.url && !isSandboxContainerUrl(decoded)){
-          this.url=decoded;
-          if(this.id===state.activeTabId){
-            DOM.url.value=decoded;
-            updateNavButtons();
-            updateBookmarkStar();
-          }
-          saveTabs();
-        }
-      }catch(e){}
       let escaped=false;
       try{escaped=!this.iframe.contentDocument;}catch(e){escaped=true;}
-      if(!escaped&&window.PB&&PB.Diagnostics){
+      if(escaped&&this.url&&this.url!=='about:blank'){
+        try{
+          const live=this.iframe.contentWindow.location.href;
+          const decoded=unwrapBrowserUrl(live);
+          if(decoded&&!isSandboxContainerUrl(decoded)&&decoded!==this.url)this.navigate(decoded,'GET',null,true);
+        }catch(e){}
+      }else if(!escaped&&window.PB&&PB.Diagnostics){
         PB.Diagnostics.scheduleTabCheck(this);
       }
     });
@@ -127,23 +120,6 @@ class Tab{
       this.pendingNav={url,method,body};
       this.setLoading(true);
       return;
-    }
-
-    // Scramjet rewrites the page. Its transport is libcurl over Wisp with the
-    // selected proxy, so the exit IP is that proxy rather than the relay.
-    if(method==='GET' && window.PB && PB.ScramjetSW && PB.ScramjetSW.ready){
-      this.pendingNav=null;
-      this.setLoading(true);
-      const ok=PB.ScramjetSW.navigateTab(this, url);
-      if(ok){
-        const onSwLoad=()=>{
-          this.iframe.removeEventListener('load', onSwLoad);
-          this.setLoading(false);
-        };
-        this.iframe.addEventListener('load', onSwLoad);
-        setTimeout(()=>{ if(this.loading) this.setLoading(false); }, 20000);
-        return;
-      }
     }
 
     if(!state.wispReady){

@@ -5,10 +5,12 @@ async function init(){
     const syncVv = () => {
       const vv = window.visualViewport;
       const isKbOpen = (window.innerHeight - vv.height) > 140;
+      document.body.style.height = vv.height + 'px';
       const bb = document.getElementById('bottombar');
       if(bb && state.settings && state.settings.bottomNav !== false) bb.style.display = isKbOpen ? 'none' : '';
     };
     window.visualViewport.addEventListener('resize', syncVv);
+    syncVv();
   }
 
   FreshSessionCacheEngine.runOnFreshSessionBoot();
@@ -23,12 +25,11 @@ async function init(){
       if(navigator.serviceWorker){
         const regs = await navigator.serviceWorker.getRegistrations();
         await Promise.all(regs.filter(r => {
-          const u = (r.active && r.active.scriptURL) || (r.installing && r.installing.scriptURL) || '';
-          return u.startsWith('blob:');
+          const u = (r.active && r.active.scriptURL) || (r.installing && r.installing.scriptURL) || (r.waiting && r.waiting.scriptURL) || '';
+          return /\/sw\.js(?:\?|$)/.test(u) || /scramjet/i.test(u);
         }).map(r => r.unregister()));
       }
     }catch(_){}
-    if(window.PB && PB.ScramjetSW) PB.ScramjetSW.init().catch(()=>{});
   });
   updateProxyDropdown();
   DOM.bottombar.classList.toggle('hide',!state.settings.bottomNav);
