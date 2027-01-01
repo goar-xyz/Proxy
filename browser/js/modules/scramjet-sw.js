@@ -187,9 +187,9 @@ PB.register('ScramjetSW', {
       const activeSw = navigator.serviceWorker.controller || reg.active;
       if(!activeSw) throw new Error('Service worker registered but not active yet — reload once to activate');
 
-      const wispUrl = (state.settings.customWisp && /^wss?:\/\//i.test(state.settings.customWisp))
-        ? state.settings.customWisp
-        : (ENGINE.wispUrls[0] || 'wss://wisp.mercurywork.shop/');
+      const wispUrl = (typeof getWispList === 'function' && getWispList()[0])
+        || (state.settings.customWisp && /^wss?:\/\//i.test(state.settings.customWisp) ? state.settings.customWisp : '')
+        || (ENGINE.wispUrls[0] || 'wss://wisp.mercurywork.shop/');
 
       this.transport = await this.createTransport(wispUrl);
       const { Controller } = window.$scramjetController;

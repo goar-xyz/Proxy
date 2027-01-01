@@ -32,6 +32,7 @@ const state = {
     webrtcPolicy:store.get('s.webrtc','proxy-only'),
     cookies:true,
     customWisp:store.get('s.wisp',''),
+    wispRelays:(() => { const v = store.get('s.wisprelays', []); return Array.isArray(v) ? v : []; })(),
     userscript:store.get('s.userscript',''),
     chHeaders:store.get('s.chheaders',true),
     speculation:store.get('s.speculation',true),

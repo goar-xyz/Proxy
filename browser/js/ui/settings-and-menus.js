@@ -405,6 +405,77 @@ if($('#set-wisp'))$('#set-wisp').onchange=e=>{
   if(window.PB && PB.ScramjetSW) PB.ScramjetSW.updateWisp(state.settings.customWisp);
 };
 
+function renderWispRelays(){
+  const list=document.getElementById('wisp-relay-list');
+  if(!list) return;
+  const relays=(state.settings.wispRelays||[]).slice();
+  const defaults=(typeof getWispList==='function') ? getWispList() : [];
+  list.innerHTML='';
+  const draw=(url, removable)=>{
+    const row=document.createElement('div');
+    row.style.cssText='display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2)';
+    const label=document.createElement('div');
+    label.style.cssText='flex:1;min-width:0;font:12px ui-monospace,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+    label.textContent=url;
+    label.title=url;
+    row.appendChild(label);
+    if(removable){
+      const btn=document.createElement('button');
+      btn.type='button';
+      btn.className='btn btn-sm';
+      btn.textContent='Remove';
+      btn.onclick=()=>{
+        state.settings.wispRelays=(state.settings.wispRelays||[]).filter(u=>u!==url);
+        store.set('s.wisprelays', state.settings.wispRelays);
+        state.settings.customWisp=state.settings.wispRelays[0]||'';
+        store.set('s.wisp', state.settings.customWisp);
+        renderWispRelays();
+        if(typeof bootEngine==='function') bootEngine(getWispList());
+        if(window.PB && PB.ScramjetSW && PB.ScramjetSW.ready) PB.ScramjetSW.updateWisp(getWispList()[0]);
+      };
+      row.appendChild(btn);
+    }else{
+      const tag=document.createElement('span');
+      tag.style.cssText='font-size:11px;color:var(--text-2)';
+      tag.textContent='built in';
+      row.appendChild(tag);
+    }
+    list.appendChild(row);
+  };
+  relays.forEach(u=>draw(u, true));
+  defaults.filter(u=>relays.indexOf(u)<0).forEach(u=>draw(u, false));
+}
+function wispRelayMessage(text){
+  const el=document.getElementById('wisp-relay-msg');
+  if(el) el.textContent=text||'';
+}
+const wispAddBtn=document.getElementById('wisp-relay-add');
+if(wispAddBtn){
+  wispAddBtn.onclick=()=>{
+    const input=document.getElementById('wisp-relay-input');
+    const norm=normalizeWispUrl(input && input.value);
+    if(!norm){ wispRelayMessage('Enter a wss:// Wisp URL.'); return; }
+    if(isNostrRelayUrl(norm)){
+      wispRelayMessage('That host is a Nostr relay (Primal, Damus, and the like). It does not speak Wisp, so it cannot carry this browser.');
+      return;
+    }
+    const cur=state.settings.wispRelays||[];
+    if(cur.indexOf(norm)<0) state.settings.wispRelays=cur.concat([norm]);
+    store.set('s.wisprelays', state.settings.wispRelays);
+    state.settings.customWisp=norm;
+    store.set('s.wisp', norm);
+    if(input) input.value='';
+    wispRelayMessage('Added. New tunnels use this relay first. The exit IP is still the selected proxy.');
+    renderWispRelays();
+    if(typeof bootEngine==='function') bootEngine(getWispList());
+    if(window.PB && PB.ScramjetSW){
+      if(PB.ScramjetSW.ready) PB.ScramjetSW.updateWisp(norm);
+      else PB.ScramjetSW.init().catch(()=>{});
+    }
+  };
+}
+renderWispRelays();
+
 if($('#db-export-btn'))$('#db-export-btn').onclick=()=>{
   if(!WasmDB.ready||!WasmDB.db){showError('Database not ready','SQLite WASM is still loading.');return;}
   const bytes=WasmDB.db.export();

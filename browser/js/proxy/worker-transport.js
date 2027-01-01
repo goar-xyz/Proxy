@@ -1114,14 +1114,35 @@ function createWorker(){
   return new Worker(URL.createObjectURL(blob));
 }
 
+function normalizeWispUrl(raw){
+  let s=String(raw||'').trim();
+  if(!s) return '';
+  if(!/^wss?:\/\//i.test(s)) s='wss://'+s.replace(/^\/+/, '');
+  try{
+    const u=new URL(s);
+    if(u.protocol!=='wss:' && u.protocol!=='ws:') return '';
+    if(!u.pathname.endsWith('/')) u.pathname+='/';
+    return u.href;
+  }catch(_){ return ''; }
+}
+function isNostrRelayUrl(raw){
+  try{
+    const h=new URL(raw).hostname.toLowerCase();
+    return h==='nos.lol' || h.endsWith('.nos.lol') || h.endsWith('.primal.net') || h==='primal.net' || h.endsWith('.damus.io') || h==='damus.io' || h.endsWith('.nostr.wine') || h==='purplepag.es' || h.endsWith('.purplepag.es');
+  }catch(_){ return false; }
+}
 function getWispList(){
-  const custom=(state.settings.customWisp||'').trim();
-  const base=ENGINE.wispUrls.slice();
-  if(custom&&/^wss?:\/\//i.test(custom)){
-    const norm=custom.endsWith('/')?custom:(custom+'/');
-    return [norm,...base.filter(u=>u!==norm)];
-  }
-  return base;
+  const all=[];
+  const push=(raw)=>{
+    const n=normalizeWispUrl(raw);
+    if(!n || isNostrRelayUrl(n) || all.indexOf(n)>=0) return;
+    all.push(n);
+  };
+  const extra=(state.settings && Array.isArray(state.settings.wispRelays)) ? state.settings.wispRelays : [];
+  extra.forEach(push);
+  push(state.settings && state.settings.customWisp);
+  (ENGINE.wispUrls||[]).forEach(push);
+  return all.length ? all : ['wss://wisp.mercurywork.shop/'];
 }
 
 function bootEngine(urls){
