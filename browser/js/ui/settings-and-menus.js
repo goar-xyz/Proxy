@@ -398,62 +398,6 @@ if($('#set-wisp'))$('#set-wisp').onchange=e=>{
   if(window.PB && PB.ScramjetSW) PB.ScramjetSW.updateWisp(state.settings.customWisp);
 };
 
-function renderWispRelays(){
-  const list=document.getElementById('wisp-relay-list');
-  if(!list) return;
-  const relays=(state.settings.wispRelays||[]).slice();
-  const defaults=(typeof getWispList==='function'?getWispList():[]).filter(u=>relays.indexOf(u)<0);
-  list.innerHTML='';
-  const draw=(url, removable)=>{
-    const row=document.createElement('div');
-    row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px';
-    const label=document.createElement('div');
-    label.style.cssText='font:12px ui-monospace,monospace;word-break:break-all';
-    label.textContent=url;
-    row.appendChild(label);
-    if(removable){
-      const btn=document.createElement('button');
-      btn.type='button';
-      btn.className='btn btn-sm';
-      btn.textContent='Remove';
-      btn.onclick=()=>{
-        state.settings.wispRelays=(state.settings.wispRelays||[]).filter(u=>u!==url);
-        store.set('s.wisprelays', state.settings.wispRelays);
-        renderWispRelays();
-        if(typeof bootEngine==='function') bootEngine(getWispList());
-        if(window.PB && PB.ScramjetSW && PB.ScramjetSW.ready) PB.ScramjetSW.updateWisp(getWispList()[0]);
-      };
-      row.appendChild(btn);
-    }
-    list.appendChild(row);
-  };
-  relays.forEach(u=>draw(u, true));
-  defaults.forEach(u=>draw(u, false));
-}
-function wispRelayMessage(text){
-  const el=document.getElementById('wisp-relay-msg');
-  if(el) el.textContent=text||'';
-}
-const wispAddBtn=document.getElementById('wisp-relay-add');
-if(wispAddBtn){
-  wispAddBtn.onclick=()=>{
-    const input=document.getElementById('wisp-relay-input');
-    const norm=normalizeWispUrl(input && input.value);
-    if(!norm){ wispRelayMessage('Enter a wss:// relay URL.'); return; }
-    const cur=state.settings.wispRelays||[];
-    if(cur.indexOf(norm)<0) state.settings.wispRelays=cur.concat([norm]);
-    store.set('s.wisprelays', state.settings.wispRelays);
-    state.settings.customWisp=norm;
-    store.set('s.wisp', norm);
-    if(input) input.value='';
-    wispRelayMessage('Added. This relay is tried first. The built-in Wisp servers stay as fallback.');
-    renderWispRelays();
-    if(typeof bootEngine==='function') bootEngine(getWispList());
-    if(window.PB && PB.ScramjetSW && PB.ScramjetSW.ready) PB.ScramjetSW.updateWisp(norm);
-  };
-}
-renderWispRelays();
-
 if($('#db-export-btn'))$('#db-export-btn').onclick=()=>{
   if(!WasmDB.ready||!WasmDB.db){showError('Database not ready','SQLite WASM is still loading.');return;}
   const bytes=WasmDB.db.export();

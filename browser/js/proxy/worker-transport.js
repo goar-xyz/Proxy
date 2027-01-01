@@ -188,7 +188,6 @@ function createWorker(){
       if(!p)return '';
       // Convert socks5:// to socks5h:// so libcurl resolves DNS remotely through the SOCKS5 server over Wisp
       if(/^socks5:\/\//i.test(p))return p.replace(/^socks5:\/\//i,'socks5h://');
-      if(/^socks4:\/\//i.test(p))return p.replace(/^socks4:\/\//i,'socks4a://');
       return p;
     }
 
@@ -1105,30 +1104,14 @@ function createWorker(){
   return new Worker(URL.createObjectURL(blob));
 }
 
-function normalizeWispUrl(raw){
-  let s=String(raw||'').trim();
-  if(!s) return '';
-  if(!/^wss?:\/\//i.test(s)) s='wss://'+s.replace(/^\/+/, '');
-  try{
-    const u=new URL(s);
-    if(u.protocol!=='wss:' && u.protocol!=='ws:') return '';
-    if(!u.pathname.endsWith('/')) u.pathname+='/';
-    return u.href;
-  }catch(_){ return ''; }
-}
 function getWispList(){
-  const all=[];
-  const push=(raw)=>{
-    const n=normalizeWispUrl(raw);
-    if(!n || all.indexOf(n)>=0) return;
-    all.push(n);
-  };
-  const extra=(state.settings && Array.isArray(state.settings.wispRelays)) ? state.settings.wispRelays : [];
-  extra.forEach(push);
-  push(state.settings && state.settings.customWisp);
-  (ENGINE.wispUrls||[]).forEach(push);
-  push('wss://relay.primal.net/');
-  return all.length ? all : ['wss://wisp.mercurywork.shop/'];
+  const custom=(state.settings.customWisp||'').trim();
+  const base=ENGINE.wispUrls.slice();
+  if(custom&&/^wss?:\/\//i.test(custom)){
+    const norm=custom.endsWith('/')?custom:(custom+'/');
+    return [norm,...base.filter(u=>u!==norm)];
+  }
+  return base;
 }
 
 function bootEngine(urls){

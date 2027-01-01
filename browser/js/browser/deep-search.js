@@ -357,7 +357,7 @@ const DeepSearchEngine = {
       Tab.prototype._deepSearchWrapped = true;
       const origNav = Tab.prototype.navigate;
       Tab.prototype.navigate = function(rawUrl, method='GET', body=null, pushHist=true){
-        const trimmed = unwrapBrowserUrl(String(rawUrl || '').trim());
+        const trimmed = String(rawUrl || '').trim();
         const norm = (!trimmed || DeepSearchEngine.isDirectUrl(trimmed)) ? trimmed : ('pb://deep-search?q=' + encodeURIComponent(trimmed));
         if(trimmed.startsWith('pb://deep-search?q=') || norm.startsWith('pb://deep-search?q=')){
           const targetStr = trimmed.startsWith('pb://deep-search?q=') ? trimmed : norm;

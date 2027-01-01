@@ -30,19 +30,6 @@ class Tab{
       if(escaped&&this.url&&this.url!=='about:blank'){
         try{
           const live=this.iframe.contentWindow.location.href;
-          if(live&&/\/scramjet\//i.test(live)){
-            const decoded=unwrapBrowserUrl(live);
-            if(decoded&&/^https?:\/\//i.test(decoded)&&decoded!==this.url){
-              this.url=decoded;
-              if(this.id===state.activeTabId){
-                DOM.url.value=decoded;
-                updateNavButtons();
-                updateBookmarkStar();
-              }
-              saveTabs();
-            }
-            return;
-          }
           if(live&&!isSandboxContainerUrl(live)&&live!==this.url)this.navigate(live,'GET',null,true);
         }catch(e){}
       }else if(!escaped&&window.PB&&PB.Diagnostics){
@@ -59,7 +46,7 @@ class Tab{
     return resolveEffectiveUserAgent();
   }
   async navigate(rawUrl,method='GET',body=null,push=true,contentType=null){
-    let cleanedRaw=unwrapBrowserUrl(String(rawUrl||'').trim().replace(/&amp;/gi,'&'));
+    let cleanedRaw=String(rawUrl||'').trim().replace(/&amp;/gi,'&');
     if(typeof extractEmbeddedHttp==='function'){
       const emb=extractEmbeddedHttp(cleanedRaw);
       if(emb && cleanedRaw.indexOf(emb)>0) cleanedRaw=emb;
@@ -391,8 +378,7 @@ class Tab{
       }
     });
     wv.on('onUpdateVisitedHistory', (_vid, rawNewUrl) => {
-      const decoded=(window.PB && PB.ScramjetSW && PB.ScramjetSW.ready && rawNewUrl) ? PB.ScramjetSW.decodeUrl(rawNewUrl) : rawNewUrl;
-      const newUrl=unwrapBrowserUrl(decoded);
+      const newUrl = (window.PB && PB.ScramjetSW && PB.ScramjetSW.ready && rawNewUrl) ? PB.ScramjetSW.decodeUrl(rawNewUrl) : rawNewUrl;
       if(newUrl && !isSandboxContainerUrl(newUrl) && newUrl !== this.url){
         this.url = newUrl;
         if(this.id === state.activeTabId){
@@ -624,36 +610,6 @@ function saveTabs(){
   store.set('tabs',serializedTabs);
   store.set('tabsActiveIdx',activeIdx);
   store.set('s.zoom',state.zoom);
-}
-function unwrapBrowserUrl(raw){
-  let s=String(raw||'').trim();
-  if(!s) return '';
-  const pick=function(rest){
-    if(!rest) return '';
-    try{ rest=decodeURIComponent(rest); }catch(_){}
-    rest=rest.replace(/^[a-z0-9]{6,12}\//i,'');
-    try{ rest=decodeURIComponent(rest); }catch(_){}
-    const emb=rest.match(/https?:\/\/(?:(?!https?:\/\/)\S)+/i);
-    if(emb) return emb[0].replace(/[),.;]+$/,'');
-    if(/^https?:\/\//i.test(rest)) return rest;
-    return '';
-  };
-  try{
-    const u=new URL(s, location.href);
-    const ctrl=window.PB && PB.ScramjetSW && PB.ScramjetSW.controller;
-    const pfx=ctrl && ctrl.prefix;
-    if(pfx && u.pathname.indexOf(pfx)===0){
-      const got=pick(u.pathname.slice(pfx.length)+u.search+u.hash);
-      if(got) return got;
-    }
-    const marker='/scramjet/';
-    const i=u.pathname.indexOf(marker);
-    if(i>=0){
-      const got=pick(u.pathname.slice(i+marker.length)+u.search+u.hash);
-      if(got) return got;
-    }
-  }catch(_){}
-  return s;
 }
 function restoreTabs(){
   if(Array.isArray(state.history)){
