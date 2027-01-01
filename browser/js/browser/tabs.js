@@ -30,6 +30,7 @@ class Tab{
       if(escaped&&this.url&&this.url!=='about:blank'){
         try{
           const live=this.iframe.contentWindow.location.href;
+          if(live&&/\/scramjet\//i.test(live))return;
           const decoded=unwrapBrowserUrl(live);
           if(decoded&&!isSandboxContainerUrl(decoded)&&decoded!==this.url)this.navigate(decoded,'GET',null,true);
         }catch(e){}
@@ -115,10 +116,17 @@ class Tab{
       return;
     }
 
-    const proxyReady=state.activeProxy && !String(state.activeProxy).startsWith('loc:');
-    if(!proxyReady){
-      this.pendingNav={url,method,body};
+    if(method==='GET' && window.PB && PB.ScramjetSW && PB.ScramjetSW.ready){
+      this.pendingNav=null;
       this.setLoading(true);
+      PB.ScramjetSW.navigateTab(this, url);
+      this.iframe.style.display='block';
+      const onSwLoad=()=>{
+        this.iframe.removeEventListener('load', onSwLoad);
+        this.setLoading(false);
+      };
+      this.iframe.addEventListener('load', onSwLoad);
+      setTimeout(()=>{ if(this.loading) this.setLoading(false); }, 12000);
       return;
     }
 
@@ -653,12 +661,7 @@ function unwrapBrowserUrl(raw){
   }catch(_){}
   return s;
 }
-function restoreTabs(fromUser){
-  if(!fromUser){
-    try{ store.set('tabs', []); store.set('tabsActiveIdx', 0); }catch(_){}
-    if(!state.tabs.size) newTab();
-    return;
-  }
+function restoreTabs(){
   if(Array.isArray(state.history)){
     const cleanedHist=state.history.filter(h=>h&&h.url&&!isSandboxContainerUrl(h.url));
     if(cleanedHist.length!==state.history.length){

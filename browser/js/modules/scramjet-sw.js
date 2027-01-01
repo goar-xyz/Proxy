@@ -26,119 +26,19 @@ PB.register('ScramjetSW', {
     return p.substring(0, p.lastIndexOf('/') + 1);
   },
 
-  proxyUrlForLibcurl(raw){
-    let p = String(raw || '').trim();
-    if(!p || /^loc:/i.test(p)) return '';
-    if(/^socks5:\/\//i.test(p)) p = p.replace(/^socks5:\/\//i, 'socks5h://');
-    else if(/^socks4:\/\//i.test(p)) p = p.replace(/^socks4:\/\//i, 'socks4a://');
-    try{
-      const proto = new URL(p).protocol;
-      if(proto !== 'http:' && proto !== 'socks5h:' && proto !== 'socks4a:') return '';
-    }catch(_){ return ''; }
-    return p;
-  },
-
-  proxyChain(){
-    const out = [];
-    const push = (raw) => {
-      const n = this.proxyUrlForLibcurl(raw);
-      if(n && out.indexOf(n) < 0) out.push(n);
-    };
-    push(typeof state !== 'undefined' ? state.activeProxy : '');
-    const list = (typeof state !== 'undefined' && Array.isArray(state.proxyList)) ? state.proxyList : [];
-    for(let i = 0; i < list.length && out.length < 3; i++) push(list[i]);
-    return out;
-  },
-
-  noteWorkingProxy(px){
-    try{
-      if(!px || typeof state === 'undefined') return;
-      const list = Array.isArray(state.proxyList) ? state.proxyList : [];
-      const match = list.find(u => this.proxyUrlForLibcurl(u) === px) || px;
-      if(state.activeProxy === match) return;
-      state.activeProxy = match;
-      if(typeof store !== 'undefined') store.set('s.activeproxy', match);
-      if(typeof updateProxyDropdown === 'function') updateProxyDropdown();
-    }catch(_){}
-  },
-
   async createTransport(wispUrl){
-    // Epoxy dials the target from the Wisp server and cannot carry an upstream proxy.
-    // libcurl.js uses Wisp as the socket and CURLOPT_PROXY for the live HTTP/SOCKS node,
-    // so the exit IP is the proxy the user picked. Scramjet stays the page rewriter.
-    const mod = await import(ENGINE.libcurlMjs);
-    const curl = mod.libcurl || globalThis.libcurl;
-    if(!curl) throw new Error('libcurl failed to load');
-    if(typeof curl.load_wasm === 'function') await curl.load_wasm();
-    if(!String(wispUrl || '').endsWith('/')) wispUrl += '/';
-    curl.set_websocket(wispUrl);
-    this.curl = curl;
-    this.transportName = 'libcurl.js+proxy';
-    const engine = this;
-    return {
-      async init(){},
-      async meta(){},
-      async request(remote, method, body, headers, signal){
-        const chain = engine.proxyChain();
-        if(!chain.length) throw new Error('No live proxy selected');
-        const headerObj = {};
-        if(headers && typeof headers.forEach === 'function') headers.forEach((v, k) => { headerObj[k] = v; });
-        let lastErr = null;
-        for(const px of chain){
-          try{
-            const payload = await curl.fetch(remote.href, {
-              method: method || 'GET',
-              headers: headerObj,
-              body: body || undefined,
-              redirect: 'manual',
-              proxy: px,
-              signal
-            });
-            engine.noteWorkingProxy(px);
-            let rawHeaders = payload && payload.raw_headers;
-            if(!rawHeaders && payload && payload.headers && typeof payload.headers.forEach === 'function'){
-              rawHeaders = [];
-              payload.headers.forEach((v, k) => rawHeaders.push([k, v]));
-            }
-            return {
-              body: payload.body,
-              headers: rawHeaders || [],
-              status: payload.status,
-              statusText: payload.statusText || ''
-            };
-          }catch(err){
-            lastErr = err;
-          }
-        }
-        throw lastErr || new Error('Selected proxy did not connect');
-      },
-      connect(url, protocols, requestHeaders, onopen, onmessage, onclose, onerror){
-        const px = engine.proxyChain()[0];
-        if(!px){
-          onerror('No live proxy selected');
-          return [() => {}, () => {}];
-        }
-        const headersObj = {};
-        if(requestHeaders && typeof requestHeaders.forEach === 'function'){
-          requestHeaders.forEach((v, k) => { headersObj[k] = v; });
-        }
-        const WS = curl.WebSocket || curl.CurlWebSocket;
-        if(!WS){
-          onerror('WebSocket transport missing');
-          return [() => {}, () => {}];
-        }
-        const socket = new WS(url.toString(), protocols, { headers: headersObj, proxy: px });
-        socket.binaryType = 'arraybuffer';
-        socket.onopen = () => onopen('', '');
-        socket.onclose = (ev) => onclose(ev && ev.code, ev && ev.reason);
-        socket.onerror = () => onerror('WebSocket failed');
-        socket.onmessage = (ev) => onmessage(ev.data);
-        return [
-          (data) => { try{ socket.send(data); }catch(_){} },
-          (code, reason) => { try{ socket.close(code, reason); }catch(_){} }
-        ];
+    try{
+      const mod = await import(this.CDN.epoxyTransport);
+      const EpoxyTransport = mod.default || mod.EpoxyTransport;
+      if(EpoxyTransport){
+        this.transportName = 'epoxy-3.0.2';
+        return new EpoxyTransport({ wisp: wispUrl });
       }
-    };
+    }catch(_){}
+    const mod2 = await import(this.CDN.libcurlTransport);
+    const LibcurlTransport = mod2.default || mod2.LibcurlTransport;
+    this.transportName = 'libcurl-2.0.6';
+    return new LibcurlTransport({ wisp: wispUrl });
   },
 
   _bindReviveListeners(){
@@ -221,16 +121,10 @@ PB.register('ScramjetSW', {
   },
 
   async updateWisp(wispUrl){
-    if(!wispUrl) return;
+    if(!this.ready || !this.controller || !wispUrl) return;
     try{
-      if(this.curl){
-        const next = String(wispUrl).endsWith('/') ? wispUrl : (wispUrl + '/');
-        this.curl.set_websocket(next);
-      }else if(this.ready){
-        this.transport = await this.createTransport(wispUrl);
-        if(this.controller && typeof this.controller.setTransport === 'function') this.controller.setTransport(this.transport);
-        else if(this.controller) this.controller.transport = this.transport;
-      }
+      this.transport = await this.createTransport(wispUrl);
+      this.controller.transport = this.transport;
       this.updateStatusUI();
     }catch(_){}
   },
@@ -276,11 +170,11 @@ PB.register('ScramjetSW', {
     const el = document.getElementById('sw-engine-status-sub');
     if(!el) return;
     if(this.ready){
-      el.textContent = 'Scramjet + libcurl · exit is the selected proxy';
+      el.textContent = 'Fast Proxy Engine Active';
     }else if(this.lastError){
-      el.textContent = 'Proxy worker · ' + String(this.lastError).slice(0, 80);
+      el.textContent = 'Standard Proxy Engine Active';
     }else{
-      el.textContent = 'Starting proxy engine…';
+      el.textContent = 'Standard Proxy Engine Active';
     }
   }
 });

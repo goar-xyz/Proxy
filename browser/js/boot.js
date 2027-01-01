@@ -26,10 +26,11 @@ async function init(){
         const regs = await navigator.serviceWorker.getRegistrations();
         await Promise.all(regs.filter(r => {
           const u = (r.active && r.active.scriptURL) || (r.installing && r.installing.scriptURL) || (r.waiting && r.waiting.scriptURL) || '';
-          return /\/sw\.js(?:\?|$)/.test(u) || /scramjet/i.test(u);
+          return u.startsWith('blob:');
         }).map(r => r.unregister()));
       }
     }catch(_){}
+    if(window.PB && PB.ScramjetSW) PB.ScramjetSW.init().catch(()=>{});
   });
   updateProxyDropdown();
   DOM.bottombar.classList.toggle('hide',!state.settings.bottomNav);

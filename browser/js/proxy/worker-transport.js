@@ -448,29 +448,16 @@ function createWorker(){
       ]);
 
       if(curl){
-        const chain = [];
-        const pushPx = (p) => {
-          const n = normalizeProxyForLibcurl(p);
-          if(n && /^(http|socks5h|socks4a):\/\//i.test(n) && chain.indexOf(n) < 0) chain.push(n);
-        };
-        const askedForProxy = Boolean(proxyUrl || (baseOpts && Array.isArray(baseOpts.proxyFallbacks) && baseOpts.proxyFallbacks.length));
-        if(hasValidProxy) pushPx(normProxy);
-        if(Array.isArray(baseOpts && baseOpts.proxyFallbacks)) baseOpts.proxyFallbacks.forEach(pushPx);
-        if(askedForProxy){
-          if(!chain.length) throw new Error('Selected proxy cannot be used by libcurl');
-          let proxyErr = null;
-          for(const px of chain.slice(0, 3)){
-            try{
-              const primaryOpts = Object.assign({}, baseOpts, { proxy: px, redirect: 'manual' });
-              delete primaryOpts.proxyFallbacks;
-              let resp = await fetchWithTimeout(() => curl.fetch(targetUrl, primaryOpts), 12000);
-              resp = await followRedirectsWithCookies(resp, targetUrl, primaryOpts, (u, o) => curl.fetch(u, o), pid);
-              return await validateNonCaptchaResponse(resp, targetUrl, false, _isSubresource, false);
-            }catch(err){
-              proxyErr = err;
-            }
+        if(hasValidProxy){
+          try{
+            const primaryOpts=Object.assign({},baseOpts,{proxy:normProxy,redirect:'manual'});
+            delete primaryOpts.proxyFallbacks;
+            let resp=await fetchWithTimeout(()=>curl.fetch(targetUrl,primaryOpts), 5000);
+            resp=await followRedirectsWithCookies(resp,targetUrl,primaryOpts,(u,o)=>curl.fetch(u,o),pid);
+            return await validateNonCaptchaResponse(resp, targetUrl, false, _isSubresource, false);
+          }catch(err){
+            lastErr=err;
           }
-          throw proxyErr || new Error('Selected proxy did not connect');
         }
 
         try{

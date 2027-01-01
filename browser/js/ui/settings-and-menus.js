@@ -468,6 +468,10 @@ if(wispAddBtn){
     wispRelayMessage('Added. New tunnels use this relay first. The exit IP is still the selected proxy.');
     renderWispRelays();
     if(typeof bootEngine==='function') bootEngine(getWispList());
+    if(window.PB && PB.ScramjetSW){
+      if(PB.ScramjetSW.ready) PB.ScramjetSW.updateWisp(norm);
+      else PB.ScramjetSW.init().catch(()=>{});
+    }
   };
 }
 renderWispRelays();
