@@ -109,6 +109,7 @@ const PWAEngine = window.PWAEngine = {
 
   init(){
     this.initManifest();
+    this.initServiceWorker();
     window.addEventListener('beforeinstallprompt', (e) => {
       this.deferredPrompt = e;
     });

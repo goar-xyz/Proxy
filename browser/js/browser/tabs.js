@@ -30,9 +30,7 @@ class Tab{
       if(escaped&&this.url&&this.url!=='about:blank'){
         try{
           const live=this.iframe.contentWindow.location.href;
-          if(live&&/\/scramjet\//i.test(live))return;
-          const decoded=unwrapBrowserUrl(live);
-          if(decoded&&!isSandboxContainerUrl(decoded)&&decoded!==this.url)this.navigate(decoded,'GET',null,true);
+          if(live&&!isSandboxContainerUrl(live)&&live!==this.url)this.navigate(live,'GET',null,true);
         }catch(e){}
       }else if(!escaped&&window.PB&&PB.Diagnostics){
         PB.Diagnostics.scheduleTabCheck(this);
@@ -113,20 +111,6 @@ class Tab{
       }
       if(typeof DeepSearchEngine!=='undefined') DeepSearchEngine.executeDeepSearch(q);
       renderChromeTabStrip();
-      return;
-    }
-
-    if(method==='GET' && window.PB && PB.ScramjetSW && PB.ScramjetSW.ready){
-      this.pendingNav=null;
-      this.setLoading(true);
-      PB.ScramjetSW.navigateTab(this, url);
-      this.iframe.style.display='block';
-      const onSwLoad=()=>{
-        this.iframe.removeEventListener('load', onSwLoad);
-        this.setLoading(false);
-      };
-      this.iframe.addEventListener('load', onSwLoad);
-      setTimeout(()=>{ if(this.loading) this.setLoading(false); }, 12000);
       return;
     }
 
