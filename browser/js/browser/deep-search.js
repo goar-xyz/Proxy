@@ -357,7 +357,7 @@ const DeepSearchEngine = {
       Tab.prototype._deepSearchWrapped = true;
       const origNav = Tab.prototype.navigate;
       Tab.prototype.navigate = function(rawUrl, method='GET', body=null, pushHist=true){
-        const trimmed = String(rawUrl || '').trim();
+        const trimmed = DeepSearchEngine.cleanAddress(rawUrl);
         const norm = (!trimmed || DeepSearchEngine.isDirectUrl(trimmed)) ? trimmed : ('pb://deep-search?q=' + encodeURIComponent(trimmed));
         if(trimmed.startsWith('pb://deep-search?q=') || norm.startsWith('pb://deep-search?q=')){
           const targetStr = trimmed.startsWith('pb://deep-search?q=') ? trimmed : norm;
@@ -374,9 +374,20 @@ const DeepSearchEngine = {
           renderChromeTabStrip();
           return;
         }
-        return origNav.apply(this, arguments);
+        const args = Array.prototype.slice.call(arguments);
+        args[0] = trimmed;
+        return origNav.apply(this, args);
       };
     }
+  },
+
+  cleanAddress(raw){
+    let s = String(raw || '').trim().replace(/&amp;/gi, '&');
+    if(typeof extractEmbeddedHttp === 'function'){
+      const emb = extractEmbeddedHttp(s);
+      if(emb && s.indexOf(emb) > 0) s = emb;
+    }
+    return s;
   },
 
   isDirectUrl(input){
@@ -388,7 +399,7 @@ const DeepSearchEngine = {
   },
 
   handleInputSubmit(raw){
-    const val = String(raw || '').trim();
+    const val = this.cleanAddress(raw);
     if(!val) return;
     if(this.isDirectUrl(val)){
       const tab = getActiveTab();

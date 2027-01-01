@@ -30,7 +30,7 @@ class Tab{
       if(escaped&&this.url&&this.url!=='about:blank'){
         try{
           const live=this.iframe.contentWindow.location.href;
-          if(live&&!isSandboxContainerUrl(live)&&live!==this.url)this.navigate(live,'GET',null,true);
+          if(live&&!isSandboxContainerUrl(live)&&!sameDocumentUrl(live,this.url))this.navigate(live,'GET',null,true);
         }catch(e){}
       }else if(!escaped&&window.PB&&PB.Diagnostics){
         PB.Diagnostics.scheduleTabCheck(this);
@@ -572,6 +572,15 @@ function updateTabCount(){
   if(DOM.navTabsBadge)DOM.navTabsBadge.textContent=String(n);
 }
 
+function sameDocumentUrl(a,b){
+  if(a===b) return true;
+  try{
+    const ua=new URL(a), ub=new URL(b);
+    const pa=(ua.pathname.replace(/\/$/,'')||'/');
+    const pb=(ub.pathname.replace(/\/$/,'')||'/');
+    return ua.origin===ub.origin && pa===pb && ua.search===ub.search && ua.hash===ub.hash;
+  }catch(_){ return false; }
+}
 function isSandboxContainerUrl(u){
   if(!u)return true;
   const s=String(u).trim();
