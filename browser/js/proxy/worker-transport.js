@@ -186,7 +186,7 @@ function createWorker(){
 
     function normalizeProxyForLibcurl(p){
       if(!p)return '';
-      // socks5h/socks4a so DNS is resolved by the proxy, not the Wisp relay
+      // Convert socks5:// to socks5h:// so libcurl resolves DNS remotely through the SOCKS5 server over Wisp
       if(/^socks5:\/\//i.test(p))return p.replace(/^socks5:\/\//i,'socks5h://');
       if(/^socks4:\/\//i.test(p))return p.replace(/^socks4:\/\//i,'socks4a://');
       return p;
@@ -451,13 +451,17 @@ function createWorker(){
         if(hasValidProxy){
           try{
             const primaryOpts=Object.assign({},baseOpts,{proxy:normProxy,redirect:'manual'});
-            delete primaryOpts.proxyFallbacks;
             let resp=await fetchWithTimeout(()=>curl.fetch(targetUrl,primaryOpts), 5000);
             resp=await followRedirectsWithCookies(resp,targetUrl,primaryOpts,(u,o)=>curl.fetch(u,o),pid);
             return await validateNonCaptchaResponse(resp, targetUrl, false, _isSubresource, false);
           }catch(err){
             lastErr=err;
           }
+          throw lastErr || new Error('Selected proxy did not connect');
+        }
+
+        if(proxyUrl && !/^loc:/i.test(String(proxyUrl))){
+          throw new Error('Selected proxy cannot be used');
         }
 
         try{
@@ -1112,23 +1116,18 @@ function normalizeWispUrl(raw){
     return u.href;
   }catch(_){ return ''; }
 }
-function isNostrRelayUrl(raw){
-  try{
-    const h=new URL(raw).hostname.toLowerCase();
-    return h==='nos.lol' || h.endsWith('.nos.lol') || h.endsWith('.primal.net') || h==='primal.net' || h.endsWith('.damus.io') || h==='damus.io' || h.endsWith('.nostr.wine') || h==='purplepag.es' || h.endsWith('.purplepag.es');
-  }catch(_){ return false; }
-}
 function getWispList(){
   const all=[];
   const push=(raw)=>{
     const n=normalizeWispUrl(raw);
-    if(!n || isNostrRelayUrl(n) || all.indexOf(n)>=0) return;
+    if(!n || all.indexOf(n)>=0) return;
     all.push(n);
   };
   const extra=(state.settings && Array.isArray(state.settings.wispRelays)) ? state.settings.wispRelays : [];
   extra.forEach(push);
   push(state.settings && state.settings.customWisp);
   (ENGINE.wispUrls||[]).forEach(push);
+  push('wss://relay.primal.net/');
   return all.length ? all : ['wss://wisp.mercurywork.shop/'];
 }
 

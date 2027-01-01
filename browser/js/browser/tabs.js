@@ -30,6 +30,19 @@ class Tab{
       if(escaped&&this.url&&this.url!=='about:blank'){
         try{
           const live=this.iframe.contentWindow.location.href;
+          if(live&&/\/scramjet\//i.test(live)){
+            const decoded=unwrapBrowserUrl(live);
+            if(decoded&&/^https?:\/\//i.test(decoded)&&decoded!==this.url){
+              this.url=decoded;
+              if(this.id===state.activeTabId){
+                DOM.url.value=decoded;
+                updateNavButtons();
+                updateBookmarkStar();
+              }
+              saveTabs();
+            }
+            return;
+          }
           if(live&&!isSandboxContainerUrl(live)&&live!==this.url)this.navigate(live,'GET',null,true);
         }catch(e){}
       }else if(!escaped&&window.PB&&PB.Diagnostics){
@@ -96,21 +109,18 @@ class Tab{
       }
     }
 
-    if(/^pb:\/\/deep-search\?q=/i.test(url)){
-      let q='';
-      try{ q=decodeURIComponent(url.slice('pb://deep-search?q='.length)); }catch(_){ q=url.split('q=').slice(1).join('q='); }
-      this.url='about:blank';
-      this.title=q||'Search';
-      this.setLoading(false);
-      if(this.id===state.activeTabId){
-        DOM.home.classList.add('on');
-        DOM.viewport.classList.remove('on');
-        DOM.url.value=q;
-        if(DOM.homeInput) DOM.homeInput.value=q;
-        this.iframe.style.display='none';
-      }
-      if(typeof DeepSearchEngine!=='undefined') DeepSearchEngine.executeDeepSearch(q);
-      renderChromeTabStrip();
+    // Real Service Worker Proxy Path (GitHub Pages / HTTPS with sw.js + bareworker.js)
+    if(window.PB && PB.ScramjetSW && PB.ScramjetSW.ready && method === 'GET'){
+      this.pendingNav = null;
+      this.setLoading(true);
+      PB.ScramjetSW.navigateTab(this, url);
+      this.iframe.style.display = 'block';
+      const onSwLoad = () => {
+        this.iframe.removeEventListener('load', onSwLoad);
+        this.setLoading(false);
+      };
+      this.iframe.addEventListener('load', onSwLoad);
+      setTimeout(() => this.setLoading(false), 12000);
       return;
     }
 
@@ -129,7 +139,6 @@ class Tab{
       ua:this.uaForRequest(),
       acceptLang:getEffectiveAcceptLanguage(),
       proxy:state.activeProxy,
-      proxyFallbacks:(state.proxyList||[]).filter(u => u && u !== state.activeProxy).slice(0, 2),
       noSsl:state.settings.noSsl,
       chHeaders:state.settings.chHeaders,
       referer:(this.history[this.histIdx-1]&&this.history[this.histIdx-1].url)||'',
@@ -382,8 +391,9 @@ class Tab{
       }
     });
     wv.on('onUpdateVisitedHistory', (_vid, rawNewUrl) => {
-      const newUrl = unwrapBrowserUrl((window.PB && PB.ScramjetSW && rawNewUrl) ? PB.ScramjetSW.decodeUrl(rawNewUrl) : rawNewUrl);
-      if(newUrl && /^https?:\/\//i.test(newUrl) && !isSandboxContainerUrl(newUrl) && newUrl !== this.url){
+      const decoded=(window.PB && PB.ScramjetSW && PB.ScramjetSW.ready && rawNewUrl) ? PB.ScramjetSW.decodeUrl(rawNewUrl) : rawNewUrl;
+      const newUrl=unwrapBrowserUrl(decoded);
+      if(newUrl && !isSandboxContainerUrl(newUrl) && newUrl !== this.url){
         this.url = newUrl;
         if(this.id === state.activeTabId){
           DOM.url.value = newUrl;

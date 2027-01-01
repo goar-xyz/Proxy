@@ -1055,7 +1055,5 @@ body.wv-fullscreen #bottombar{display:none !important;}
   word-break: break-word;
 }
 
-/* Home is the only flex child while it is open. browser-main must not split the column. */
-#home.on{flex:1 1 auto !important;min-height:0;width:100%;align-self:stretch;}
-#home.on + #browser-main{display:none !important;flex:0 0 0 !important;height:0 !important;}
-.gemini-ctx-pill{display:none !important;}
+#home.on{flex:1 1 auto;min-height:0;width:100%;align-self:stretch;}
+#home.on + #browser-main{display:none;}

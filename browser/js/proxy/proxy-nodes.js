@@ -143,14 +143,6 @@ async function loadProxyList(){
       store.set('s.activeproxy', state.activeProxy);
     }
     updateProxyDropdown();
-    if(state.wispReady || (window.PB && PB.ScramjetSW && PB.ScramjetSW.ready)){
-      for(const t of state.tabs.values()){
-        if(!t.pendingNav) continue;
-        const pend = t.pendingNav;
-        t.pendingNav = null;
-        t.navigate(pend.url, pend.method, pend.body, false);
-      }
-    }
   }
   if(!window._pbProxyRefreshTimer){
     window._pbProxyRefreshTimer = setInterval(() => { loadProxyList().catch(()=>{}); }, 3 * 3600 * 1000);

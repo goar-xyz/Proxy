@@ -175,14 +175,7 @@ function hydrateSettings(){
   if($('#set-wisp'))$('#set-wisp').value=s.customWisp||'wss://wisp.mercurywork.shop/';
   if(typeof SessionHarVault !== 'undefined') SessionHarVault.renderSessionsList();
   const devSec = document.getElementById('dev-section');
-  const devOn = !!store.get('pb.dev_unlocked', false);
-  if(devSec) devSec.style.display = devOn ? 'block' : 'none';
-  const cloud = document.getElementById('cloud-session-block');
-  if(cloud) cloud.style.display = devOn ? 'flex' : 'none';
-  if(devOn && window.PB && PB.S3Sessions && !PB.S3Sessions._started){
-    PB.S3Sessions._started = true;
-    PB.S3Sessions.init().catch(()=>{});
-  }
+  if(devSec) devSec.style.display = store.get('pb.dev_unlocked', false) ? 'block' : 'none';
   if($('#set-ua-preset'))$('#set-ua-preset').value=s.uaPreset;
   updateProxyDropdown();
 }
@@ -409,15 +402,14 @@ function renderWispRelays(){
   const list=document.getElementById('wisp-relay-list');
   if(!list) return;
   const relays=(state.settings.wispRelays||[]).slice();
-  const defaults=(typeof getWispList==='function') ? getWispList() : [];
+  const defaults=(typeof getWispList==='function'?getWispList():[]).filter(u=>relays.indexOf(u)<0);
   list.innerHTML='';
   const draw=(url, removable)=>{
     const row=document.createElement('div');
-    row.style.cssText='display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2)';
+    row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px';
     const label=document.createElement('div');
-    label.style.cssText='flex:1;min-width:0;font:12px ui-monospace,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+    label.style.cssText='font:12px ui-monospace,monospace;word-break:break-all';
     label.textContent=url;
-    label.title=url;
     row.appendChild(label);
     if(removable){
       const btn=document.createElement('button');
@@ -427,23 +419,16 @@ function renderWispRelays(){
       btn.onclick=()=>{
         state.settings.wispRelays=(state.settings.wispRelays||[]).filter(u=>u!==url);
         store.set('s.wisprelays', state.settings.wispRelays);
-        state.settings.customWisp=state.settings.wispRelays[0]||'';
-        store.set('s.wisp', state.settings.customWisp);
         renderWispRelays();
         if(typeof bootEngine==='function') bootEngine(getWispList());
         if(window.PB && PB.ScramjetSW && PB.ScramjetSW.ready) PB.ScramjetSW.updateWisp(getWispList()[0]);
       };
       row.appendChild(btn);
-    }else{
-      const tag=document.createElement('span');
-      tag.style.cssText='font-size:11px;color:var(--text-2)';
-      tag.textContent='built in';
-      row.appendChild(tag);
     }
     list.appendChild(row);
   };
   relays.forEach(u=>draw(u, true));
-  defaults.filter(u=>relays.indexOf(u)<0).forEach(u=>draw(u, false));
+  defaults.forEach(u=>draw(u, false));
 }
 function wispRelayMessage(text){
   const el=document.getElementById('wisp-relay-msg');
@@ -454,20 +439,17 @@ if(wispAddBtn){
   wispAddBtn.onclick=()=>{
     const input=document.getElementById('wisp-relay-input');
     const norm=normalizeWispUrl(input && input.value);
-    if(!norm){ wispRelayMessage('Enter a wss:// Wisp URL.'); return; }
-    if(isNostrRelayUrl(norm)){
-      wispRelayMessage('That host is a Nostr relay (Primal, Damus, and the like). It does not speak Wisp, so it cannot carry this browser.');
-      return;
-    }
+    if(!norm){ wispRelayMessage('Enter a wss:// relay URL.'); return; }
     const cur=state.settings.wispRelays||[];
     if(cur.indexOf(norm)<0) state.settings.wispRelays=cur.concat([norm]);
     store.set('s.wisprelays', state.settings.wispRelays);
     state.settings.customWisp=norm;
     store.set('s.wisp', norm);
     if(input) input.value='';
-    wispRelayMessage('Added. New tunnels use this relay first. The exit IP is still the selected proxy.');
+    wispRelayMessage('Added. This relay is tried first. The built-in Wisp servers stay as fallback.');
     renderWispRelays();
     if(typeof bootEngine==='function') bootEngine(getWispList());
+    if(window.PB && PB.ScramjetSW && PB.ScramjetSW.ready) PB.ScramjetSW.updateWisp(norm);
   };
 }
 renderWispRelays();
@@ -674,12 +656,6 @@ $('#bookmarks-add').onclick=async()=>{
         taps = 0;
         store.set('pb.dev_unlocked', true);
         if(devSec) devSec.style.display = 'block';
-        const cloud = document.getElementById('cloud-session-block');
-        if(cloud) cloud.style.display = 'flex';
-        if(window.PB && PB.S3Sessions && !PB.S3Sessions._started){
-          PB.S3Sessions._started = true;
-          PB.S3Sessions.init().catch(()=>{});
-        }
         if(aboutSub) aboutSub.textContent = 'Proxy Browser · Version 16.0 (Developer mode unlocked)';
         if(typeof SessionHarVault !== 'undefined') SessionHarVault.renderSessionsList();
       }else if(taps >= 2){
@@ -691,8 +667,6 @@ $('#bookmarks-add').onclick=async()=>{
     lockBtn.addEventListener('click', () => {
       store.set('pb.dev_unlocked', false);
       if(devSec) devSec.style.display = 'none';
-      const cloud = document.getElementById('cloud-session-block');
-      if(cloud) cloud.style.display = 'none';
       if(aboutSub) aboutSub.textContent = 'Proxy Browser · Version 16.0';
     });
   }

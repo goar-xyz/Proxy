@@ -1,16 +1,42 @@
 "use strict";
 
 async function init(){
+  try{ if(navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(()=>{}); }catch(_){}
+
+
+  (function autoFullscreen(){
+    try{
+      const isStandalone = (window.matchMedia && (window.matchMedia('(display-mode: fullscreen)').matches || window.matchMedia('(display-mode: standalone)').matches)) || window.navigator.standalone;
+      if(isStandalone) return;
+      const tryFs = () => {
+        if(document.fullscreenElement) return;
+        const el = document.documentElement;
+        const req = el.requestFullscreen || el.webkitRequestFullscreen;
+        if(typeof req === 'function'){
+          Promise.resolve(req.call(el, { navigationUI: 'hide' })).catch(()=>{});
+        }
+      };
+      tryFs();
+      const onFirstGesture = () => {
+        tryFs();
+        window.removeEventListener('pointerdown', onFirstGesture, true);
+        window.removeEventListener('keydown', onFirstGesture, true);
+      };
+      window.addEventListener('pointerdown', onFirstGesture, true);
+      window.addEventListener('keydown', onFirstGesture, true);
+    }catch(_){}
+  })();
+
+
   if(window.visualViewport){
     const syncVv = () => {
       const vv = window.visualViewport;
       const isKbOpen = (window.innerHeight - vv.height) > 140;
       document.body.style.height = vv.height + 'px';
       const bb = document.getElementById('bottombar');
-      if(bb && state.settings && state.settings.bottomNav !== false) bb.style.display = isKbOpen ? 'none' : '';
+      if(bb) bb.style.display = isKbOpen ? 'none' : '';
     };
     window.visualViewport.addEventListener('resize', syncVv);
-    syncVv();
   }
 
   FreshSessionCacheEngine.runOnFreshSessionBoot();
@@ -19,18 +45,7 @@ async function init(){
   renderShortcuts();
   renderBookmarksBar();
   updateDownloadsBadge();
-  const proxyReady = (typeof loadProxyList === "function") ? loadProxyList().catch(()=>{}) : Promise.resolve();
-  proxyReady.then(async () => {
-    try{
-      if(navigator.serviceWorker){
-        const regs = await navigator.serviceWorker.getRegistrations();
-        await Promise.all(regs.filter(r => {
-          const u = (r.active && r.active.scriptURL) || (r.installing && r.installing.scriptURL) || (r.waiting && r.waiting.scriptURL) || '';
-          return /\/sw\.js(?:\?|$)/.test(u) || /scramjet/i.test(u);
-        }).map(r => r.unregister()));
-      }
-    }catch(_){}
-  });
+  if(typeof loadProxyList === "function") loadProxyList().catch(()=>{});
   updateProxyDropdown();
   DOM.bottombar.classList.toggle('hide',!state.settings.bottomNav);
 
@@ -61,6 +76,8 @@ async function init(){
     PB.WispAuto.selectFastest().catch(()=>{});
   if(PB.WispAuto.startPeriodicFailover) PB.WispAuto.startPeriodicFailover();
   PB.AutoArchive.init();
+  if(PB.S3Sessions) PB.S3Sessions.init();
+  PB.ScramjetSW.init().catch(()=>{});
   PB.Sync.init();
   PB.Palette.initUI();
 

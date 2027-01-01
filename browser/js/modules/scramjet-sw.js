@@ -150,17 +150,11 @@ PB.register('ScramjetSW', {
   },
 
   decodeUrl(rawUrl){
-    if(typeof unwrapBrowserUrl === 'function'){
-      const unwrapped = unwrapBrowserUrl(rawUrl);
-      if(unwrapped && /^https?:\/\//i.test(unwrapped)) return unwrapped;
-    }
     try{
       const u = new URL(rawUrl, location.origin);
       const pfx = (this.controller && this.controller.prefix) || this.prefix;
-      if(pfx && (u.pathname + '/').indexOf(pfx) === 0){
-        let rest = u.pathname.slice(pfx.length) + u.search + u.hash;
-        try{ rest = decodeURIComponent(rest); }catch(_){}
-        if(/^https?:\/\//i.test(rest)) return rest;
+      if(u.pathname.startsWith(pfx)){
+        return decodeURIComponent(u.pathname.slice(pfx.length) + u.search + u.hash);
       }
     }catch(_){}
     return rawUrl;
@@ -170,9 +164,9 @@ PB.register('ScramjetSW', {
     const el = document.getElementById('sw-engine-status-sub');
     if(!el) return;
     if(this.ready){
-      el.textContent = 'Fast Proxy Engine Active';
+      el.textContent = `Fast Proxy Engine Active`;
     }else if(this.lastError){
-      el.textContent = 'Standard Proxy Engine Active';
+      el.textContent = `Standard Proxy Engine Active`;
     }else{
       el.textContent = 'Standard Proxy Engine Active';
     }
