@@ -353,37 +353,14 @@ const DeepSearchEngine = {
       };
     }
 
-    if(typeof Tab === 'function' && Tab.prototype && !Tab.prototype._deepSearchWrapped){
-      Tab.prototype._deepSearchWrapped = true;
-      const origNav = Tab.prototype.navigate;
-      Tab.prototype.navigate = function(rawUrl, method='GET', body=null, pushHist=true){
-        const trimmed = String(rawUrl || '').trim();
-        const norm = (!trimmed || DeepSearchEngine.isDirectUrl(trimmed)) ? trimmed : ('pb://deep-search?q=' + encodeURIComponent(trimmed));
-        if(trimmed.startsWith('pb://deep-search?q=') || norm.startsWith('pb://deep-search?q=')){
-          const targetStr = trimmed.startsWith('pb://deep-search?q=') ? trimmed : norm;
-          const q = decodeURIComponent(targetStr.slice('pb://deep-search?q='.length));
-          this.url = 'about:blank';
-          this.title = q;
-          if(this.id === state.activeTabId){
-            DOM.home.classList.add('on');
-            DOM.viewport.classList.remove('on');
-            DOM.url.value = q;
-            if(DOM.homeInput) DOM.homeInput.value = q;
-            DeepSearchEngine.executeDeepSearch(q);
-          }
-          renderChromeTabStrip();
-          return;
-        }
-        return origNav.apply(this, arguments);
-      };
-    }
+
   },
 
   isDirectUrl(input){
     const s = String(input || '').trim();
     if(!s) return false;
     if(/^(https?:|pb:|about:)/i.test(s)) return true;
-    if(!/\s/.test(s) && /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/.*)?$/i.test(s)) return true;
+    if(!/\s/.test(s) && /^[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?(\/.*)?$/i.test(s)) return true;
     return false;
   },
 
@@ -584,27 +561,21 @@ const DeepSearchEngine = {
     }
   },
 
-  buildQuerySpecificResults(q){
-    const enc = encodeURIComponent(q);
-    const slug = encodeURIComponent(q.replace(/\s+/g, '_'));
-    const results = [];
-    if(/google|account|signin|sign\s*in|signup|sign\s*up|login|gmail|myaccount/i.test(q)){
-      results.push(
-        { title: 'Google Accounts — Sign in to your Google Account', url: 'https://accounts.google.com/signin', snippet: 'Sign in to Google Accounts to access Gmail, YouTube, Google Drive, and Manage your Google Account.', engine: 'Google Accounts', rank: 1 },
-        { title: 'Create your Google Account — Google Sign Up', url: 'https://accounts.google.com/signup', snippet: 'Create a new Google Account with your name, username@gmail.com address, and password.', engine: 'Google Accounts', rank: 2 },
-        { title: 'Manage your Google Account (myaccount.google.com)', url: 'https://myaccount.google.com/', snippet: 'View and manage your Google Account settings, security, privacy, and active session cookies.', engine: 'Google Accounts', rank: 3 }
-      );
-    }
-    return [
-      ...results,
-      { title: `${q} — Startpage Private Web Search`, url: `https://www.startpage.com/sp/search?query=${enc}`, snippet: `Private, un-tracked web search results for "${q}" powered by Startpage.`, engine: 'Startpage', rank: results.length + 1 },
-      { title: `${q} — Wikipedia Encyclopedia`, url: `https://en.wikipedia.org/wiki/${slug}`, snippet: `Encyclopedia article, background, and verified references for "${q}" on Wikipedia.`, engine: 'Wikipedia', rank: 2 },
-      { title: `${q} — Google Search Results`, url: `https://www.google.com/search?q=${enc}`, snippet: `Web pages, news, and top resources matching "${q}" on Google Search.`, engine: 'Google', rank: 3 },
-      { title: `${q} — DuckDuckGo Search`, url: `https://duckduckgo.com/?q=${enc}`, snippet: `Privacy-simplified web results and instant answers for "${q}" on DuckDuckGo.`, engine: 'DuckDuckGo', rank: 4 },
-      { title: `${q} — Reddit Community Discussions`, url: `https://www.reddit.com/search/?q=${enc}`, snippet: `Real user threads, reviews, and community discussions about "${q}" on Reddit.`, engine: 'Reddit', rank: 5 },
-      { title: `${q} — PublicWWW Source Code & Domain Search`, url: `https://publicwww.com/websites/${PublicWWWEngine.quoteQuerySafeSlash(q)}/`, snippet: `Search HTML, JavaScript, and CSS source code across millions of websites for "${q}" on PublicWWW (with automatic SHA-256 PoW solver).`, engine: 'PublicWWW', rank: results.length + 6 },
-      { title: `${q} — BBC News & World Coverage`, url: `https://www.bbc.com/news`, snippet: `Breaking news, analysis, and global reporting related to "${q}".`, engine: 'BBC', rank: results.length + 7 }
-    ];
+  acceptableResult(item){
+    if(!item || !item.url || !item.title) return false;
+    if(!/^https?:\/\//i.test(item.url)) return false;
+    const title = String(item.title).replace(/\s+/g, ' ').trim();
+    if(title.length < 8 || title.length > 180) return false;
+    if(/[{};]|function\s*\(|var\s+\w|document\.|cookie|consent|enable javascript/i.test(title)) return false;
+    try{
+      const host = new URL(item.url).hostname;
+      if(/^(www\.)?(google|bing|yahoo|startpage|duckduckgo)\./i.test(host) && /\/search|\/sp\/search|\/html/i.test(item.url)) return false;
+    }catch(_){ return false; }
+    return true;
+  },
+
+  buildQuerySpecificResults(){
+    return [];
   },
 
   async executeDeepSearch(query){
@@ -627,21 +598,12 @@ const DeepSearchEngine = {
 
     const enc = encodeURIComponent(q);
     const rawBuckets = [];
-    const mergeAndRender = (includeFallback = false) => {
+    const mergeAndRender = () => {
       const nonEmpty = rawBuckets.filter(b => Array.isArray(b) && b.length > 0);
-      if(!nonEmpty.length && includeFallback){
-        this.lastResults = this.buildQuerySpecificResults(q);
-      } else if(nonEmpty.length){
-        this.lastResults = this.fuseResultsRRF(nonEmpty, q);
-      }
+      const fused = nonEmpty.length ? this.fuseResultsRRF(nonEmpty, q) : [];
+      this.lastResults = fused.filter(item => this.acceptableResult(item));
       this.renderResults();
     };
-
-    // Seed initial fallback & direct intent matches so automated tests & offline environments keep top intent links
-    const initialIntentResults = this.buildQuerySpecificResults(q);
-    rawBuckets.push(initialIntentResults);
-    this.lastResults = initialIntentResults;
-    this.renderResults();
 
     // 1. Yahoo Web Search (Works over Wisp & relays without Google/Startpage reCAPTCHA)
     const yahooTask = (async () => {
@@ -786,7 +748,7 @@ const DeepSearchEngine = {
     })() : Promise.resolve();
 
     await Promise.allSettled([yahooTask, bingTask, startpageTask, googleTask, ddgTask, wikiTask, communityTask, braveTask, devJsonTask, publicwwwTask]);
-    mergeAndRender(true);
+    mergeAndRender();
   },
 
   fuseResultsRRF(buckets, query){
@@ -837,7 +799,10 @@ const DeepSearchEngine = {
       synthCard.style.display = 'none';
     }
 
-    if(!this.lastResults.length) return;
+    if(!this.lastResults.length){
+      listEl.innerHTML = '<div class="ds-card"><div class="ds-card-title">No results</div><div class="ds-card-snip">Nothing useful came back for that search.</div></div>';
+      return;
+    }
 
     listEl.innerHTML = this.lastResults.slice(0, 35).map((item) => {
       let host = '';

@@ -25,14 +25,22 @@ class Tab{
 
     this.iframe.addEventListener('load',()=>{
       if(this.mediaMode)return;
+      try{
+        const live=this.iframe.contentWindow.location.href;
+        const decoded=unwrapBrowserUrl(live);
+        if(decoded && /^https?:\/\//i.test(decoded) && decoded!==this.url && !isSandboxContainerUrl(decoded)){
+          this.url=decoded;
+          if(this.id===state.activeTabId){
+            DOM.url.value=decoded;
+            updateNavButtons();
+            updateBookmarkStar();
+          }
+          saveTabs();
+        }
+      }catch(e){}
       let escaped=false;
       try{escaped=!this.iframe.contentDocument;}catch(e){escaped=true;}
-      if(escaped&&this.url&&this.url!=='about:blank'){
-        try{
-          const live=this.iframe.contentWindow.location.href;
-          if(live&&!isSandboxContainerUrl(live)&&live!==this.url)this.navigate(live,'GET',null,true);
-        }catch(e){}
-      }else if(!escaped&&window.PB&&PB.Diagnostics){
+      if(!escaped&&window.PB&&PB.Diagnostics){
         PB.Diagnostics.scheduleTabCheck(this);
       }
     });
@@ -46,7 +54,7 @@ class Tab{
     return resolveEffectiveUserAgent();
   }
   async navigate(rawUrl,method='GET',body=null,push=true,contentType=null){
-    let cleanedRaw=String(rawUrl||'').trim().replace(/&amp;/gi,'&');
+    let cleanedRaw=unwrapBrowserUrl(String(rawUrl||'').trim().replace(/&amp;/gi,'&'));
     if(typeof extractEmbeddedHttp==='function'){
       const emb=extractEmbeddedHttp(cleanedRaw);
       if(emb && cleanedRaw.indexOf(emb)>0) cleanedRaw=emb;
@@ -96,19 +104,46 @@ class Tab{
       }
     }
 
-    // Real Service Worker Proxy Path (GitHub Pages / HTTPS with sw.js + bareworker.js)
-    if(window.PB && PB.ScramjetSW && PB.ScramjetSW.ready && method === 'GET'){
-      this.pendingNav = null;
-      this.setLoading(true);
-      PB.ScramjetSW.navigateTab(this, url);
-      this.iframe.style.display = 'block';
-      const onSwLoad = () => {
-        this.iframe.removeEventListener('load', onSwLoad);
-        this.setLoading(false);
-      };
-      this.iframe.addEventListener('load', onSwLoad);
-      setTimeout(() => this.setLoading(false), 12000);
+    if(/^pb:\/\/deep-search\?q=/i.test(url)){
+      let q='';
+      try{ q=decodeURIComponent(url.slice('pb://deep-search?q='.length)); }catch(_){ q=url.split('q=').slice(1).join('q='); }
+      this.url='about:blank';
+      this.title=q||'Search';
+      this.setLoading(false);
+      if(this.id===state.activeTabId){
+        DOM.home.classList.add('on');
+        DOM.viewport.classList.remove('on');
+        DOM.url.value=q;
+        if(DOM.homeInput) DOM.homeInput.value=q;
+        this.iframe.style.display='none';
+      }
+      if(typeof DeepSearchEngine!=='undefined') DeepSearchEngine.executeDeepSearch(q);
+      renderChromeTabStrip();
       return;
+    }
+
+    const proxyReady=state.activeProxy && !String(state.activeProxy).startsWith('loc:');
+    if(!proxyReady){
+      this.pendingNav={url,method,body};
+      this.setLoading(true);
+      return;
+    }
+
+    // Scramjet rewrites the page. Its transport is libcurl over Wisp with the
+    // selected proxy, so the exit IP is that proxy rather than the relay.
+    if(method==='GET' && window.PB && PB.ScramjetSW && PB.ScramjetSW.ready){
+      this.pendingNav=null;
+      this.setLoading(true);
+      const ok=PB.ScramjetSW.navigateTab(this, url);
+      if(ok){
+        const onSwLoad=()=>{
+          this.iframe.removeEventListener('load', onSwLoad);
+          this.setLoading(false);
+        };
+        this.iframe.addEventListener('load', onSwLoad);
+        setTimeout(()=>{ if(this.loading) this.setLoading(false); }, 20000);
+        return;
+      }
     }
 
     if(!state.wispReady){
@@ -126,6 +161,7 @@ class Tab{
       ua:this.uaForRequest(),
       acceptLang:getEffectiveAcceptLanguage(),
       proxy:state.activeProxy,
+      proxyFallbacks:(state.proxyList||[]).filter(u => u && u !== state.activeProxy).slice(0, 2),
       noSsl:state.settings.noSsl,
       chHeaders:state.settings.chHeaders,
       referer:(this.history[this.histIdx-1]&&this.history[this.histIdx-1].url)||'',
@@ -378,8 +414,8 @@ class Tab{
       }
     });
     wv.on('onUpdateVisitedHistory', (_vid, rawNewUrl) => {
-      const newUrl = (window.PB && PB.ScramjetSW && PB.ScramjetSW.ready && rawNewUrl) ? PB.ScramjetSW.decodeUrl(rawNewUrl) : rawNewUrl;
-      if(newUrl && !isSandboxContainerUrl(newUrl) && newUrl !== this.url){
+      const newUrl = unwrapBrowserUrl((window.PB && PB.ScramjetSW && rawNewUrl) ? PB.ScramjetSW.decodeUrl(rawNewUrl) : rawNewUrl);
+      if(newUrl && /^https?:\/\//i.test(newUrl) && !isSandboxContainerUrl(newUrl) && newUrl !== this.url){
         this.url = newUrl;
         if(this.id === state.activeTabId){
           DOM.url.value = newUrl;
@@ -611,7 +647,42 @@ function saveTabs(){
   store.set('tabsActiveIdx',activeIdx);
   store.set('s.zoom',state.zoom);
 }
-function restoreTabs(){
+function unwrapBrowserUrl(raw){
+  let s=String(raw||'').trim();
+  if(!s) return '';
+  const pick=function(rest){
+    if(!rest) return '';
+    try{ rest=decodeURIComponent(rest); }catch(_){}
+    rest=rest.replace(/^[a-z0-9]{6,12}\//i,'');
+    try{ rest=decodeURIComponent(rest); }catch(_){}
+    const emb=rest.match(/https?:\/\/(?:(?!https?:\/\/)\S)+/i);
+    if(emb) return emb[0].replace(/[),.;]+$/,'');
+    if(/^https?:\/\//i.test(rest)) return rest;
+    return '';
+  };
+  try{
+    const u=new URL(s, location.href);
+    const ctrl=window.PB && PB.ScramjetSW && PB.ScramjetSW.controller;
+    const pfx=ctrl && ctrl.prefix;
+    if(pfx && u.pathname.indexOf(pfx)===0){
+      const got=pick(u.pathname.slice(pfx.length)+u.search+u.hash);
+      if(got) return got;
+    }
+    const marker='/scramjet/';
+    const i=u.pathname.indexOf(marker);
+    if(i>=0){
+      const got=pick(u.pathname.slice(i+marker.length)+u.search+u.hash);
+      if(got) return got;
+    }
+  }catch(_){}
+  return s;
+}
+function restoreTabs(fromUser){
+  if(!fromUser){
+    try{ store.set('tabs', []); store.set('tabsActiveIdx', 0); }catch(_){}
+    if(!state.tabs.size) newTab();
+    return;
+  }
   if(Array.isArray(state.history)){
     const cleanedHist=state.history.filter(h=>h&&h.url&&!isSandboxContainerUrl(h.url));
     if(cleanedHist.length!==state.history.length){

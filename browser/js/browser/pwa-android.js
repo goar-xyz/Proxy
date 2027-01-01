@@ -109,7 +109,6 @@ const PWAEngine = window.PWAEngine = {
 
   init(){
     this.initManifest();
-    if(!(window.PB && PB.ScramjetSW && PB.ScramjetSW.ready)) this.initServiceWorker();
     window.addEventListener('beforeinstallprompt', (e) => {
       this.deferredPrompt = e;
     });

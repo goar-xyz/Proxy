@@ -356,7 +356,7 @@ const SessionHarVault = window.SessionHarVault = {
         store.set('tabsActiveIdx', snap.tabsActiveIdx || 0);
         state.tabs.forEach(t => t.close());
         state.tabs.clear();
-        restoreTabs();
+        restoreTabs(true);
         // Hydrate restored tabs from recorded HAR 1.2 HTML responses if present
         if(harLog && Array.isArray(harLog.entries)){
           state.tabs.forEach(t => {
