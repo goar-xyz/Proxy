@@ -17,6 +17,11 @@ class Tab{
   createElement(){
     this.iframe=document.createElement('iframe');
     this.iframe.id='tab-iframe-'+this.id;
+    this.iframe.setAttribute('sandbox',
+      'allow-scripts allow-same-origin allow-forms allow-popups '+
+      'allow-popups-to-escape-sandbox allow-modals allow-downloads '+
+      'allow-top-navigation-by-user-activation allow-presentation'
+    );
     this.iframe.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
     this.iframe.setAttribute('allow','accelerometer; autoplay; camera; clipboard-read; clipboard-write; display-capture; encrypted-media; fullscreen; gamepad; geolocation; gyroscope; hid; identity-credentials-get; idle-detection; local-fonts; magnetometer; microphone; midi; payment; picture-in-picture; publickey-credentials-create; publickey-credentials-get; screen-wake-lock; serial; speaker-selection; storage-access; usb; xr-spatial-tracking');
     this.iframe.style.display='none';

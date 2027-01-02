@@ -874,25 +874,45 @@ function navInjectRuntime(BASE_URL,ORIGIN,IS_DESKTOP,INITIAL_COOKIES,INITIAL_STO
       window.RTCPeerConnection = function(config){
         var cfg = Object.assign({}, config || {});
         var _fpW = (PROXY_META && PROXY_META._fpConfig) ? PROXY_META._fpConfig : null;
-        if(_fpW && _fpW.webrtc === 'disabled'){
+        var _rtcMode = (_fpW && _fpW.webrtc) || 'proxy-only';
+        if(_rtcMode === 'disabled'){
           throw new DOMException('WebRTC disabled by user fingerprint setting', 'NotAllowedError');
         }
-        if(_fpW && _fpW.webrtc === 'proxy-only'){
+        if(_rtcMode !== 'public-stun'){
           cfg.iceTransportPolicy = 'relay';
-        }
-        // Preserve valid STUN/TURN servers while filtering local LAN IP leaks in candidate strings
-        if(!cfg.iceServers || !cfg.iceServers.length){
+          cfg.iceServers = [];
+        }else if(!cfg.iceServers || !cfg.iceServers.length){
           cfg.iceServers = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];
         }
         var pc = new _OrigPC(cfg);
         var _origAddIceCandidate = pc.addIceCandidate;
+        var _dropCand = function(cand){
+          if(!cand || !cand.candidate) return false;
+          if(/\btyp host\b/i.test(cand.candidate)) return true;
+          if(_rtcMode !== 'public-stun' && /\btyp srflx\b/i.test(cand.candidate)) return true;
+          return false;
+        };
         pc.addIceCandidate = function(candidate){
-          if(candidate && candidate.candidate){
-            // Filter host and srflx candidates containing real local IPs (e.g. 192.168.*, 10.*, 172.16.*)
-            if(/\b(typ host|typ srflx)\b/i.test(candidate.candidate)) return Promise.resolve();
-          }
+          if(candidate && _dropCand(candidate)) return Promise.resolve();
           return _origAddIceCandidate ? _origAddIceCandidate.apply(pc, arguments) : Promise.resolve();
         };
+        var _origSetLocal = pc.setLocalDescription;
+        if(_origSetLocal){
+          pc.setLocalDescription = function(desc){
+            try{
+              if(desc && desc.sdp){
+                var lines = String(desc.sdp).split(/\r?\n/).filter(function(line){
+                  if(!/^a=candidate:/i.test(line)) return true;
+                  if(/\btyp host\b/i.test(line)) return false;
+                  if(_rtcMode !== 'public-stun' && /\btyp srflx\b/i.test(line)) return false;
+                  return true;
+                });
+                desc = Object.assign({}, desc, { sdp: lines.join('\r\n') });
+              }
+            }catch(_){}
+            return _origSetLocal.apply(pc, [desc]);
+          };
+        }
         return pc;
       };
       window.RTCPeerConnection.prototype = _OrigPC.prototype;
@@ -1941,13 +1961,21 @@ function navInjectRuntime(BASE_URL,ORIGIN,IS_DESKTOP,INITIAL_COOKIES,INITIAL_STO
       proxyRequest(ssrc,'GET',{'Accept':'*/*'},null,false).then(function(res){
         if(res&&res.body){
           var ns=document.createElement('script');
-          ns.textContent=String(res.body)
-            .replace(/(?<![.\w$])(?:(?:window|document|self|top|parent)\.)?location\.href\s*=\s*(?![=])/g,'window.__sjLocationHref=')
-            .replace(/(?<![.\w$])(?:(?:window|document|self|top|parent)\.)?location\.(assign|replace)\s*\(/g,'window.__sjNavAssign(')
-            .replace(/(?<![.\w$])(?:(?:window|document|self|top|parent)\.)?location\.reload\s*\(/g,'window.__sjLoc.reload(')
-            .replace(/(?<![.\w$])(?:window|document|top|parent)\.location\s*=\s*(?![=])/g,'window.__sjLocationHref=')
-            .replace(/(?<![.\w$])(?:(?:window|document|self|top|parent)\.)?location\.(origin|protocol|host|hostname|port|pathname|search|hash|href|ancestorOrigins|toString|valueOf)\b/g,'window.__sjLoc.$1');
+          ns.textContent=(window.parent && window.parent.ScramjetEngine)
+            ? window.parent.ScramjetEngine.rewriteJs(String(res.body))
+            : String(res.body);
           if(el.parentNode)el.replaceWith(ns);
+        }
+      }).catch(function(){});
+    }else if(tag==='VIDEO' || tag==='AUDIO' || tag==='SOURCE'){
+      var msrc=el.src||el.getAttribute('src');
+      if(!msrc||/^(blob:|data:)/i.test(msrc))return;
+      try{msrc=resolvePageUrl(msrc);}catch(e){}
+      if(!/^https?:/i.test(msrc))return;
+      proxyRequest(msrc,'GET',{'Accept':'*/*'},null,true).then(function(res){
+        if(res&&res.buf){
+          var blob=new Blob([res.buf],{type:res.ctype||'application/octet-stream'});
+          el.src=URL.createObjectURL(blob);
         }
       }).catch(function(){});
     }
@@ -1968,6 +1996,11 @@ function navInjectRuntime(BASE_URL,ORIGIN,IS_DESKTOP,INITIAL_COOKIES,INITIAL_STO
     document.querySelectorAll('script[src]:not([data-sj-watched])').forEach(function(sc){
       sc.setAttribute('data-sj-watched','1');
       sc.addEventListener('error',function(){window.__sjHealResource(sc);});
+    });
+    document.querySelectorAll('video[src],audio[src],source[src]').forEach(function(el){
+      if(el.getAttribute('data-sj-watched')) return;
+      el.setAttribute('data-sj-watched','1');
+      el.addEventListener('error',function(){window.__sjHealResource(el);});
     });
   }
 
@@ -2063,6 +2096,9 @@ function navInjectRuntime(BASE_URL,ORIGIN,IS_DESKTOP,INITIAL_COOKIES,INITIAL_STO
   try{
     window.__sjRewriteJs = function(jsText){
       if(!jsText) return jsText;
+      try{
+        if(window.parent && window.parent.ScramjetEngine) return window.parent.ScramjetEngine.rewriteJs(String(jsText), _activeBaseUrl);
+      }catch(e){}
       var strLiterals=[];
       var masked=String(jsText).replace(/(["\x27])(?:\\.|(?!\1)[^\\\r\n]){0,400}\1/g,function(m){
         if(!/location|\b(?:top|parent)\b/.test(m))return m;
@@ -2078,7 +2114,6 @@ function navInjectRuntime(BASE_URL,ORIGIN,IS_DESKTOP,INITIAL_COOKIES,INITIAL_STO
         .replace(/(?<![.:\w$])(?:(?:window|document|self|top|parent|globalThis)\.)?location\.(origin|protocol|host|hostname|port|pathname|search|hash|href|ancestorOrigins|toString|valueOf)\b/g,'window.__sjLoc.$1')
         .replace(/(?<![.:\w$])(window|document)\.location\b(?!\s*=(?![=]))/g,'$1.__sjLoc')
         .replace(/(?<![.:\w$])(self|top|parent|globalThis)\.location\b(?!\s*=(?![=]))/g,'window.__sjLoc')
-        .replace(/([A-Za-z0-9_$)\]])\.location\b(?!\s*:)/g,'$1.__sjLoc')
         .replace(/(?<![.:\w$])window\.top\b(?!\s*=(?![=]))/g,'window.__sjTop')
         .replace(/(?<![.:\w$])window\.parent\b(?!\s*=(?![=]))/g,'window.__sjParent');
       if(!strLiterals.length)return out;
@@ -2544,6 +2579,9 @@ function navInjectRuntime(BASE_URL,ORIGIN,IS_DESKTOP,INITIAL_COOKIES,INITIAL_STO
       };
       proxyRequest(absUrl,'GET',{'Accept':'*/*'},null,false).then(function(res){
         var code=res&&res.body?res.body:'';
+        try{
+          if(window.parent && window.parent.ScramjetEngine) code = window.parent.ScramjetEngine.rewriteJs(code, absUrl);
+        }catch(e){}
         var blob=new Blob([code],{type:'application/javascript'});
         realW=new OrigWorker(URL.createObjectURL(blob),opts);
         realW.onmessage=function(ev){if(typeof wrapper.onmessage==='function')wrapper.onmessage(ev);};
@@ -2556,6 +2594,17 @@ function navInjectRuntime(BASE_URL,ORIGIN,IS_DESKTOP,INITIAL_COOKIES,INITIAL_STO
       });
       return wrapper;
     };
+    try{
+      var _OrigFunction = window.Function;
+      window.Function = function(){
+        var args = Array.prototype.slice.call(arguments);
+        if(args.length && window.parent && window.parent.ScramjetEngine){
+          try{ args[args.length-1] = window.parent.ScramjetEngine.rewriteJs(String(args[args.length-1]), _activeBaseUrl); }catch(e){}
+        }
+        return _OrigFunction.apply(this, args);
+      };
+      window.Function.prototype = _OrigFunction.prototype;
+    }catch(e){}
   }
 
   if(navigator.sendBeacon){
@@ -2931,7 +2980,7 @@ function navInjectRuntime(BASE_URL,ORIGIN,IS_DESKTOP,INITIAL_COOKIES,INITIAL_STO
         pc.addEventListener = function(type, fn, opts){
           if(type === 'icecandidate' && typeof fn === 'function'){
             return _origAdd(type, function(ev){
-              if(ev && ev.candidate && ev.candidate.candidate && /typ host|\.local\b/i.test(ev.candidate.candidate)) return;
+              if(ev && ev.candidate && ev.candidate.candidate && /typ host|\.local\b|typ srflx/i.test(ev.candidate.candidate)) return;
               return fn.call(this, ev);
             }, opts);
           }
@@ -3403,7 +3452,7 @@ async function preparePageHtml(fullText, validBase, profileId){
       if(/sql-wasm|hls\.min\.js|libcurl|webui\.js/i.test(rawSrc)) continue;
       try{
         const absUrl = new URL(rawSrc, effectiveBase).href;
-        if(/^https?:/i.test(absUrl) && !isAdHost(absUrl) && !_scriptBlobCache.has(absUrl) && scriptUrls.size < 24){
+        if(/^https?:/i.test(absUrl) && !isAdHost(absUrl) && !_scriptBlobCache.has(absUrl) && scriptUrls.size < 80){
           scriptUrls.add(absUrl);
         }
       }catch(_){}
@@ -3417,7 +3466,7 @@ async function preparePageHtml(fullText, validBase, profileId){
       if(!rawHref || /^(data:|blob:|about:)/i.test(rawHref)) continue;
       try{
         const absUrl = new URL(rawHref, effectiveBase).href;
-        if(/^https?:/i.test(absUrl) && !isAdHost(absUrl) && !_cssTextCache.has(absUrl) && cssUrls.size < 14){
+        if(/^https?:/i.test(absUrl) && !isAdHost(absUrl) && !_cssTextCache.has(absUrl) && cssUrls.size < 40){
           cssUrls.add(absUrl);
         }
       }catch(_){}
@@ -3427,9 +3476,9 @@ async function preparePageHtml(fullText, validBase, profileId){
     if(state.worker && (scriptUrls.size || cssUrls.size)){
       const tasks = [];
       scriptUrls.forEach(absUrl => {
-        tasks.push(proxyFetchAssetWithTimeout(absUrl, validBase, '*/*', 3500).then(res => {
+        tasks.push(proxyFetchAssetWithTimeout(absUrl, validBase, '*/*', 8000).then(res => {
           if(res && res.body && (res.status || 200) < 400 && !/^\s*<!DOCTYPE\s+html/i.test(res.body)){
-            const rewritten = ScramjetEngine.rewriteJs(res.body) + '\n//# sourceURL=' + absUrl;
+            const rewritten = ScramjetEngine.rewriteJs(res.body, absUrl) + '\n//# sourceURL=' + absUrl;
             const bUrl = URL.createObjectURL(new Blob([rewritten], { type: 'text/javascript;charset=utf-8' }));
             if(_scriptBlobCache.size > 180){
               const oldest = _scriptBlobCache.keys().next().value;
@@ -3441,14 +3490,14 @@ async function preparePageHtml(fullText, validBase, profileId){
         }).catch(() => {}));
       });
       cssUrls.forEach(absUrl => {
-        tasks.push(proxyFetchAssetWithTimeout(absUrl, validBase, 'text/css,*/*;q=0.1', 3000).then(async res => {
+        tasks.push(proxyFetchAssetWithTimeout(absUrl, validBase, 'text/css,*/*;q=0.1', 7000).then(async res => {
           if(res && res.body && (res.status || 200) < 400 && !/^\s*<!DOCTYPE\s+html/i.test(res.body)){
             let rewrittenCss = ScramjetEngine.rewriteCss(res.body, absUrl);
             try{
               const urlRx = /url\(\s*['"]?([^)'"]+)['"]?\s*\)/gi;
               const subMatches = [];
               let um;
-              while((um = urlRx.exec(rewrittenCss)) !== null && subMatches.length < 10){
+              while((um = urlRx.exec(rewrittenCss)) !== null && subMatches.length < 40){
                 const uRaw = (um[1] || '').trim();
                 if(!uRaw || /^(data:|blob:|#)/i.test(uRaw)) continue;
                 if(/^(data:|blob:|about:|#)/i.test(uRaw)) continue;
@@ -3536,7 +3585,7 @@ function processHead(headPart,baseUrl,profileId){
   headPart=ScramjetEngine.rewriteHtmlChunk(headPart,effectiveBaseHref)
     .replace(/<base\b[^>]*>/gi,'');
 
-  let inject='<base href="'+escapeAttr(effectiveBaseHref)+'"><meta name="referrer" content="no-referrer">'+makeNavInject(baseUrl,effectiveBaseHref,profileId);
+  let inject='<meta http-equiv="Content-Security-Policy" content="img-src blob: data:; media-src blob: data:; font-src blob: data:; style-src \'unsafe-inline\' blob: data:; script-src \'unsafe-inline\' \'unsafe-eval\' blob: data:; worker-src blob: data:;">'+'<base href="'+escapeAttr(effectiveBaseHref)+'"><meta name="referrer" content="no-referrer">'+makeNavInject(baseUrl,effectiveBaseHref,profileId);
   {
     inject+=ADBLOCK_CSS_INJECT;
     try{

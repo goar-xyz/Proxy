@@ -188,6 +188,7 @@ function createWorker(){
       if(!p)return '';
       // Convert socks5:// to socks5h:// so libcurl resolves DNS remotely through the SOCKS5 server over Wisp
       if(/^socks5:\/\//i.test(p))return p.replace(/^socks5:\/\//i,'socks5h://');
+      if(/^socks4:\/\//i.test(p))return p.replace(/^socks4:\/\//i,'socks4a://');
       return p;
     }
 

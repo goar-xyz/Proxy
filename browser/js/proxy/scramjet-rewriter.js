@@ -45,7 +45,7 @@ const ScramjetEngine = {
     }catch(e){}
     return null;
   },
-  rewriteJs(jsText){
+  rewriteJs(jsText, baseUrl){
     if(!jsText)return jsText;
     const strLiterals=[];
     const masked=String(jsText).replace(/(["\x27])(?:\\.|(?!\1)[^\\\r\n]){0,400}\1/g,(m)=>{
@@ -54,23 +54,42 @@ const ScramjetEngine = {
       strLiterals.push(m);
       return `"__SJ_STR_${idx}__"`;
     });
-    const out=masked
+    let out=masked
       .replace(/(?<![.:\w$])(?:(?:window|document|self|top|parent|globalThis)\.)?location\.href\s*=\s*(?![=])/g,'window.__sjLocationHref=')
       .replace(/(?<![.:\w$])(?:(?:window|document|self|top|parent|globalThis)\.)?location\.(assign|replace)\s*\(/g,'window.__sjNavAssign(')
       .replace(/(?<![.:\w$])(?:(?:window|document|self|top|parent|globalThis)\.)?location\.reload\s*\(/g,'window.__sjLoc.reload(')
       .replace(/(?<![.:\w$])(?:window|document|self|top|parent|globalThis)\.location\s*=\s*(?![=])/g,'window.__sjLocationHref=')
       .replace(/(?<![.:\w$])(?:(?:window|document|self|top|parent|globalThis)\.)?location\.(origin|protocol|host|hostname|port|pathname|search|hash|href|ancestorOrigins|toString|valueOf)\b/g,'window.__sjLoc.$1')
+      .replace(/(?<![.:\w$])location\s*\[\s*(['"])href\1\s*\]/g,'window.__sjLoc.href')
+      .replace(/(?<![.:\w$])location\s*\[\s*(['"])(assign|replace)\1\s*\]/g,'window.__sjLoc.$2')
+      .replace(/(?<![.:\w$])location\s*\[\s*(['"])reload\1\s*\]/g,'window.__sjLoc.reload')
+      .replace(/(?<![.:\w$])location\s*\[\s*(['"])(origin|protocol|host|hostname|port|pathname|search|hash)\1\s*\]/g,'window.__sjLoc.$2')
       .replace(/(?<![.:\w$])(window|document)\.location\b(?!\s*=(?![=]))/g,'$1.__sjLoc')
       .replace(/(?<![.:\w$])(self|top|parent|globalThis)\.location\b(?!\s*=(?![=]))/g,'window.__sjLoc')
-      .replace(/([A-Za-z0-9_$)\]])\.location\b(?!\s*:)/g,'$1.__sjLoc')
       .replace(/(?<![.:\w$])window\.top\b(?!\s*=(?![=]))/g,'window.__sjTop')
       .replace(/(?<![.:\w$])window\.parent\b(?!\s*=(?![=]))/g,'window.__sjParent');
-    if(!strLiterals.length)return out;
-    return out.replace(/"__SJ_STR_(\d+)__"/g,(_,i)=>strLiterals[Number(i)]);
+    if(strLiterals.length){
+      out=out.replace(/"__SJ_STR_(\d+)__"/g,(_,i)=>strLiterals[Number(i)]);
+    }
+    if(baseUrl){
+      out=out.replace(/\bimport\s*\(\s*(['"])([^'"]+)\1\s*\)/g,(m,q,spec)=>{
+        if(/^(https?:|data:|blob:|javascript:)/i.test(spec))return m;
+        try{return 'import('+q+new URL(spec, baseUrl).href+q+')';}catch(e){return m;}
+      });
+    }
+    return out;
   },
   rewriteCss(cssText,cssBaseUrl){
     if(!cssText)return cssText;
-    return cssText.replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/gi,(m,q,raw)=>{
+    let out=cssText.replace(/@import\s+(?:url\(\s*)?(['"]?)([^'")\s;]+)\1\s*\)?/gi,(m,q,raw)=>{
+      const trimmed=(raw||'').trim();
+      if(!trimmed||/^(data:|blob:|#|https?:)/i.test(trimmed))return m;
+      try{
+        const abs=new URL(trimmed,cssBaseUrl).href;
+        return '@import "'+abs+'"';
+      }catch(e){return m;}
+    });
+    return out.replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/gi,(m,q,raw)=>{
       const trimmed=(raw||'').trim();
       if(!trimmed||/^(data:|blob:|#|https?:)/i.test(trimmed))return m;
       try{
@@ -81,7 +100,7 @@ const ScramjetEngine = {
   },
   rewriteHtmlChunk(html,baseUrl){
     if(!html)return html;
-    let out=html.replace(/<noscript\b[^>]*>[\s\S]*?<\/noscript>/gi,'');
+    let out=html;
     out=out.replace(/<meta[^>]*http-equiv=["']?(content-security-policy|x-frame-options)["']?[^>]*>/gi,'');
     out=out.replace(/<meta[^>]*http-equiv=["']?refresh["']?[^>]*content=["']?\s*\d+\s*;\s*url=([^"'>\s]+)["']?[^>]*>/gi,(m,target)=>{
       try{
@@ -106,6 +125,10 @@ const ScramjetEngine = {
       if(/onerror=/i.test(attrs))return m;
       return `<img${attrs} onerror="window.__sjHealResource&&window.__sjHealResource(this)">`;
     });
+    out=out.replace(/<(video|audio|source)\b([^>]*\bsrc=["'][^"']+["'][^>]*?)>/gi,(m,tag,attrs)=>{
+      if(/onerror=/i.test(attrs))return m;
+      return `<${tag}${attrs} onerror="window.__sjHealResource&&window.__sjHealResource(this)">`;
+    });
     out=out.replace(/<script\b([^>]*\bsrc=["'][^"']+["'][^>]*?)>/gi,(m,attrs)=>{
       if(/onerror=/i.test(attrs))return m;
       return `<script${attrs} onerror="window.__sjHealResource&&window.__sjHealResource(this)">`;
@@ -117,7 +140,7 @@ const ScramjetEngine = {
     // Rewrite inline <script> blocks so location.href / location.assign / location.replace route through Scramjet
     out=out.replace(/<script(\b(?![^>]*\bsrc=)[^>]*)>([\s\S]*?)<\/script>/gi,(m,attrs,js)=>{
       if(/\btype\s*=\s*["']?(?:application\/(?:ld\+)?json|importmap|speculationrules|text\/template)["']?/i.test(attrs||'')) return m;
-      return `<script${attrs}>${this.rewriteJs(js)}<\/script>`;
+      return `<script${attrs}>${this.rewriteJs(js, baseUrl)}<\/script>`;
     });
     // Rewrite relative srcset URLs to absolute URLs
     out=out.replace(/\bsrcset=["']([^"']+)["']/gi,(m,val)=>{
@@ -134,3 +157,4 @@ const ScramjetEngine = {
     return out;
   }
 };
+window.ScramjetEngine = ScramjetEngine;

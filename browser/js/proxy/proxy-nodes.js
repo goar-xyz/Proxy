@@ -207,7 +207,7 @@ function getEffectiveGeoMeta(){
     cores: 0,
     memory: 0,
     screen: 'native',
-    webrtc: 'public-stun'
+    webrtc: 'proxy-only'
   });
   base._effectiveUa = resolveEffectiveUserAgent();
   base._acceptLang = getEffectiveAcceptLanguage();
