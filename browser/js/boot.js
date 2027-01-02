@@ -62,21 +62,15 @@ async function init(){
     const bImg = document.querySelector('#brand-pill img'); if(bImg && !bImg.getAttribute('src')) bImg.src = uri;
     const hImg = document.getElementById('home-brand-logo'); if(hImg && !hImg.getAttribute('src')) hImg.src = uri;
   })();
-  PB.CapacitorBridge.init();
-  if(PB.AndroidBridge) PB.AndroidBridge.init();
   if(PB.WebAuthnBridge) PB.WebAuthnBridge.init();
   if(PB.IntlPolyfill) PB.IntlPolyfill.ensurePolyfill('./js/modules/intl-locale-polyfill.js').catch(()=>{});
   if(PB.Diagnostics) PB.Diagnostics.init();
-  if(PB.SiteDashboard) PB.SiteDashboard.onChange(()=>{ if(PB.Diagnostics && PB.Diagnostics.updateUI) PB.Diagnostics.updateUI(); });
   if(PB.Fingerprint) PB.Fingerprint.init();
   if(PB.Profiles) PB.Profiles.init();
-  if(PB.JsSandbox) PB.JsSandbox.init();
   if(PB.PopupManager) PB.PopupManager.init();
-  if(PB.AskGemini) PB.AskGemini.init();
     PB.WispAuto.selectFastest().catch(()=>{});
   if(PB.WispAuto.startPeriodicFailover) PB.WispAuto.startPeriodicFailover();
   PB.AutoArchive.init();
-  if(PB.S3Sessions) PB.S3Sessions.init();
   try{
     if(navigator.serviceWorker && navigator.serviceWorker.getRegistrations){
       navigator.serviceWorker.getRegistrations().then(async (regs) => {

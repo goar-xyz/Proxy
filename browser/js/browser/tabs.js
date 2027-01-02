@@ -358,7 +358,7 @@ class Tab{
     });
     wv.addJavaScriptHandler('getHarLog', () => (typeof HarTrafficRecorder !== 'undefined' ? HarTrafficRecorder.buildHarObject() : { log: { version: '1.2', entries: [] } }));
     wv.addJavaScriptHandler('getTabInfo', () => ({ id: this.id, url: this.url, title: this.title, loading: this.loading }));
-    wv.addJavaScriptHandler('getWebGPUInfo', () => PB.WebGPU.init());
+    wv.addJavaScriptHandler('getWebGPUInfo', () => ({}));
     wv.on('onTitleChanged', (_vid, newTitle) => {
       if(newTitle && String(newTitle).trim() && this.url !== 'about:blank'){
         this.title = String(newTitle).trim();
@@ -457,7 +457,6 @@ class Tab{
     updateBookmarkStar();
     renderDetectedMedia();
     renderChromeTabStrip();
-    if(window.PB && PB.AskGemini && PB.AskGemini.openState) PB.AskGemini.refreshContextChip();
   }
   close(){
     if(this.webView){ try{ this.webView.destroy(); }catch(_){} this.webView=null; }

@@ -30,7 +30,6 @@ PB.register('Palette', {
       { label: 'Toggle Dark / Light Theme', tag: 'Appearance', run: () => { state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark'; store.set('s.theme', state.settings.theme); applyTheme(); PB.Sync.broadcast('theme', state.settings.theme); } },
       { label: 'Toggle Incognito Mode', tag: 'Privacy', run: () => { state.incognito = !state.incognito; applyTheme(); } },
       { label: 'Share / Export Browser Sync Snapshot', tag: 'Sync', run: () => PB.Sync.shareSyncSnapshot() },
-      { label: 'Test WebGPU Compute Pipeline', tag: 'GPU', run: () => { openSettings(); document.getElementById('webgpu-test-btn')?.click(); } },
       { label: 'Clear Browser Cache', tag: 'Data', run: () => FreshSessionCacheEngine.clearCache({ isFreshSession: false }) },
       { label: 'Print Active Page', tag: 'Page', run: () => { const t = getActiveTab(); if(t && t.webView) t.webView.printCurrentPage(); } },
       { label: 'Open Cookie-Editor', tag: 'Tools', run: () => openCookies() },
