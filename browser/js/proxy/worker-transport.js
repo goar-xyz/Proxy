@@ -449,13 +449,28 @@ function createWorker(){
 
       if(curl){
         if(hasValidProxy){
-          try{
-            const primaryOpts=Object.assign({},baseOpts,{proxy:normProxy,redirect:'manual'});
-            let resp=await fetchWithTimeout(()=>curl.fetch(targetUrl,primaryOpts), 5000);
-            resp=await followRedirectsWithCookies(resp,targetUrl,primaryOpts,(u,o)=>curl.fetch(u,o),pid);
-            return await validateNonCaptchaResponse(resp, targetUrl, false, _isSubresource, false);
-          }catch(err){
-            lastErr=err;
+          const primaryOpts=Object.assign({},baseOpts,{proxy:normProxy,redirect:'manual'});
+          const attempts=5;
+          for(let attempt=0; attempt<attempts; attempt++){
+            try{
+              let resp=await fetchWithTimeout(()=>curl.fetch(targetUrl,primaryOpts), 5000);
+              resp=await followRedirectsWithCookies(resp,targetUrl,primaryOpts,(u,o)=>curl.fetch(u,o),pid);
+              return await validateNonCaptchaResponse(resp, targetUrl, false, _isSubresource, false);
+            }catch(err){
+              lastErr=err;
+              const msg=String(err&&err.message||'');
+              const siteBlock=/WAF|captcha|HTTP status|block page|status \d{3}/i.test(msg);
+              const tunnel=/timeout|websocket|wisp|ECONN|connection|tunnel|network|curl/i.test(msg);
+              if(siteBlock || !tunnel || attempt>=attempts-1) break;
+              if(wispCandidates.length>1){
+                activeWispIdx=(activeWispIdx+1)%wispCandidates.length;
+                try{ curl.set_websocket(wispCandidates[activeWispIdx]); }catch(_){}
+                httpSessions.clear();
+                self.postMessage({t:'wisp-verified', ok:true, wisp:wispCandidates[activeWispIdx]});
+              }
+              const wait=Math.min(8000, 400*Math.pow(2, attempt));
+              await new Promise(r=>setTimeout(r, wait));
+            }
           }
           throw lastErr || new Error('Selected proxy did not connect');
         }
