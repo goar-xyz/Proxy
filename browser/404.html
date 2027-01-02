@@ -38,18 +38,6 @@
       if (!base) base = "/";
       var homeLink = document.getElementById("home-link");
       if (homeLink) homeLink.href = base + "index.html";
-      if (sjIdx !== -1 && "serviceWorker" in navigator) {
-        var key = "pb_sj_retry_" + p.slice(0, 120);
-        if (!sessionStorage.getItem(key)) {
-          sessionStorage.setItem(key, "1");
-          document.getElementById("err-title").textContent = "Connecting proxy…";
-          document.getElementById("err-sub").textContent = "Activating the proxy service worker for this tab.";
-          navigator.serviceWorker.register(base + "sw.js", { scope: base, updateViaCache: "none" })
-            .then(function () { return navigator.serviceWorker.ready; })
-            .then(function () { setTimeout(function () { location.reload(); }, 250); })
-            .catch(function () {});
-        }
-      }
     })();
   </script>
 </body>

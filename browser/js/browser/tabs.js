@@ -96,21 +96,6 @@ class Tab{
       }
     }
 
-    // Real Service Worker Proxy Path (GitHub Pages / HTTPS with sw.js + bareworker.js)
-    if(window.PB && PB.ScramjetSW && PB.ScramjetSW.ready && method === 'GET'){
-      this.pendingNav = null;
-      this.setLoading(true);
-      PB.ScramjetSW.navigateTab(this, url);
-      this.iframe.style.display = 'block';
-      const onSwLoad = () => {
-        this.iframe.removeEventListener('load', onSwLoad);
-        this.setLoading(false);
-      };
-      this.iframe.addEventListener('load', onSwLoad);
-      setTimeout(() => this.setLoading(false), 12000);
-      return;
-    }
-
     if(!state.wispReady){
       this.pendingNav={url,method,body};
       this.setLoading(true);

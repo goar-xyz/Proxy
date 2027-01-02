@@ -77,7 +77,27 @@ async function init(){
   if(PB.WispAuto.startPeriodicFailover) PB.WispAuto.startPeriodicFailover();
   PB.AutoArchive.init();
   if(PB.S3Sessions) PB.S3Sessions.init();
-  PB.ScramjetSW.init().catch(()=>{});
+  try{
+    if(navigator.serviceWorker && navigator.serviceWorker.getRegistrations){
+      navigator.serviceWorker.getRegistrations().then(async (regs) => {
+        let dropped = false;
+        for(const reg of regs){
+          const worker = reg.active || reg.waiting || reg.installing;
+          const url = worker && worker.scriptURL || '';
+          if(/\/sw\.js(?:\?|$)/.test(url)){
+            await reg.unregister();
+            dropped = true;
+          }
+        }
+        try{
+          if(dropped && window.sessionStorage && !sessionStorage.getItem('pb-single-engine')){
+            sessionStorage.setItem('pb-single-engine', '1');
+            location.reload();
+          }
+        }catch(_){}
+      }).catch(()=>{});
+    }
+  }catch(_){}
   PB.Sync.init();
   PB.Palette.initUI();
 

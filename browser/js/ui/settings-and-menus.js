@@ -662,36 +662,6 @@ if($('#js-sandbox-test-btn')) $('#js-sandbox-test-btn').addEventListener('click'
 
 bindSwitch('#set-clip-guard', on => { state.settings.clipboardGuard = on; store.set('s.clipguard', on); });
 
-(function bindURNetworkUI(){
-  const refBtn = document.getElementById('ur-refresh-btn');
-  if(refBtn) refBtn.onclick = async () => {
-    try{
-      await PB.URNetwork.fetchProviderLocations(true);
-      await PB.URNetwork.ensureAutoSession();
-    }catch(e){ showError('Location', String(e.message || e)); }
-  };
-  const createBtn = document.getElementById('ur-create-exit-btn');
-  if(createBtn) createBtn.onclick = async () => {
-    const locId = document.getElementById('ur-country-select')?.value || '';
-    try{
-      const res = await PB.URNetwork.connectCountry(locId);
-      window._lastUrClientId = res && res.clientId;
-      showError('Connected', `Routing via ${res.countryName} (${res.cc}).`);
-    }catch(e){ showError('Connection Failed', String(e.message || e)); }
-  };
-  const rotBtn = document.getElementById('ur-rotate-exit-btn');
-  if(rotBtn) rotBtn.onclick = async () => {
-    try{
-      await PB.URNetwork.ensureAutoSession();
-      const list = await PB.URNetwork.listProxies();
-      const cid = window._lastUrClientId || (list[0] && list[0].client_id);
-      if(!cid){ showError('Location', 'Connect a country first.'); return; }
-      await PB.URNetwork.rotateExit(cid);
-      showError('Exit Rotated', 'Rotated IP successfully.');
-    }catch(e){ showError('Rotate Failed', String(e.message || e)); }
-  };
-})();
-
 (function bindMenuUaSelect(){
   const menuUa = document.getElementById('menu-ua-select');
   const setUa = document.getElementById('set-ua-preset');

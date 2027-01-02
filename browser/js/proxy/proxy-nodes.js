@@ -234,7 +234,6 @@ function getFlagCssUrl(cc){
 function buildProxyOptionsList(container,onClose){
   container.innerHTML='';
   const current=state.activeProxy;
-  const ur = null;
   const isUrUrl = (u) => /bringyour\.com|ur\.io/i.test(String(u||''));
   const qEl = document.getElementById('tp-country-search');
   const q = (qEl && container === DOM.tpList) ? qEl.value.trim().toLowerCase() : '';
@@ -285,48 +284,8 @@ function buildProxyOptionsList(container,onClose){
       }
     });
   }
-  if(Array.isArray(state.proxyList)&&state.proxyList.length){
-    state.proxyList.forEach(u=>{
-      if(!isUrUrl(u)) return;
-      if(topNodes.some(n=>n.url===u)) return;
-      const meta=getProxyDisplayMeta(u);
-      topNodes.push({url:u,...meta});
-    });
-  }
   const filteredTop = topNodes.filter(p => matchesQuery(p.country, p.cc, p.city));
   filteredTop.forEach(renderProxyNode);
-
-  const urLocs = (ur && Array.isArray(ur.locations)) ? ur.locations : [];
-  const filteredUrLocs = urLocs.filter(l => matchesQuery(l.country || l.name, l.country_code, 'URNetwork'));
-  const currentMeta = isUrUrl(current) && !(state.customLocation && state.customLocation.enabled) ? getProxyDisplayMeta(current) : null;
-  if(filteredUrLocs.length){
-    addSectionHeader(`Locations · ${urLocs.length} Countries`);
-    filteredUrLocs.forEach(loc => {
-      const cc = String(loc.country_code || 'US').toUpperCase();
-      const countryName = loc.country || loc.name || cc;
-      const isAct = !!(currentMeta && String(currentMeta.cc || '').toUpperCase() === cc);
-      const opt = document.createElement('div');
-      opt.className = 'proxy-option' + (isAct ? ' active' : '');
-      const provTxt = loc.provider_count ? `${loc.provider_count} providers` : 'Auto-exit';
-      opt.innerHTML = `<div class="flag" style='background-image:${getFlagCssUrl(cc)}'></div>
-        <div class="meta"><div class="country">${escapeHtml(countryName)} (${escapeHtml(cc)})</div><div class="city">${escapeHtml(provTxt)}</div></div>
-        ${isAct ? '<div class="check">' + svg('check') + '</div>' : ''}`;
-      opt.onclick = async () => {
-        if(ur._switching) return;
-        opt.style.opacity = '0.6';
-        opt.style.pointerEvents = 'none';
-        if(DOM.tpHeadStatus) DOM.tpHeadStatus.textContent = `Connecting to ${countryName}…`;
-        try{
-          await ur.connectCountry(loc.location_id);
-          if(onClose) onClose();
-        }catch(e){
-          if(typeof showError === 'function') showError('Location', String((e && e.message) || e));
-          updateProxyDropdown();
-        }
-      };
-      container.appendChild(opt);
-    });
-  }
 
   const fallbackNodes = [];
   if(Array.isArray(state.proxyList)&&state.proxyList.length){
@@ -344,7 +303,7 @@ function buildProxyOptionsList(container,onClose){
     fallbackNodes.forEach(renderProxyNode);
   }
 
-  return filteredTop.length + filteredUrLocs.length + fallbackNodes.length;
+  return filteredTop.length + fallbackNodes.length;
 }
 
 function updateProxyDropdown(){
