@@ -1,82 +1,82 @@
 {
-  "updatedAt": "2027-01-01T17:24:28.827620+00:00",
+  "updatedAt": "2027-01-01T23:37:20.250723+00:00",
   "feeds": [
     {
       "name": "0xradikal-verified",
       "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/configs.txt",
-      "added": 3934,
+      "added": 4064,
       "ok": true
     },
     {
       "name": "0xradikal-vless",
       "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/protocols/vless.txt",
-      "added": 3817,
+      "added": 3098,
       "ok": true
     },
     {
       "name": "0xradikal-vmess",
       "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/protocols/vmess.txt",
-      "added": 1374,
+      "added": 1379,
       "ok": true
     },
     {
       "name": "0xradikal-trojan",
       "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/protocols/trojan.txt",
-      "added": 136,
+      "added": 124,
       "ok": true
     },
     {
       "name": "0xradikal-ss",
       "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/protocols/shadowsocks.txt",
-      "added": 521,
+      "added": 511,
       "ok": true
     },
     {
       "name": "0xradikal-hy2",
       "url": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/protocols/hysteria2.txt",
-      "added": 132,
+      "added": 135,
       "ok": true
     },
     {
       "name": "hamed-vless",
       "url": "https://raw.githubusercontent.com/hamedcode/port-based-v2ray-configs/main/sub/vless.txt",
-      "added": 2215,
+      "added": 2147,
       "ok": true
     },
     {
       "name": "hamed-vmess",
       "url": "https://raw.githubusercontent.com/hamedcode/port-based-v2ray-configs/main/sub/vmess.txt",
-      "added": 3156,
+      "added": 2627,
       "ok": true
     },
     {
       "name": "hamed-trojan",
       "url": "https://raw.githubusercontent.com/hamedcode/port-based-v2ray-configs/main/sub/trojan.txt",
-      "added": 154,
+      "added": 168,
       "ok": true
     },
     {
       "name": "hamed-ss",
       "url": "https://raw.githubusercontent.com/hamedcode/port-based-v2ray-configs/main/sub/ss.txt",
-      "added": 1364,
+      "added": 1177,
       "ok": true
     },
     {
       "name": "wlget",
       "url": "https://raw.githubusercontent.com/WLget/V2Ray_configs_64/master/ConfigSub_list.txt",
-      "added": 4,
+      "added": 27,
       "ok": true
     },
     {
       "name": "chaishpish",
       "url": "https://raw.githubusercontent.com/chaishpish/free_server_v2ray/main/@TFMTProto",
-      "added": 9,
+      "added": 8,
       "ok": true
     },
     {
       "name": "peasoft-raw",
       "url": "https://raw.githubusercontent.com/peasoft/NoMoreWalls/master/list_raw.txt",
-      "added": 151,
+      "added": 176,
       "ok": true
     },
     {
@@ -94,13 +94,13 @@
     {
       "name": "pawdroid",
       "url": "https://raw.githubusercontent.com/Pawdroid/Free-servers/main/sub",
-      "added": 6,
+      "added": 10,
       "ok": true
     },
     {
       "name": "ermaozi",
       "url": "https://raw.githubusercontent.com/ermaozi/get_subscribe/main/subscribe/v2ray.txt",
-      "added": 91,
+      "added": 96,
       "ok": true
     },
     {
@@ -112,13 +112,13 @@
     {
       "name": "barry-far",
       "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/All_Configs_Sub.txt",
-      "added": 563,
+      "added": 740,
       "ok": true
     },
     {
       "name": "mahdibland-v2",
       "url": "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/sub_merge.txt",
-      "added": 2718,
+      "added": 3775,
       "ok": true
     },
     {
@@ -142,13 +142,13 @@
     {
       "name": "aliilapro",
       "url": "https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/server.txt",
-      "added": 51,
+      "added": 42,
       "ok": true
     },
     {
       "name": "surfboard",
       "url": "https://raw.githubusercontent.com/Surfboardv2ray/TGParse/main/configtg.txt",
-      "added": 665,
+      "added": 584,
       "ok": true
     },
     {
@@ -160,7 +160,7 @@
     {
       "name": "kamaji",
       "url": "https://raw.githubusercontent.com/shabane/kamaji/master/hub/merged.txt",
-      "added": 16717,
+      "added": 17092,
       "ok": true
     },
     {
@@ -178,13 +178,13 @@
     {
       "name": "radar-vmess",
       "url": "https://radarhub.top/by-protocol/vmess.txt",
-      "added": 2353,
+      "added": 2389,
       "ok": true
     },
     {
       "name": "radar-vless",
       "url": "https://radarhub.top/by-protocol/vless.txt",
-      "added": 141,
+      "added": 207,
       "ok": true
     },
     {
@@ -196,19 +196,19 @@
     {
       "name": "radar-hy2",
       "url": "https://radarhub.top/by-protocol/hysteria2.txt",
-      "added": 221,
+      "added": 238,
       "ok": true
     },
     {
       "name": "leidahub",
       "url": "https://leidahub.top/v2ray.txt",
-      "added": 447,
+      "added": 448,
       "ok": true
     },
     {
       "name": "subzio",
       "url": "https://raw.githubusercontent.com/Subzio/subzio/main/WHITE_LIST_PROXY_COLLECTION.txt",
-      "added": 4928,
+      "added": 5268,
       "ok": true
     },
     {
@@ -232,7 +232,7 @@
     {
       "name": "leoncrawler-vless",
       "url": "https://raw.githubusercontent.com/Leon406/SubCrawler/main/sub/share/vless",
-      "added": 20153,
+      "added": 20594,
       "ok": true
     },
     {
@@ -268,19 +268,19 @@
     {
       "name": "aetris-black",
       "url": "https://raw.githubusercontent.com/flaafix/AetrisVPN-black-list/refs/heads/main/configs.txt",
-      "added": 249,
+      "added": 184,
       "ok": true
     },
     {
       "name": "aetris-white",
       "url": "https://raw.githubusercontent.com/flaafix/AetrisVPN-white-list-lite/refs/heads/main/AetrisVPN.txt",
-      "added": 35,
+      "added": 39,
       "ok": true
     },
     {
       "name": "vlessforu",
       "url": "https://sub.vlessfo.ru/vlessforu/working_configs.txt",
-      "added": 112,
+      "added": 83,
       "ok": true
     },
     {
@@ -310,19 +310,19 @@
     {
       "name": "matin-all",
       "url": "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/all_sub.txt",
-      "added": 192,
+      "added": 30,
       "ok": true
     },
     {
       "name": "matin-vless",
       "url": "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/filtered/subs/vless.txt",
-      "added": 2,
+      "added": 43,
       "ok": true
     },
     {
       "name": "matin-vmess",
       "url": "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/filtered/subs/vmess.txt",
-      "added": 888,
+      "added": 559,
       "ok": true
     },
     {

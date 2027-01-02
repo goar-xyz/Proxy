@@ -1,107 +1,119 @@
 {
-  "updatedAt": "2027-01-01T17:24:21.378603+00:00",
+  "updatedAt": "2027-01-01T23:37:11.789969+00:00",
   "countries": {
     "AE": {
       "total": 1,
-      "http": 0,
-      "socks4": 1,
+      "http": 1,
+      "socks4": 0,
       "socks5": 0
     },
     "AF": {
-      "total": 1,
-      "http": 0,
+      "total": 2,
+      "http": 1,
       "socks4": 0,
       "socks5": 1
     },
     "AL": {
-      "total": 5,
-      "http": 1,
+      "total": 9,
+      "http": 4,
       "socks4": 4,
-      "socks5": 0
+      "socks5": 1
     },
     "AM": {
-      "total": 4,
-      "http": 0,
+      "total": 6,
+      "http": 2,
       "socks4": 4,
       "socks5": 0
     },
     "AR": {
-      "total": 32,
-      "http": 16,
-      "socks4": 15,
-      "socks5": 1
+      "total": 30,
+      "http": 14,
+      "socks4": 16,
+      "socks5": 0
     },
     "AT": {
       "total": 4,
-      "http": 1,
-      "socks4": 1,
+      "http": 0,
+      "socks4": 2,
       "socks5": 2
     },
     "AU": {
-      "total": 3,
+      "total": 1,
+      "http": 1,
+      "socks4": 0,
+      "socks5": 0
+    },
+    "AZ": {
+      "total": 2,
       "http": 2,
       "socks4": 0,
-      "socks5": 1
+      "socks5": 0
     },
-    "BA": {
+    "BD": {
+      "total": 91,
+      "http": 46,
+      "socks4": 30,
+      "socks5": 15
+    },
+    "BF": {
       "total": 1,
       "http": 0,
       "socks4": 1,
       "socks5": 0
     },
-    "BD": {
-      "total": 53,
-      "http": 15,
-      "socks4": 27,
-      "socks5": 11
-    },
     "BG": {
-      "total": 16,
-      "http": 1,
-      "socks4": 9,
-      "socks5": 6
+      "total": 19,
+      "http": 4,
+      "socks4": 11,
+      "socks5": 4
     },
     "BI": {
-      "total": 1,
+      "total": 3,
       "http": 0,
-      "socks4": 1,
+      "socks4": 3,
+      "socks5": 0
+    },
+    "BJ": {
+      "total": 1,
+      "http": 1,
+      "socks4": 0,
       "socks5": 0
     },
     "BO": {
       "total": 4,
-      "http": 0,
-      "socks4": 4,
+      "http": 1,
+      "socks4": 3,
       "socks5": 0
     },
     "BR": {
-      "total": 109,
-      "http": 35,
-      "socks4": 56,
-      "socks5": 18
+      "total": 108,
+      "http": 43,
+      "socks4": 48,
+      "socks5": 17
     },
-    "BT": {
+    "BW": {
+      "total": 3,
+      "http": 1,
+      "socks4": 2,
+      "socks5": 0
+    },
+    "BY": {
       "total": 1,
       "http": 0,
       "socks4": 1,
-      "socks5": 0
-    },
-    "BW": {
-      "total": 2,
-      "http": 0,
-      "socks4": 2,
       "socks5": 0
     },
     "CA": {
-      "total": 5,
-      "http": 0,
-      "socks4": 2,
-      "socks5": 3
+      "total": 7,
+      "http": 1,
+      "socks4": 4,
+      "socks5": 2
     },
     "CD": {
-      "total": 1,
-      "http": 0,
-      "socks4": 1,
-      "socks5": 0
+      "total": 3,
+      "http": 1,
+      "socks4": 0,
+      "socks5": 2
     },
     "CG": {
       "total": 1,
@@ -110,70 +122,70 @@
       "socks5": 0
     },
     "CH": {
-      "total": 1,
-      "http": 0,
-      "socks4": 0,
-      "socks5": 1
-    },
-    "CL": {
-      "total": 15,
-      "http": 9,
-      "socks4": 3,
-      "socks5": 3
-    },
-    "CM": {
       "total": 3,
       "http": 1,
       "socks4": 1,
       "socks5": 1
     },
-    "CN": {
+    "CL": {
       "total": 22,
-      "http": 13,
-      "socks4": 6,
-      "socks5": 3
+      "http": 17,
+      "socks4": 4,
+      "socks5": 1
+    },
+    "CM": {
+      "total": 1,
+      "http": 1,
+      "socks4": 0,
+      "socks5": 0
+    },
+    "CN": {
+      "total": 26,
+      "http": 14,
+      "socks4": 5,
+      "socks5": 7
     },
     "CO": {
-      "total": 77,
-      "http": 47,
-      "socks4": 18,
-      "socks5": 12
+      "total": 89,
+      "http": 63,
+      "socks4": 17,
+      "socks5": 9
+    },
+    "CR": {
+      "total": 2,
+      "http": 1,
+      "socks4": 1,
+      "socks5": 0
     },
     "CY": {
-      "total": 2,
-      "http": 0,
+      "total": 4,
+      "http": 2,
       "socks4": 1,
       "socks5": 1
     },
     "CZ": {
-      "total": 3,
-      "http": 0,
-      "socks4": 1,
-      "socks5": 2
+      "total": 7,
+      "http": 3,
+      "socks4": 4,
+      "socks5": 0
     },
     "DE": {
-      "total": 18,
-      "http": 7,
-      "socks4": 5,
-      "socks5": 6
-    },
-    "DK": {
-      "total": 1,
-      "http": 0,
-      "socks4": 0,
-      "socks5": 1
+      "total": 14,
+      "http": 9,
+      "socks4": 3,
+      "socks5": 2
     },
     "DO": {
-      "total": 22,
+      "total": 23,
       "http": 21,
-      "socks4": 1,
+      "socks4": 2,
       "socks5": 0
     },
     "EC": {
-      "total": 18,
-      "http": 13,
-      "socks4": 4,
-      "socks5": 1
+      "total": 23,
+      "http": 18,
+      "socks4": 3,
+      "socks5": 2
     },
     "EE": {
       "total": 2,
@@ -182,16 +194,16 @@
       "socks5": 1
     },
     "EG": {
-      "total": 5,
-      "http": 5,
+      "total": 10,
+      "http": 10,
       "socks4": 0,
       "socks5": 0
     },
     "ES": {
       "total": 7,
       "http": 2,
-      "socks4": 4,
-      "socks5": 1
+      "socks4": 2,
+      "socks5": 3
     },
     "FI": {
       "total": 1,
@@ -206,15 +218,21 @@
       "socks5": 4
     },
     "GB": {
-      "total": 7,
-      "http": 5,
+      "total": 12,
+      "http": 6,
       "socks4": 1,
-      "socks5": 1
+      "socks5": 5
     },
     "GE": {
-      "total": 4,
-      "http": 1,
-      "socks4": 2,
+      "total": 6,
+      "http": 3,
+      "socks4": 1,
+      "socks5": 2
+    },
+    "GF": {
+      "total": 1,
+      "http": 0,
+      "socks4": 0,
       "socks5": 1
     },
     "GR": {
@@ -224,40 +242,40 @@
       "socks5": 0
     },
     "GT": {
-      "total": 4,
-      "http": 3,
-      "socks4": 1,
+      "total": 9,
+      "http": 6,
+      "socks4": 3,
       "socks5": 0
     },
     "HK": {
-      "total": 12,
-      "http": 7,
-      "socks4": 3,
-      "socks5": 2
+      "total": 9,
+      "http": 5,
+      "socks4": 1,
+      "socks5": 3
     },
     "HN": {
-      "total": 5,
-      "http": 3,
-      "socks4": 2,
+      "total": 7,
+      "http": 6,
+      "socks4": 1,
       "socks5": 0
     },
     "HR": {
-      "total": 3,
-      "http": 1,
+      "total": 2,
+      "http": 0,
       "socks4": 2,
       "socks5": 0
     },
     "HU": {
-      "total": 5,
-      "http": 2,
-      "socks4": 2,
-      "socks5": 1
+      "total": 18,
+      "http": 7,
+      "socks4": 4,
+      "socks5": 7
     },
     "ID": {
-      "total": 417,
-      "http": 301,
-      "socks4": 93,
-      "socks5": 23
+      "total": 534,
+      "http": 412,
+      "socks4": 104,
+      "socks5": 18
     },
     "IE": {
       "total": 1,
@@ -266,70 +284,64 @@
       "socks5": 0
     },
     "IN": {
-      "total": 108,
-      "http": 31,
-      "socks4": 43,
-      "socks5": 34
+      "total": 133,
+      "http": 49,
+      "socks4": 47,
+      "socks5": 37
     },
     "IQ": {
-      "total": 10,
-      "http": 3,
+      "total": 9,
+      "http": 2,
       "socks4": 7,
       "socks5": 0
     },
-    "IR": {
-      "total": 5,
-      "http": 2,
-      "socks4": 2,
-      "socks5": 1
-    },
     "IT": {
-      "total": 7,
-      "http": 2,
+      "total": 11,
+      "http": 3,
       "socks4": 4,
-      "socks5": 1
+      "socks5": 4
     },
     "JP": {
-      "total": 38,
-      "http": 35,
-      "socks4": 1,
-      "socks5": 2
+      "total": 35,
+      "http": 27,
+      "socks4": 4,
+      "socks5": 4
     },
     "KE": {
-      "total": 19,
-      "http": 8,
-      "socks4": 6,
-      "socks5": 5
+      "total": 32,
+      "http": 16,
+      "socks4": 9,
+      "socks5": 7
     },
     "KG": {
-      "total": 5,
-      "http": 2,
-      "socks4": 2,
-      "socks5": 1
+      "total": 9,
+      "http": 0,
+      "socks4": 3,
+      "socks5": 6
     },
     "KH": {
-      "total": 27,
+      "total": 29,
       "http": 5,
-      "socks4": 12,
-      "socks5": 10
+      "socks4": 15,
+      "socks5": 9
     },
     "KM": {
-      "total": 1,
-      "http": 0,
+      "total": 2,
+      "http": 1,
       "socks4": 0,
       "socks5": 1
     },
     "KR": {
-      "total": 4,
+      "total": 7,
       "http": 0,
       "socks4": 2,
-      "socks5": 2
+      "socks5": 5
     },
     "KZ": {
-      "total": 5,
+      "total": 7,
       "http": 2,
-      "socks4": 1,
-      "socks5": 2
+      "socks4": 2,
+      "socks5": 3
     },
     "LA": {
       "total": 1,
@@ -343,58 +355,58 @@
       "socks4": 1,
       "socks5": 0
     },
-    "LS": {
-      "total": 1,
-      "http": 0,
-      "socks4": 1,
-      "socks5": 0
-    },
     "LT": {
-      "total": 2,
-      "http": 0,
+      "total": 3,
+      "http": 1,
       "socks4": 2,
       "socks5": 0
     },
     "LV": {
-      "total": 2,
-      "http": 0,
-      "socks4": 1,
-      "socks5": 1
-    },
-    "LY": {
-      "total": 8,
-      "http": 4,
-      "socks4": 4,
-      "socks5": 0
-    },
-    "MD": {
-      "total": 2,
-      "http": 0,
-      "socks4": 1,
-      "socks5": 1
-    },
-    "ME": {
       "total": 3,
       "http": 0,
       "socks4": 2,
       "socks5": 1
     },
-    "MG": {
+    "LY": {
+      "total": 9,
+      "http": 6,
+      "socks4": 3,
+      "socks5": 0
+    },
+    "MD": {
+      "total": 2,
+      "http": 1,
+      "socks4": 0,
+      "socks5": 1
+    },
+    "ME": {
       "total": 2,
       "http": 0,
+      "socks4": 1,
+      "socks5": 1
+    },
+    "MG": {
+      "total": 1,
+      "http": 0,
       "socks4": 0,
-      "socks5": 2
+      "socks5": 1
+    },
+    "MK": {
+      "total": 4,
+      "http": 1,
+      "socks4": 0,
+      "socks5": 3
     },
     "MM": {
       "total": 4,
-      "http": 4,
-      "socks4": 0,
+      "http": 2,
+      "socks4": 2,
       "socks5": 0
     },
     "MN": {
       "total": 3,
-      "http": 2,
-      "socks4": 1,
+      "http": 1,
+      "socks4": 2,
       "socks5": 0
     },
     "MT": {
@@ -404,40 +416,46 @@
       "socks5": 0
     },
     "MU": {
-      "total": 2,
+      "total": 4,
       "http": 0,
       "socks4": 0,
-      "socks5": 2
+      "socks5": 4
     },
     "MW": {
-      "total": 2,
+      "total": 3,
       "http": 0,
-      "socks4": 0,
+      "socks4": 1,
       "socks5": 2
     },
     "MX": {
-      "total": 56,
-      "http": 40,
-      "socks4": 9,
-      "socks5": 7
+      "total": 82,
+      "http": 59,
+      "socks4": 10,
+      "socks5": 13
     },
     "MY": {
-      "total": 5,
+      "total": 4,
       "http": 1,
-      "socks4": 4,
+      "socks4": 3,
+      "socks5": 0
+    },
+    "MZ": {
+      "total": 1,
+      "http": 0,
+      "socks4": 1,
       "socks5": 0
     },
     "NE": {
-      "total": 6,
-      "http": 1,
-      "socks4": 1,
-      "socks5": 4
+      "total": 5,
+      "http": 0,
+      "socks4": 0,
+      "socks5": 5
     },
     "NG": {
-      "total": 10,
-      "http": 0,
-      "socks4": 8,
-      "socks5": 2
+      "total": 11,
+      "http": 1,
+      "socks4": 7,
+      "socks5": 3
     },
     "NI": {
       "total": 1,
@@ -446,16 +464,22 @@
       "socks5": 0
     },
     "NL": {
-      "total": 43,
-      "http": 19,
+      "total": 46,
+      "http": 21,
+      "socks4": 3,
+      "socks5": 22
+    },
+    "NO": {
+      "total": 1,
+      "http": 0,
       "socks4": 1,
-      "socks5": 23
+      "socks5": 0
     },
     "NP": {
-      "total": 26,
-      "http": 1,
-      "socks4": 22,
-      "socks5": 3
+      "total": 32,
+      "http": 4,
+      "socks4": 23,
+      "socks5": 5
     },
     "NZ": {
       "total": 1,
@@ -464,124 +488,148 @@
       "socks5": 1
     },
     "PA": {
-      "total": 3,
-      "http": 1,
-      "socks4": 0,
-      "socks5": 2
+      "total": 2,
+      "http": 0,
+      "socks4": 1,
+      "socks5": 1
     },
     "PE": {
-      "total": 14,
-      "http": 12,
+      "total": 25,
+      "http": 23,
       "socks4": 2,
       "socks5": 0
     },
     "PH": {
-      "total": 53,
-      "http": 43,
-      "socks4": 7,
-      "socks5": 3
+      "total": 84,
+      "http": 67,
+      "socks4": 12,
+      "socks5": 5
     },
     "PK": {
-      "total": 29,
-      "http": 6,
-      "socks4": 9,
+      "total": 38,
+      "http": 13,
+      "socks4": 11,
       "socks5": 14
     },
     "PL": {
-      "total": 25,
-      "http": 7,
-      "socks4": 14,
-      "socks5": 4
+      "total": 32,
+      "http": 11,
+      "socks4": 15,
+      "socks5": 6
     },
     "PR": {
-      "total": 4,
-      "http": 4,
-      "socks4": 0,
+      "total": 5,
+      "http": 3,
+      "socks4": 2,
       "socks5": 0
     },
     "PS": {
-      "total": 5,
-      "http": 0,
-      "socks4": 5,
-      "socks5": 0
+      "total": 6,
+      "http": 1,
+      "socks4": 3,
+      "socks5": 2
     },
-    "PY": {
-      "total": 5,
-      "http": 4,
+    "PT": {
+      "total": 1,
+      "http": 0,
       "socks4": 1,
       "socks5": 0
     },
-    "RO": {
-      "total": 7,
+    "PY": {
+      "total": 9,
+      "http": 6,
+      "socks4": 3,
+      "socks5": 0
+    },
+    "QA": {
+      "total": 1,
       "http": 0,
-      "socks4": 2,
-      "socks5": 5
+      "socks4": 0,
+      "socks5": 1
+    },
+    "RO": {
+      "total": 11,
+      "http": 0,
+      "socks4": 3,
+      "socks5": 8
     },
     "RS": {
       "total": 4,
-      "http": 0,
-      "socks4": 3,
+      "http": 1,
+      "socks4": 2,
       "socks5": 1
     },
     "RU": {
-      "total": 78,
-      "http": 13,
-      "socks4": 28,
-      "socks5": 37
+      "total": 92,
+      "http": 16,
+      "socks4": 31,
+      "socks5": 45
+    },
+    "SA": {
+      "total": 1,
+      "http": 0,
+      "socks4": 1,
+      "socks5": 0
+    },
+    "SC": {
+      "total": 2,
+      "http": 0,
+      "socks4": 1,
+      "socks5": 1
     },
     "SE": {
-      "total": 5,
-      "http": 2,
+      "total": 3,
+      "http": 0,
       "socks4": 2,
       "socks5": 1
     },
     "SG": {
       "total": 5,
-      "http": 2,
-      "socks4": 2,
-      "socks5": 1
-    },
-    "SK": {
-      "total": 1,
-      "http": 1,
+      "http": 3,
       "socks4": 0,
-      "socks5": 0
-    },
-    "SY": {
-      "total": 15,
-      "http": 4,
-      "socks4": 3,
-      "socks5": 8
-    },
-    "TH": {
-      "total": 52,
-      "http": 26,
-      "socks4": 20,
-      "socks5": 6
-    },
-    "TR": {
-      "total": 26,
-      "http": 19,
-      "socks4": 5,
       "socks5": 2
     },
-    "TW": {
-      "total": 1,
-      "http": 0,
+    "SK": {
+      "total": 3,
+      "http": 1,
       "socks4": 1,
-      "socks5": 0
+      "socks5": 1
+    },
+    "SY": {
+      "total": 16,
+      "http": 7,
+      "socks4": 2,
+      "socks5": 7
+    },
+    "TH": {
+      "total": 82,
+      "http": 46,
+      "socks4": 27,
+      "socks5": 9
+    },
+    "TR": {
+      "total": 41,
+      "http": 26,
+      "socks4": 4,
+      "socks5": 11
+    },
+    "TW": {
+      "total": 5,
+      "http": 0,
+      "socks4": 3,
+      "socks5": 2
     },
     "TZ": {
-      "total": 2,
-      "http": 0,
-      "socks4": 2,
+      "total": 4,
+      "http": 1,
+      "socks4": 3,
       "socks5": 0
     },
     "UA": {
-      "total": 58,
-      "http": 7,
-      "socks4": 19,
-      "socks5": 32
+      "total": 76,
+      "http": 13,
+      "socks4": 21,
+      "socks5": 42
     },
     "UG": {
       "total": 5,
@@ -590,16 +638,16 @@
       "socks5": 3
     },
     "US": {
-      "total": 77,
-      "http": 33,
-      "socks4": 12,
-      "socks5": 32
+      "total": 92,
+      "http": 40,
+      "socks4": 14,
+      "socks5": 38
     },
     "UY": {
-      "total": 1,
+      "total": 3,
       "http": 0,
-      "socks4": 1,
-      "socks5": 0
+      "socks4": 2,
+      "socks5": 1
     },
     "UZ": {
       "total": 1,
@@ -608,22 +656,28 @@
       "socks5": 0
     },
     "VE": {
-      "total": 29,
-      "http": 26,
-      "socks4": 2,
+      "total": 40,
+      "http": 36,
+      "socks4": 3,
       "socks5": 1
     },
     "VN": {
-      "total": 39,
-      "http": 8,
-      "socks4": 18,
-      "socks5": 13
+      "total": 50,
+      "http": 9,
+      "socks4": 25,
+      "socks5": 16
     },
     "WS": {
-      "total": 2,
+      "total": 1,
       "http": 0,
       "socks4": 1,
-      "socks5": 1
+      "socks5": 0
+    },
+    "XK": {
+      "total": 1,
+      "http": 1,
+      "socks4": 0,
+      "socks5": 0
     },
     "YT": {
       "total": 1,
@@ -632,10 +686,16 @@
       "socks5": 0
     },
     "ZA": {
-      "total": 16,
-      "http": 4,
+      "total": 24,
+      "http": 12,
       "socks4": 8,
       "socks5": 4
+    },
+    "ZW": {
+      "total": 2,
+      "http": 1,
+      "socks4": 0,
+      "socks5": 1
     }
   }
 }
